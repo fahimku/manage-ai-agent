@@ -1,6 +1,7 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
+import AuthLayout from '../Components/AuthLayout';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 
@@ -17,10 +18,9 @@ function ForgotPassword() {
     color: '#111',
   };
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'radial-gradient(circle at 80% 20%, #1abc9c 0%, #111 100%), radial-gradient(circle at 20% 80%, #6c5ce7 0%, #111 100%)', backgroundBlendMode: 'screen' }}>
-      <div style={{ background: '#fff', borderRadius: 10, boxShadow: '0 2px 12px rgba(0,0,0,0.10)', padding: 32, width: 350 }}>
-        <h2 style={{ fontWeight: 700, marginBottom: 22, textAlign: 'center', fontFamily: 'Inter, sans-serif', color: '#111' }}>Forgot Password</h2>
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <AuthLayout>
+      <h2 style={{ fontWeight: 700, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#111' }}>Forgot Password</h2>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div style={{ marginBottom: 20 }}>
             <TextField
               label="Email"
@@ -42,12 +42,11 @@ function ForgotPassword() {
           >
             Send Reset Link
           </Button>
-        </form>
-        <div style={{ textAlign: 'center', marginTop: 12 }}>
-          <Link to="/login" style={{ color: '#111', fontWeight: 500, textDecoration: 'none' }}>Back to Login</Link>
-        </div>
+      </form>
+      <div style={{ textAlign: 'center', marginTop: 12 }}>
+        <Link to="/login" style={{ color: '#111', fontWeight: 500, textDecoration: 'none' }}>Back to Login</Link>
       </div>
-    </div>
+    </AuthLayout>
   );
 }
 
