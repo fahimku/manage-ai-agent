@@ -1,0 +1,55 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* Toast custom styles */
+.toast-success {
+  background: #2e7d32 !important; /* success green */
+  color: #fff !important;
+  border-radius: 6px !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12) !important;
+  font-weight: 600 !important;
+}
+.toast-error {
+  background: #d32f2f !important; /* error red */
+  color: #fff !important;
+  border-radius: 6px !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12) !important;
+  font-weight: 600 !important;
+}
+.toast-info {
+  background: #2f86eb !important;
+  color: #fff !important;
+}
+.toast-warning {
+  background: #ffb020 !important;
+  color: #111 !important;
+}
+/* Make icons and close button white */
+.toast-success .Toastify__toast-icon svg,
+.toast-error .Toastify__toast-icon svg,
+.toast-info .Toastify__toast-icon svg,
+.toast-warning .Toastify__toast-icon svg {
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+.toast-success .Toastify__close-button,
+.toast-error .Toastify__close-button,
+.toast-info .Toastify__close-button,
+.toast-warning .Toastify__close-button {
+  color: #fff !important;
+  opacity: 1 !important;
+}
+.toast-progress {
+  background: rgba(255,255,255,0.6) !important;
+}
