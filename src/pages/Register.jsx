@@ -42,7 +42,7 @@ import { signup, clearAuthError } from '../redux/actions/authActions';
 // };
 
 function Register() {
-  const { register, handleSubmit, watch, formState: { errors }, reset } = useForm();
+  const { register, handleSubmit, watch, formState: { errors }, reset, setValue } = useForm();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [apiError, setApiError] = useState('');
@@ -63,9 +63,26 @@ function Register() {
     setApiError(error || '');
   }, [error]);
 
+  const normalizeShopifyUrl = (value) => {
+    try {
+      const trimmed = String(value || '').trim();
+      if (!trimmed) return '';
+      const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      const url = new URL(withProtocol);
+      const host = url.hostname.toLowerCase();
+      if (!host.endsWith('.myshopify.com')) return '';
+      const subdomain = host.replace('.myshopify.com', '');
+      if (!/^[a-z0-9-]+$/i.test(subdomain)) return '';
+      return `${subdomain}.myshopify.com`;
+    } catch {
+      return '';
+    }
+  };
+
   const onSubmit = async (data) => {
     try {
-      await dispatch(signup(data.company, data.email, data.password));
+      const normalizedStore = normalizeShopifyUrl(data.storeUrl);
+      await dispatch(signup(data.company, data.email, data.password, normalizedStore));
       reset();
       dispatch(clearAuthError());
       navigate('/login');
@@ -85,8 +102,40 @@ function Register() {
       <h2 style={{ fontWeight: 800, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#e2e8f0' }}>Create an account</h2>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div style={{ marginBottom: 14 }}>
+                         <TextField
+               label="Brand Name"
+               placeholder="Enter your brand name"
+               type="text"
+               fullWidth
+               variant="outlined"
+               size="small"
+               InputProps={{ style: { background: 'transparent', color: '#e2e8f0' } }}
+               sx={{
+                 '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                 '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                 '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                 '& .MuiInputBase-input': { color: '#e2e8f0' },
+                 '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                 '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                 '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                 '& input:-webkit-autofill': {
+                   WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                   WebkitTextFillColor: '#e2e8f0',
+                   caretColor: '#e2e8f0',
+                 },
+               }}
+               {...register('company', { 
+                 required: 'Brand Name is required',
+                 minLength: { value: 2, message: 'Brand name must be at least 2 characters' }
+               })}
+               error={!!errors.company}
+               helperText={errors.company ? errors.company.message : ''}
+             />
+          </div>
+          <div style={{ marginBottom: 14 }}>
             <TextField
-              label="Company Name"
+              label="Shopify Store URL"
+              placeholder="yourstore.myshopify.com"
               type="text"
               fullWidth
               variant="outlined"
@@ -106,9 +155,16 @@ function Register() {
                   caretColor: '#e2e8f0',
                 },
               }}
-              {...register('company', { required: 'Company Name is required' })}
-              error={!!errors.company}
-              helperText={errors.company ? errors.company.message : ''}
+              {...register('storeUrl', {
+                required: 'Store URL is required',
+                validate: (value) => !!normalizeShopifyUrl(value) || 'Enter a valid Shopify URL (*.myshopify.com)'
+              })}
+              error={!!errors.storeUrl}
+              helperText={errors.storeUrl ? errors.storeUrl.message : ''}
+              onBlur={(e) => {
+                const normalized = normalizeShopifyUrl(e.target.value);
+                if (normalized) setValue('storeUrl', `https://${normalized}`);
+              }}
             />
           </div>
           <div style={{ marginBottom: 14 }}>

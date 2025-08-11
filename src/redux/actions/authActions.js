@@ -39,10 +39,10 @@ export const login = (email, password) => async (dispatch) => {
   }
 };
 
-export const signup = (company, email, password) => async (dispatch) => {
+export const signup = (company, email, password, storeUrl) => async (dispatch) => {
   try {
     dispatch({ type: SIGNUP_REQUEST });
-    const response = await api.post(`auth/signup`, { company, email, password });
+    const response = await api.post(`auth/signup`, { company, email, password, storeUrl });
     const data = response.data;
     dispatch({ type: SIGNUP_SUCCESS, payload: data });
     showSuccess('Account created successfully');

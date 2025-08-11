@@ -53,7 +53,7 @@ function AuthLayout({ children }) {
           justifyContent: 'center',
         }}
       >
-        <div className="auth-card" style={{ width: 380, maxWidth: '90%', padding: 36, color: '#94a3b8' }}>
+        <div className="auth-card" style={{ width: 480, maxWidth: '90%', padding: 36, color: '#94a3b8' }}>
           {children}
         </div>
       </div>
