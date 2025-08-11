@@ -82,7 +82,7 @@ function Register() {
 
   return (
     <AuthLayout>
-      <h2 style={{ fontWeight: 700, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#111' }}>Sign Up</h2>
+      <h2 style={{ fontWeight: 800, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#e2e8f0' }}>Create an account</h2>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div style={{ marginBottom: 14 }}>
             <TextField
@@ -91,8 +91,21 @@ function Register() {
               fullWidth
               variant="outlined"
               size="small"
-              InputProps={{ style: inputStyle }}
-              sx={inputSx}
+              InputProps={{ style: { background: 'transparent', color: '#e2e8f0' } }}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                '& input:-webkit-autofill': {
+                  WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                  WebkitTextFillColor: '#e2e8f0',
+                  caretColor: '#e2e8f0',
+                },
+              }}
               {...register('company', { required: 'Company Name is required' })}
               error={!!errors.company}
               helperText={errors.company ? errors.company.message : ''}
@@ -105,8 +118,21 @@ function Register() {
               fullWidth
               variant="outlined"
               size="small"
-              InputProps={{ style: inputStyle }}
-              sx={inputSx}
+              InputProps={{ style: { background: 'transparent', color: '#e2e8f0' } }}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                '& input:-webkit-autofill': {
+                  WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                  WebkitTextFillColor: '#e2e8f0',
+                  caretColor: '#e2e8f0',
+                },
+              }}
               {...register('email', { required: 'Email is required' })}
               error={!!errors.email}
               helperText={errors.email ? errors.email.message : ''}
@@ -119,17 +145,30 @@ function Register() {
               fullWidth
               variant="outlined"
               size="small"
-              InputProps={{
-                style: inputStyle,
+               InputProps={{
+                style: { background: 'transparent', color: '#e2e8f0' },
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton onClick={() => setShowPassword((show) => !show)} edge="end" size="small">
+                    <IconButton onClick={() => setShowPassword((show) => !show)} edge="end" size="small" sx={{ color: '#ffffff' }}>
                       {showPassword ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
                 ),
               }}
-              sx={inputSx}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                '& input:-webkit-autofill': {
+                  WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                  WebkitTextFillColor: '#e2e8f0',
+                  caretColor: '#e2e8f0',
+                },
+              }}
               {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'Password must be at least 6 characters long' } })}
               error={!!errors.password}
               helperText={errors.password ? errors.password.message : ''}
@@ -142,17 +181,30 @@ function Register() {
               fullWidth
               variant="outlined"
               size="small"
-              InputProps={{
-                style: inputStyle,
+               InputProps={{
+                style: { background: 'transparent', color: '#e2e8f0' },
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton onClick={() => setShowConfirm((show) => !show)} edge="end" size="small">
+                    <IconButton onClick={() => setShowConfirm((show) => !show)} edge="end" size="small" sx={{ color: '#ffffff' }}>
                       {showConfirm ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
                 ),
               }}
-              sx={inputSx}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                '& input:-webkit-autofill': {
+                  WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                  WebkitTextFillColor: '#e2e8f0',
+                  caretColor: '#e2e8f0',
+                },
+              }}
               {...register('confirmPassword', {
                 required: 'Confirm Password is required',
                 validate: value => value === password || 'Passwords do not match',
@@ -166,7 +218,7 @@ function Register() {
             fullWidth
             disabled={loading}
             variant="contained"
-            sx={{ background: '#111', color: '#fff', fontWeight: 700, fontSize: 16, mb: 1, borderRadius: 2, py: 1 }}
+            sx={{ background: '#2563eb', color: '#fff', fontWeight: 700, fontSize: 16, mb: 1, borderRadius: 2, py: 1, '&:hover': { background: '#1e40af' } }}
           >
             {loading ? 'Creating...' : 'Register'}
           </Button>
@@ -186,7 +238,7 @@ function Register() {
           )}
       </form>
       <div style={{ textAlign: 'center', marginTop: 12 }}>
-        <a href="#" onClick={(e)=>{e.preventDefault(); handleNavigate('/login');}} style={{ color: '#111', fontWeight: 500, textDecoration: 'none' }}>Already have an account? Login</a>
+        <a href="#" onClick={(e)=>{e.preventDefault(); handleNavigate('/login');}} style={{ color: '#94a3b8', fontWeight: 500, textDecoration: 'none' }}>Already have an account? Login</a>
       </div>
     </AuthLayout>
   );

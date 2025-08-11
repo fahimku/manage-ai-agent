@@ -58,21 +58,29 @@ function Login() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate, dispatch]);
 
-  useEffect(() => {
-    setApiError(error || '');
-  }, [error]);
+  // useEffect(() => {
+  //   setApiError(error || '');
+  // }, [error]);
 
   const emailValue = watch('email');
   const passwordValue = watch('password');
+  const [lastSubmitted, setLastSubmitted] = useState({ email: '', password: '' });
+
   useEffect(() => {
-    if (apiError && (emailValue || passwordValue)) setApiError('');
-  }, [emailValue, passwordValue, apiError]);
+    if (!apiError) return;
+    const emailChanged = emailValue !== lastSubmitted.email;
+    const passwordChanged = passwordValue !== lastSubmitted.password;
+    if (emailChanged || passwordChanged) setApiError('');
+  }, [emailValue, passwordValue, apiError, lastSubmitted]);
 
   const onSubmit = async (data) => {
     try {
+      setLastSubmitted({ email: data.email, password: data.password });
       await dispatch(login(data.email, data.password));
       navigate('/dashboard');
-    } catch (e) {}
+    } catch (e) {
+      setApiError(e?.message || 'Invalid email or password');
+    }
   };
 
   const handleNavigate = (path) => {
@@ -83,7 +91,7 @@ function Login() {
 
   return (
     <AuthLayout>
-      <h2 style={{ fontWeight: 700, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#111' }}>Sign In</h2>
+      <h2 style={{ fontWeight: 800, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#e2e8f0' }}>Sign in</h2>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div style={{ marginBottom: 14 }}>
             <TextField
@@ -92,31 +100,57 @@ function Login() {
               fullWidth
               variant="outlined"
               size="small"
-              InputProps={{ style: inputStyle }}
-              sx={inputSx}
+              InputProps={{ style: { background: 'transparent', color: '#e2e8f0' } }}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                '& input:-webkit-autofill': {
+                  WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                  WebkitTextFillColor: '#e2e8f0',
+                  caretColor: '#e2e8f0',
+                },
+              }}
               {...register('email', { required: 'Email is required' })}
               error={!!errors.email}
               helperText={errors.email ? errors.email.message : ''}
             />
           </div>
-          <div style={{ marginBottom: 20 }}>
+          <div style={{ marginBottom: 6 }}>
             <TextField
               label="Password"
               type={showPassword ? 'text' : 'password'}
               fullWidth
               variant="outlined"
               size="small"
-              InputProps={{
-                style: inputStyle,
+               InputProps={{
+                style: { background: 'transparent', color: '#e2e8f0' },
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton onClick={() => setShowPassword((show) => !show)} edge="end" size="small">
+                    <IconButton onClick={() => setShowPassword((show) => !show)} edge="end" size="small" sx={{ color: '#ffffff' }}>
                       {showPassword ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
                 ),
               }}
-              sx={inputSx}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                '& input:-webkit-autofill': {
+                  WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                  WebkitTextFillColor: '#e2e8f0',
+                  caretColor: '#e2e8f0',
+                },
+              }}
               {...register('password', { required: 'Password is required' })}
               error={!!errors.password}
               helperText={errors.password ? errors.password.message : ''}
@@ -127,7 +161,8 @@ function Login() {
             fullWidth
             disabled={loading}
             variant="contained"
-            sx={{ background: '#111', color: '#fff', fontWeight: 700, fontSize: 16, mb: 1, borderRadius: 2, py: 1 }}
+            sx={{ background: '#2563eb', color: '#fff', fontWeight: 700, fontSize: 16, mb: 1, borderRadius: 2, py: 1,
+              '&:hover': { background: '#1e40af' } }}
           >
             {loading ? 'Signing in...' : 'Login'}
           </Button>
@@ -147,8 +182,8 @@ function Login() {
           )}
       </form>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
-        <a href="#" onClick={(e)=>{e.preventDefault(); handleNavigate('/register');}} style={{ color: '#111', fontWeight: 500, textDecoration: 'none' }}>Create account</a>
-        <a href="#" onClick={(e)=>{e.preventDefault(); handleNavigate('/forgot-password');}} style={{ color: '#111', fontWeight: 500, textDecoration: 'none' }}>Forgot password?</a>
+        <a href="#" onClick={(e)=>{e.preventDefault(); handleNavigate('/register');}} style={{ color: '#94a3b8', fontWeight: 500, textDecoration: 'none' }}>Create account</a>
+        <a href="#" onClick={(e)=>{e.preventDefault(); handleNavigate('/forgot-password');}} style={{ color: '#94a3b8', fontWeight: 500, textDecoration: 'none' }}>Forgot password?</a>
       </div>
     </AuthLayout>
   );

@@ -26,7 +26,7 @@ function ResetPassword() {
   };
   return (
     <AuthLayout>
-      <h2 style={{ fontWeight: 700, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#111' }}>Reset Password</h2>
+      <h2 style={{ fontWeight: 800, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#e2e8f0' }}>Reset password</h2>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div style={{ marginBottom: 14 }}>
             <TextField
@@ -36,7 +36,7 @@ function ResetPassword() {
               variant="outlined"
               size="small"
               InputProps={{
-                style: inputStyle,
+                style: { background: 'transparent', color: '#e2e8f0' },
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton onClick={() => setShowPassword((show) => !show)} edge="end" size="small">
@@ -44,6 +44,20 @@ function ResetPassword() {
                     </IconButton>
                   </InputAdornment>
                 ),
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                '& input:-webkit-autofill': {
+                  WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                  WebkitTextFillColor: '#e2e8f0',
+                  caretColor: '#e2e8f0',
+                },
               }}
               {...register('password', { required: 'New password is required' })}
               error={!!errors.password}
@@ -58,7 +72,7 @@ function ResetPassword() {
               variant="outlined"
               size="small"
               InputProps={{
-                style: inputStyle,
+                style: { background: 'transparent', color: '#e2e8f0' },
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton onClick={() => setShowConfirm((show) => !show)} edge="end" size="small">
@@ -66,6 +80,20 @@ function ResetPassword() {
                     </IconButton>
                   </InputAdornment>
                 ),
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+                '& input:-webkit-autofill': {
+                  WebkitBoxShadow: '0 0 0 1000px #1d283a inset',
+                  WebkitTextFillColor: '#e2e8f0',
+                  caretColor: '#e2e8f0',
+                },
               }}
               {...register('confirmPassword', {
                 required: 'Confirm password is required',
@@ -79,13 +107,13 @@ function ResetPassword() {
             type="submit"
             fullWidth
             variant="contained"
-            sx={{ background: '#111', color: '#fff', fontWeight: 700, fontSize: 16, mb: 1, borderRadius: 2, py: 1 }}
+            sx={{ background: '#2563eb', color: '#fff', fontWeight: 700, fontSize: 16, mb: 1, borderRadius: 2, py: 1, '&:hover': { background: '#1e40af' } }}
           >
             Reset Password
           </Button>
         </form>
         <div style={{ textAlign: 'center', marginTop: 12 }}>
-          <Link to="/login" style={{ color: '#111', fontWeight: 500, textDecoration: 'none' }}>Back to Login</Link>
+          <Link to="/login" style={{ color: '#94a3b8', fontWeight: 500, textDecoration: 'none' }}>Back to Login</Link>
         </div>
     </AuthLayout>
   );

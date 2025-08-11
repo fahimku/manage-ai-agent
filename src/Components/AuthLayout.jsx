@@ -5,34 +5,54 @@ function AuthLayout({ children }) {
     <div style={{ minHeight: '100vh', display: 'flex', background: '#0b0f19' }}>
       {/* Left image panel */}
       <div
+        className="auth-left"
         style={{
-          flex: 1,
+          flexBasis: '50%',
           backgroundImage: 'url(/assets/auth-left-bg.jpeg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           position: 'relative',
+          display: 'none',
         }}
-      />
+      >
+        {/* top-left logo text */}
+        <div style={{ position: 'absolute', top: 18, left: 20, color: '#ffffff', fontWeight: 800, fontSize: 20 }}>
+          Shop Agent
+        </div>
+        {/* bottom-left slogan */}
+        <div style={{ position: 'absolute', left: 24, bottom: 24, color: '#ffffff', fontWeight: 700, fontSize: 18 }}>
+          Experience the future of automation with Shop Agent.
+        </div>
+      </div>
 
       {/* Right form panel with subtle gradient */}
       <div
+        className="auth-right"
         style={{
-          flex: '0 0 520px',
+          flexBasis: '50%',
           maxWidth: '100%',
           marginLeft: 'auto',
-          background:
-            'radial-gradient(1200px 500px at -10% 20%, rgba(76,29,149,0.10) 0%, rgba(11,15,25,0) 60%), ' +
-            'radial-gradient(1000px 400px at 120% 80%, rgba(20,184,166,0.10) 0%, rgba(11,15,25,0) 60%), ' +
-            'linear-gradient(180deg, #0b0f19 0%, #0b0f19 100%)',
+          background: '#1d283a',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <div style={{ width: 360, padding: 36, background: '#fff', borderRadius: 10, boxShadow: '0 2px 12px rgba(0,0,0,0.10)' }}>
+        <div className="auth-card" style={{ width: 380, maxWidth: '90%', padding: 36, color: '#94a3b8' }}>
           {children}
         </div>
       </div>
+      <style>{`
+        @media (min-width: 900px) {
+          .auth-left { display: block !important; }
+          .auth-right { flex-basis: 50% !important; }
+        }
+        @media (max-width: 899px) {
+          .auth-left { display: none !important; }
+          .auth-right { flex-basis: 100% !important; }
+          .auth-card { width: 92vw !important; padding: 24px !important; }
+        }
+      `}</style>
     </div>
   );
 }
