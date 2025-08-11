@@ -11,12 +11,12 @@ function ForgotPassword() {
     // handle forgot password
     alert('Password reset link sent to: ' + data.email);
   };
-  const inputStyle = {
-    background: '#fff',
-    borderRadius: 4,
-    fontSize: 15,
-    color: '#111',
-  };
+  // const inputStyle = {
+  //   background: '#fff',
+  //   borderRadius: 4,
+  //   fontSize: 15,
+  //   color: '#111',
+  // };
   return (
     <AuthLayout>
       <h2 style={{ fontWeight: 800, marginBottom: 22, textAlign: 'left', fontFamily: 'Inter, sans-serif', color: '#e2e8f0' }}>Forgot password</h2>

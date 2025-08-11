@@ -3,8 +3,8 @@ import Layout from '../Components/Layout';
 import { Box, Typography, Grid } from '@mui/material';
 import { FONT_FAMILY } from '../Constant';
 import ShopifySetup from './ecommerce/ShopifySetup';
-import MagentoSetup from './ecommerce/MagentoSetup';
-import CustomSetup from './ecommerce/CustomSetup';
+// import MagentoSetup from './ecommerce/MagentoSetup';
+// import CustomSetup from './ecommerce/CustomSetup';
 
 function EcommerceSetup() {
   return (

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../Components/AuthLayout';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
@@ -11,35 +11,35 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { useDispatch, useSelector } from 'react-redux';
 import { login, clearAuthError } from '../redux/actions/authActions';
 
-const inputStyle = {
-  background: '#fff',
-  borderRadius: 4,
-  fontSize: 15,
-  color: '#111',
-};
-const inputSx = {
-  '& .MuiInputBase-root': {
-    backgroundColor: '#fff',
-  },
-  '& .MuiInputBase-root.Mui-focused': {
-    backgroundColor: '#fff',
-  },
-  '& .MuiInputBase-root:hover': {
-    backgroundColor: '#fff',
-  },
-  '& .MuiInputBase-root.Mui-disabled': {
-    backgroundColor: '#f5f5f5',
-  },
-  '& .MuiInputBase-input': {
-    backgroundColor: '#fff',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#bdbdbd',
-  },
-  '& .Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#111',
-  },
-};
+// const inputStyle = {
+//   background: '#fff',
+//   borderRadius: 4,
+//   fontSize: 15,
+//   color: '#111',
+// };
+// const inputSx = {
+//   '& .MuiInputBase-root': {
+//     backgroundColor: '#fff',
+//   },
+//   '& .MuiInputBase-root.Mui-focused': {
+//     backgroundColor: '#fff',
+//   },
+//   '& .MuiInputBase-root:hover': {
+//     backgroundColor: '#fff',
+//   },
+//   '& .MuiInputBase-root.Mui-disabled': {
+//     backgroundColor: '#f5f5f5',
+//   },
+//   '& .MuiInputBase-input': {
+//     backgroundColor: '#fff',
+//   },
+//   '& .MuiOutlinedInput-notchedOutline': {
+//     borderColor: '#bdbdbd',
+//   },
+//   '& .Mui-focused .MuiOutlinedInput-notchedOutline': {
+//     borderColor: '#111',
+//   },
+// };
 
 function Login() {
   const { register, handleSubmit, formState: { errors }, watch } = useForm();
@@ -47,7 +47,7 @@ function Login() {
   const [apiError, setApiError] = useState('');
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { loading, error } = useSelector((state) => state.auth);
+  const { loading } = useSelector((state) => state.auth);
 
   useEffect(() => {
     dispatch(clearAuthError());
