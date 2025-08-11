@@ -1,5 +1,5 @@
 import React from 'react';
-import authLeftBg from '../assets/auth-left-bg.jpeg';
+import authLeftBg from '../images/coverbg.jpg';
 
 function AuthLayout({ children }) {
   return (
@@ -9,13 +9,27 @@ function AuthLayout({ children }) {
         className="auth-left"
         style={{
           flexBasis: '50%',
-          backgroundImage: `url(${authLeftBg})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
           position: 'relative',
-          display: 'none',
+          display: 'block',
+          overflow: 'hidden',
         }}
       >
+        <img
+          src={authLeftBg}
+          alt="Auth background"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+            e.currentTarget.parentElement.style.background =
+              'radial-gradient(1200px 500px at -10% 20%, rgba(76,29,149,0.55) 0%, rgba(11,15,25,0) 60%), radial-gradient(1000px 400px at 120% 80%, rgba(20,184,166,0.55) 0%, rgba(11,15,25,0) 60%), linear-gradient(180deg, #0b0f19 0%, #0b0f19 100%)';
+          }}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+        />
         {/* top-left logo text */}
         <div style={{ position: 'absolute', top: 18, left: 20, color: '#ffffff', fontWeight: 800, fontSize: 20 }}>
           Shop Agent
@@ -44,14 +58,13 @@ function AuthLayout({ children }) {
         </div>
       </div>
       <style>{`
-        @media (min-width: 900px) {
-          .auth-left { display: block !important; }
-          .auth-right { flex-basis: 50% !important; }
-        }
         @media (max-width: 899px) {
           .auth-left { display: none !important; }
           .auth-right { flex-basis: 100% !important; }
           .auth-card { width: 92vw !important; padding: 24px !important; }
+        }
+        @media (min-width: 900px) {
+          .auth-right { flex-basis: 50% !important; }
         }
       `}</style>
     </div>
