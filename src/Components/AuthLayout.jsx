@@ -1,4 +1,5 @@
 import React from 'react';
+import authLeftBg from '../assets/auth-left-bg.jpeg';
 
 function AuthLayout({ children }) {
   return (
@@ -8,7 +9,7 @@ function AuthLayout({ children }) {
         className="auth-left"
         style={{
           flexBasis: '50%',
-          backgroundImage: `url(${process.env.PUBLIC_URL || ''}/assets/auth-left-bg.jpeg)`,
+          backgroundImage: `url(${authLeftBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           position: 'relative',
