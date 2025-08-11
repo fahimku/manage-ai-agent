@@ -8,7 +8,7 @@ function AuthLayout({ children }) {
         className="auth-left"
         style={{
           flexBasis: '50%',
-          backgroundImage: 'url(/assets/auth-left-bg.jpeg)',
+          backgroundImage: `url(${process.env.PUBLIC_URL || ''}/assets/auth-left-bg.jpeg)`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           position: 'relative',
