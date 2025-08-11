@@ -238,7 +238,7 @@ function Register() {
           )}
       </form>
       <div style={{ textAlign: 'center', marginTop: 12 }}>
-        <a href="#" onClick={(e)=>{e.preventDefault(); handleNavigate('/login');}} style={{ color: '#94a3b8', fontWeight: 500, textDecoration: 'none' }}>Already have an account? Login</a>
+        <button type="button" onClick={()=>handleNavigate('/login')} style={{ background: 'none', border: 'none', padding: 0, color: '#94a3b8', fontWeight: 500, textDecoration: 'none', cursor: 'pointer' }}>Already have an account? Login</button>
       </div>
     </AuthLayout>
   );

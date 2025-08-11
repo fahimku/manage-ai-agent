@@ -16,7 +16,7 @@ function EcommerceSetup() {
         </Typography>
 
         <Box sx={{ background: '#fafafa', border: '1px solid #e5e7eb', borderRadius: 2, p: { xs: 2, md: 3 } }}>
-          <Typography sx={{ fontWeight: 600, mb: 2 }}>Select Ecommerce Store</Typography>
+          {/* <Typography sx={{ fontWeight: 600, mb: 2 }}>Select Ecommerce Store</Typography> */}
           <Grid container spacing={2}>
             <Grid item xs={12} md={4}>
               <ShopifySetup />
