@@ -63,6 +63,8 @@ function ShopifyDialog({ open, onClose, onConnect, initialValues = null, readOnl
     } catch (err) {
       const apiErrors = err?.response?.data?.errors;
       const backendMsg = err?.response?.data?.message;
+      const backendError = err?.response?.data?.error;
+      
       if (Array.isArray(apiErrors)) {
         const fieldMap = {};
         const messages = [];
@@ -78,6 +80,13 @@ function ShopifyDialog({ open, onClose, onConnect, initialValues = null, readOnl
           return;
         }
       }
+      
+      // Handle specific error format from saveshopifykey API
+      if (backendError) {
+        showError(backendError);
+        return;
+      }
+      
       showError(backendMsg || 'Failed to save Shopify keys');
     }
   };
