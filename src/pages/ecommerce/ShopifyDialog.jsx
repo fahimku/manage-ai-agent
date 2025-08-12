@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, TextField, Button, InputAdornment, IconButton, Tooltip } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import Visibility from '@mui/icons-material/Visibility';
@@ -11,7 +11,7 @@ import { showError, showSuccess } from '../../Components/reuse/Toast';
 
 function ShopifyDialog({ open, onClose, onConnect, initialValues = null, readOnly = false }) {
   const dispatch = useDispatch();
-  const initialForm = { storeUrl: '', accessToken: '', appSecretKey: '' };
+  const initialForm = useMemo(() => ({ storeUrl: '', accessToken: '', appSecretKey: '' }), []);
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [showAccessToken, setShowAccessToken] = useState(false);
@@ -91,12 +91,12 @@ function ShopifyDialog({ open, onClose, onConnect, initialValues = null, readOnl
     }
   };
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setForm(initialForm);
     setErrors({});
     setShowAccessToken(false);
     setCopied({ storeUrl: false, accessToken: false, appSecretKey: false });
-  };
+  }, [initialForm]);
 
   const handleClose = () => {
     resetForm();
@@ -115,7 +115,7 @@ function ShopifyDialog({ open, onClose, onConnect, initialValues = null, readOnl
         appSecretKey: initialValues.appSecretKey || '',
       });
     }
-  }, [open, readOnly, initialValues]);
+  }, [open, readOnly, initialValues, resetForm]);
 
   const handleCopy = async (key) => {
     try {

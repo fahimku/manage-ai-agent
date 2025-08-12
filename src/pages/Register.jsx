@@ -134,7 +134,7 @@ function Register() {
           </div>
           <div style={{ marginBottom: 14 }}>
             <TextField
-              label="Shopify Store URL"
+              label="Store URL"
               placeholder="yourstore.myshopify.com"
               type="text"
               fullWidth
