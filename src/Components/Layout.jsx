@@ -7,17 +7,21 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import Header from './Header';
 import menuItems from './menuItems';
 import { FONT_FAMILY, LINK_COLOR, HOVER_BG, ACTIVE_BG, SIDEBAR_BG, SIDEBAR_BORDER } from '../Constant';
+import LinearLoading from './reuse/LinearLoading';
+import { useGetApiLoading } from '../hooks/useLoadingState';
 
 function Layout({ children }) {
   const location = useLocation();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const isMobile = useMediaQuery('(max-width:900px)');
+  const isGetApiLoading = useGetApiLoading();
 
   // Keep Settings dropdown open if any settings subpage is active
   useEffect(() => {
     if ([
       '/ecommerce-setup',
+      '/email-setup',
       '/settings',
       '/billing-usage',
       '/basic-setup',
@@ -133,6 +137,28 @@ function Layout({ children }) {
                   borderRadius: 2,
                   color: LINK_COLOR,
                   fontFamily: FONT_FAMILY,
+                  background: location.pathname === '/email-setup' ? ACTIVE_BG : 'transparent',
+                  '&:hover': {
+                    background: HOVER_BG,
+                  },
+                  '&, & .MuiListItemIcon-root': {
+                    color: LINK_COLOR,
+                  },
+                }}
+                component={Link}
+                to="/email-setup"
+                onClick={() => isMobile && setMobileOpen(false)}
+              >
+                <ListItemText primary="Email Setup" primaryTypographyProps={{ fontSize: 14, fontWeight: 500, fontFamily: FONT_FAMILY }} />
+              </ListItemButton>
+            </ListItem>
+            <ListItem disablePadding>
+              <ListItemButton
+                sx={{
+                  pl: 4,
+                  borderRadius: 2,
+                  color: LINK_COLOR,
+                  fontFamily: FONT_FAMILY,
                   background: location.pathname === '/billing-usage' ? ACTIVE_BG : 'transparent',
                   '&:hover': {
                     background: HOVER_BG,
@@ -178,6 +204,8 @@ function Layout({ children }) {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', background: SIDEBAR_BG, fontFamily: FONT_FAMILY }}>
+      {/* Global Linear Loading Bar for GET APIs */}
+      <LinearLoading show={isGetApiLoading} />
       <Header onMenuClick={handleDrawerToggle} />
       {/* Sidebar */}
       <Box component="nav" sx={{ width: { sm: 220 }, flexShrink: { sm: 0 } }} aria-label="sidebar">

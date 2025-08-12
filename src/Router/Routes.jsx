@@ -10,6 +10,10 @@ import EcommerceSetup from '../pages/EcommerceSetup';
 import Insights from '../pages/Insights';
 import BillingUsage from '../pages/BillingUsage';
 import BasicSetup from '../pages/BasicSetup';
+import KnowledgeBase from '../pages/KnowledgeBase';
+import Customization from '../pages/Customization';
+import TestZone from '../pages/TestZone';
+import EmailSetup from '../pages/EmailSetup';
 
 function PrivateRoute({ children }) {
   const isLoggedIn = !!localStorage.getItem('token');
@@ -27,8 +31,12 @@ function AppRoutes() {
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/settings" element={<PrivateRoute><Settings /></PrivateRoute>} />
         <Route path="/ecommerce-setup" element={<PrivateRoute><EcommerceSetup /></PrivateRoute>} />
+        <Route path="/email-setup" element={<PrivateRoute><EmailSetup /></PrivateRoute>} />
         <Route path="/billing-usage" element={<PrivateRoute><BillingUsage /></PrivateRoute>} />
         <Route path="/basic-setup" element={<PrivateRoute><BasicSetup /></PrivateRoute>} />
+        <Route path="/knowledge-base" element={<PrivateRoute><KnowledgeBase /></PrivateRoute>} />
+        <Route path="/customization" element={<PrivateRoute><Customization /></PrivateRoute>} />
+        <Route path="/test-zone" element={<PrivateRoute><TestZone /></PrivateRoute>} />
         <Route path="/insights" element={<PrivateRoute><Insights /></PrivateRoute>} />
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />

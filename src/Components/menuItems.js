@@ -1,4 +1,7 @@
 import HomeIcon from '@mui/icons-material/Home';
+import PsychologyIcon from '@mui/icons-material/Psychology';
+import PaletteIcon from '@mui/icons-material/Palette';
+import ScienceIcon from '@mui/icons-material/Science';
 // import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 // import StorefrontIcon from '@mui/icons-material/Storefront';
 // import PeopleIcon from '@mui/icons-material/People';
@@ -11,6 +14,9 @@ import HomeIcon from '@mui/icons-material/Home';
 
 const menuItems = [
   { text: 'Dashboard', icon: <HomeIcon fontSize="small" />, path: '/dashboard' },
+  { text: 'Knowledge Base', icon: <PsychologyIcon fontSize="small" />, path: '/knowledge-base' },
+  { text: 'Customization', icon: <PaletteIcon fontSize="small" />, path: '/customization' },
+  { text: 'Test Zone', icon: <ScienceIcon fontSize="small" />, path: '/test-zone' },
 //   { text: 'Orders', icon: <ShoppingCartIcon fontSize="small" />, path: '/orders', badge: 17 },
 //   { text: 'Products', icon: <StorefrontIcon fontSize="small" />, path: '/products' },
 //   { text: 'Customers', icon: <PeopleIcon fontSize="small" />, path: '/customers' },

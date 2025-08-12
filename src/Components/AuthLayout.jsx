@@ -1,9 +1,15 @@
 import React from 'react';
 import authLeftBg from '../images/coverbg.jpg';
+import LinearLoading from './reuse/LinearLoading';
+import { useGetApiLoading } from '../hooks/useLoadingState';
 
 function AuthLayout({ children }) {
+  const isGetApiLoading = useGetApiLoading();
+  
   return (
     <div style={{ minHeight: '100vh', display: 'flex', background: '#0b0f19' }}>
+      {/* Global Linear Loading Bar for GET APIs */}
+      <LinearLoading show={isGetApiLoading} />
       {/* Left image panel */}
       <div
         className="auth-left"
