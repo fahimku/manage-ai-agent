@@ -245,7 +245,7 @@ function KnowledgeBase() {
     <Layout>
       <Box sx={{ maxWidth: 720, mt: 3, px: 2 }}>
         <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
-          Customization
+            Knowledge Base
         </Typography>
 
         <Card elevation={3} sx={{ borderRadius: 2 }}>
