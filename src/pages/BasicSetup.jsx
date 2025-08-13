@@ -33,7 +33,7 @@ function BasicSetup() {
             </Typography> */}
             <Stack spacing={1.5}>
               <Stack direction="row" alignItems="center" justifyContent="space-between">
-                <Typography variant="body2" color="text.secondary">Company</Typography>
+                <Typography variant="body2" color="text.secondary">Brand Name</Typography>
                 <Chip label={user?.company || '—'} color="primary" variant="soft" sx={{ fontWeight: 600 }} />
               </Stack>
 
