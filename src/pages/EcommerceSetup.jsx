@@ -1,12 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Layout from '../Components/Layout';
-import { Box, Typography, Grid } from '@mui/material';
+import { Box, Typography, Grid, Button } from '@mui/material';
 import { FONT_FAMILY } from '../Constant';
 import ShopifySetup from './ecommerce/ShopifySetup';
+import { useSelector } from 'react-redux';
 // import MagentoSetup from './ecommerce/MagentoSetup';
 // import CustomSetup from './ecommerce/CustomSetup';
 
 function EcommerceSetup() {
+  const [copied, setCopied] = useState(false);
+  const { isConnected } = useSelector((s) => s.shopify);
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(`<!--Gorgias Chat Widget Start-->
+<script id="gorgias-chat-widget-install-v3" src="https://config.gorgias.chat/bundle-loader/1212121212121?refer=shopify" defer></script>
+<!--Gorgias Chat Widget End-->
+<!--Bundle Start-->
+<script src="https://bundle.5gtb.com/loader.js?shop=devdl1961.myshopify.com" async></script>
+<!--Bundle End-->`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
+    } catch (err) {
+      console.error('Failed to copy code:', err);
+    }
+  };
+
   return (
     <Layout>
       <Box sx={{ fontFamily: FONT_FAMILY }}>
@@ -29,9 +48,92 @@ function EcommerceSetup() {
             </Grid> */}
           </Grid>
         </Box>
-      </Box>
-    </Layout>
-  );
-}
+
+        {/* Installation Method Section - Only show when Shopify is connected */}
+        {isConnected && (
+        <Box sx={{ mt: 3, background: '#fafafa', border: '1px solid #e5e7eb', borderRadius: 2, p: { xs: 2, md: 3 } }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+            Installation Method
+          </Typography>
+          
+          <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
+            Add the chat widget to your store by following the instructions below.
+          </Typography>
+
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
+            Manual Installation
+          </Typography>
+          
+          <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
+            Follow these steps to install the chat widget on your Shopify store:
+          </Typography>
+
+          <Box component="ol" sx={{ pl: 3, mb: 3 }}>
+            <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
+              Go to your store's admin panel and search for <strong>Themes</strong>
+            </Typography>
+            <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
+              Click the <strong>three-dot menu</strong> next to Customize, then click <strong>Edit code</strong>
+            </Typography>
+            <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
+              Open file <strong>theme.liquid</strong>, scroll down to the bottom and find the <code>&lt;/body&gt;</code> tag
+            </Typography>
+            <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
+              Paste the code below directly above the <code>&lt;/body&gt;</code> tag
+            </Typography>
+          </Box>
+
+          <Box sx={{ 
+            background: '#f8f9fa', 
+            border: '1px solid #e9ecef', 
+            borderRadius: 1, 
+            p: 2, 
+            mb: 2,
+            fontFamily: 'monospace',
+            fontSize: '14px',
+            overflow: 'auto'
+          }}>
+            <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
+{`<!--Gorgias Chat Widget Start-->
+<script id="gorgias-chat-widget-install-v3" src="https://config.gorgias.chat/bundle-loader/12121212121?refer=shopify" defer></script>
+<!--Gorgias Chat Widget End-->
+<!--Bundle Start-->
+<script src="https://bundle.5gtb.com/loader.js?shop=devdl1961.myshopify.com" async></script>
+<!--Bundle End-->`}
+            </Box>
+          </Box>
+
+          <Button 
+            variant="contained" 
+            sx={{ 
+              background: copied ? '#4caf50' : '#1976d2', 
+              '&:hover': { background: copied ? '#45a049' : '#1565c0' },
+              textTransform: 'none',
+              fontWeight: 600,
+              minWidth: '120px'
+            }}
+            onClick={handleCopyCode}
+            disabled={copied}
+          >
+            {copied ? 'Copied!' : 'Copy Code'}
+          </Button>
+
+          <Box sx={{ 
+            mt: 2, 
+            p: 2, 
+            border: '2px solid #ff9800', 
+            borderRadius: 1, 
+            background: '#fff3e0' 
+          }}>
+            <Typography variant="body2" sx={{ color: '#e65100', fontSize: '14px' }}>
+              <strong>Important Note:</strong> Please note that by copying the code to your Shopify <strong>theme.liquid</strong> files, the chat will also be shown on all webpages. Make sure to copy the code to just specific pages if needed.
+                         </Typography>
+           </Box>
+         </Box>
+        )}
+       </Box>
+     </Layout>
+   );
+ }
 
 export default EcommerceSetup;
