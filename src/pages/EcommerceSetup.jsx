@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Layout from '../Components/Layout';
-import { Box, Typography, Grid, Button } from '@mui/material';
+import { Box, Typography, Grid, Button, IconButton } from '@mui/material';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { FONT_FAMILY } from '../Constant';
 import ShopifySetup from './ecommerce/ShopifySetup';
 import { useSelector } from 'react-redux';
@@ -111,20 +112,38 @@ function EcommerceSetup() {
             </Box>
           </Box>
 
-          <Button 
-            variant="contained" 
-            sx={{ 
-              background: copied ? '#4caf50' : '#1976d2', 
-              '&:hover': { background: copied ? '#45a049' : '#1565c0' },
-              textTransform: 'none',
-              fontWeight: 600,
-              minWidth: '120px'
-            }}
-            onClick={handleCopyCode}
-            disabled={copied}
-          >
-            {copied ? 'Copied!' : 'Copy Code'}
-          </Button>
+                     <Button 
+             variant="outlined"
+             startIcon={<ContentCopyIcon />}
+             size="small"
+             sx={{ 
+               background: copied ? '#333333' : '#000000',
+               color: '#ffffff',
+               border: copied ? 'none' : '1px solid #000000',
+               borderRadius: 2,
+               textTransform: 'none',
+               fontWeight: 500,
+               minWidth: '100px',
+               px: 2,
+               py: 1,
+               boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+               '&:hover': { 
+                 background: copied ? '#000000' : '#333333',
+                 boxShadow: '0 4px 8px rgba(0,0,0,0.15)'
+               },
+               '& .MuiButton-startIcon': {
+                 color: '#ffffff'
+               },
+               '&.Mui-disabled': {
+                 color: '#ffffff',
+                 backgroundColor: '#333333'
+               }
+             }}
+             onClick={handleCopyCode}
+             disabled={copied}
+           >
+             {copied ? 'Copied!' : 'Copy Code'}
+           </Button>
 
           <Box sx={{ 
             mt: 2, 
