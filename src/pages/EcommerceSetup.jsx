@@ -13,12 +13,16 @@ function EcommerceSetup() {
 
   const handleCopyCode = async () => {
     try {
-      await navigator.clipboard.writeText(`<!--Gorgias Chat Widget Start-->
-<script id="gorgias-chat-widget-install-v3" src="https://config.gorgias.chat/bundle-loader/1212121212121?refer=shopify" defer></script>
-<!--Gorgias Chat Widget End-->
-<!--Bundle Start-->
-<script src="https://bundle.5gtb.com/loader.js?shop=devdl1961.myshopify.com" async></script>
-<!--Bundle End-->`);
+      await navigator.clipboard.writeText(`<script src="https://dl1961.ormeagent.ai/chat-widget-bundled.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        new ChatWidget('body', {
+            agentId: 'agent_123232323232323',
+            title: 'AI Chat Assistant',
+            position: 'bottom-right'
+        });
+    });
+</script>`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
     } catch (err) {
@@ -83,23 +87,27 @@ function EcommerceSetup() {
             </Typography>
           </Box>
 
-          <Box sx={{ 
-            background: '#f8f9fa', 
-            border: '1px solid #e9ecef', 
-            borderRadius: 1, 
-            p: 2, 
-            mb: 2,
-            fontFamily: 'monospace',
-            fontSize: '14px',
-            overflow: 'auto'
-          }}>
-            <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
-{`<!--Gorgias Chat Widget Start-->
-<script id="gorgias-chat-widget-install-v3" src="https://config.gorgias.chat/bundle-loader/12121212121?refer=shopify" defer></script>
-<!--Gorgias Chat Widget End-->
-<!--Bundle Start-->
-<script src="https://bundle.5gtb.com/loader.js?shop=devdl1961.myshopify.com" async></script>
-<!--Bundle End-->`}
+                     <Box sx={{ 
+             background: '#f5f5f5', 
+             border: '1px solid #e0e0e0', 
+             borderRadius: 1, 
+             p: 2, 
+             mb: 2,
+             fontFamily: 'monospace',
+             fontSize: '12px',
+             overflow: 'auto'
+           }}>
+                        <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
+ {`<script src="https://dl1961.ormeagent.ai/chat-widget-bundled.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        new ChatWidget('body', {
+            agentId: 'agent_123232323232323',
+            title: 'AI Chat Assistant',
+            position: 'bottom-right'
+        });
+    });
+</script>`}
             </Box>
           </Box>
 
