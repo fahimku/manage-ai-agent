@@ -85,10 +85,13 @@ function EmailSetup() {
         // Show the actual API response message
         showSuccess(lastMessage);
         
-        // If this was a create operation, transition to edit mode
+        // If this was a create operation, close the form and show the info box
         if (!emailData && showForm) {
-          setIsEdit(true);
-          // Keep the form open for editing
+          setShowForm(false);
+          setIsEdit(false);
+          setFormData({ apiKey: '', senderEmail: '' });
+          setFormErrors({});
+          setShowApiKey(false);
         }
         
         // If this was an update operation, close the form and reset states
@@ -172,6 +175,7 @@ function EmailSetup() {
       // The form will stay open until API succeeds
     } else {
       dispatch(createEmailSettings(formData));
+      setIsEdit(true);
       // Don't change state immediately - wait for API response
       // The form will stay open with the current data until API succeeds
     }
@@ -261,7 +265,7 @@ function EmailSetup() {
         </Box>
       </Layout>
     );
-  }
+  }  
 
   return (
     <Layout>
