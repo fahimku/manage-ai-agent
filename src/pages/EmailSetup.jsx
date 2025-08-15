@@ -75,8 +75,6 @@ function EmailSetup() {
     }
   }, [emailData]);
 
-
-
   // Handle success messages from Redux actions
   useEffect(() => {
     // Check if we just completed a save operation
@@ -85,17 +83,8 @@ function EmailSetup() {
         // Show the actual API response message
         showSuccess(lastMessage);
         
-        // If this was a create operation, close the form and show the info box
-        if (!emailData && showForm) {
-          setShowForm(false);
-          setIsEdit(false);
-          setFormData({ apiKey: '', senderEmail: '' });
-          setFormErrors({});
-          setShowApiKey(false);
-        }
-        
-        // If this was an update operation, close the form and reset states
-        if (emailData && showForm && isEdit) {
+        // Close the form after successful create or update operation
+        if (showForm) {
           setShowForm(false);
           setIsEdit(false);
           setFormData({ apiKey: '', senderEmail: '' });
@@ -175,7 +164,7 @@ function EmailSetup() {
       // The form will stay open until API succeeds
     } else {
       dispatch(createEmailSettings(formData));
-      setIsEdit(true);
+      // setIsEdit(true);
       // Don't change state immediately - wait for API response
       // The form will stay open with the current data until API succeeds
     }
