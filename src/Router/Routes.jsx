@@ -10,7 +10,7 @@ import EcommerceSetup from '../pages/EcommerceSetup';
 import Insights from '../pages/Insights';
 import BillingUsage from '../pages/BillingUsage';
 import BasicSetup from '../pages/BasicSetup';
-import KnowledgeBase from '../pages/KnowledgeBase';
+import KnowledgeBase from '../pages/KnowledgeBase/index';
 import Widget from '../pages/Widget';
 import Conversation from '../pages/Conversation';
 import Voices from '../pages/Voices';
