@@ -30,10 +30,11 @@ import {
   Search as SearchIcon,
   Refresh as RefreshIcon,
   Delete as DeleteIcon,
-  CopyAll as CopyAllIcon
+  CopyAll as CopyAllIcon,
+  OpenInNewOutlined
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { getKnowledgeBase, addKnowledgeBase, deleteKnowledgeBase, getKnowledgeBaseById } from '../redux/actions/knowledgeBaseActions';
+import { getKnowledgeBase, addKnowledgeBase, deleteKnowledgeBase, getKnowledgeBaseById, resetSelectedKnowledgeBase } from '../redux/actions/knowledgeBaseActions';
 import useCallOnce from '../hooks/useCallOnce';
 import { showSuccess, showError } from '../Components/reuse/Toast';
 import LinearLoading from '../Components/reuse/LinearLoading';
@@ -189,6 +190,7 @@ function KnowledgeBase() {
   const handleDocumentClick = async (item) => {
     setDocumentDetailOpen(true);
     try {
+      // The loading state is managed by Redux action
       await dispatch(getKnowledgeBaseById(item.knowledgeBaseId));
     } catch (error) {
       console.error('Failed to fetch document details:', error);
@@ -196,6 +198,8 @@ function KnowledgeBase() {
                           error?.message || 
                           'Failed to fetch document details. Please try again.';
       showError(errorMessage);
+      // Close the sidebar on error
+      setDocumentDetailOpen(false);
     }
   };
 
@@ -227,7 +231,7 @@ function KnowledgeBase() {
          maxWidth: 1200, 
          mt: { xs: 2, sm: 3 }, 
          px: { xs: 1, sm: 2 }, 
-         mx: 'auto' 
+        //  mx: 'auto' 
        }}>
          <Typography variant="h5" sx={{ 
            fontWeight: 700, 
@@ -625,17 +629,38 @@ function KnowledgeBase() {
                      }}>
                        {selectedKnowledgeBase.name || 'Document Details'}
                      </Typography>
-                     <Typography variant="body2" sx={{ 
-                       color: '#6b7280', 
-                       wordBreak: 'break-all', 
-                       fontSize: '13px',
-                       lineHeight: 1.4
-                     }}>
-                       {selectedKnowledgeBase.url}
-                     </Typography>
+                                           <Typography 
+                        component="a"
+                        href={selectedKnowledgeBase.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{ 
+                          color: '#6b7280', 
+                          wordBreak: 'break-all', 
+                          fontSize: '13px',
+                          lineHeight: 1.4,
+                          textDecoration: 'none',
+                          cursor: 'pointer',
+                          '&:hover': {
+                            color: '#374151',
+                            textDecoration: 'underline'
+                          }
+                        }}
+                      >
+                        {selectedKnowledgeBase.url} 
+                        <OpenInNewOutlined fontSize="small" 
+                          sx={{
+                            position: 'relative', top: '3px',
+                            ml: 0.5, fontSize: '14px', color: '#6b7280', cursor: 'pointer' }} 
+                        />
+                      </Typography>
                    </Box>
                    <IconButton 
-                     onClick={() => setDocumentDetailOpen(false)} 
+                     onClick={() => {
+                       setDocumentDetailOpen(false);
+                       // Reset the selected knowledge base when closing
+                       dispatch(resetSelectedKnowledgeBase());
+                     }} 
                      size="small"
                      sx={{ 
                        color: '#6b7280',

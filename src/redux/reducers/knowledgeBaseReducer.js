@@ -10,7 +10,8 @@ import {
   DELETE_KNOWLEDGE_BASE_FAILURE,
   GET_KNOWLEDGE_BASE_BY_ID_REQUEST,
   GET_KNOWLEDGE_BASE_BY_ID_SUCCESS,
-  GET_KNOWLEDGE_BASE_BY_ID_FAILURE
+  GET_KNOWLEDGE_BASE_BY_ID_FAILURE,
+  RESET_SELECTED_KNOWLEDGE_BASE
 } from '../actions/knowledgeBaseActions';
 
 const initialState = {
@@ -96,6 +97,14 @@ export default function knowledgeBaseReducer(state = initialState, action) {
         ...state, 
         selectedLoading: false, 
         error: action.error 
+      };
+
+    case RESET_SELECTED_KNOWLEDGE_BASE:
+      return { 
+        ...state, 
+        selectedKnowledgeBase: null,
+        selectedLoading: false,
+        error: null 
       };
 
     default:

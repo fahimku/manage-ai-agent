@@ -17,6 +17,8 @@ export const GET_KNOWLEDGE_BASE_BY_ID_REQUEST = 'GET_KNOWLEDGE_BASE_BY_ID_REQUES
 export const GET_KNOWLEDGE_BASE_BY_ID_SUCCESS = 'GET_KNOWLEDGE_BASE_BY_ID_SUCCESS';
 export const GET_KNOWLEDGE_BASE_BY_ID_FAILURE = 'GET_KNOWLEDGE_BASE_BY_ID_FAILURE';
 
+export const RESET_SELECTED_KNOWLEDGE_BASE = 'RESET_SELECTED_KNOWLEDGE_BASE';
+
 // Get Knowledge Base Action
 export const getKnowledgeBase = () => async (dispatch) => {
   try {
@@ -75,4 +77,9 @@ export const getKnowledgeBaseById = (knowledgeBaseId) => async (dispatch) => {
     dispatch({ type: GET_KNOWLEDGE_BASE_BY_ID_FAILURE, error: errorMessage });
     throw error;
   }
+};
+
+// Reset Selected Knowledge Base Action
+export const resetSelectedKnowledgeBase = () => (dispatch) => {
+  dispatch({ type: RESET_SELECTED_KNOWLEDGE_BASE });
 };
