@@ -1,40 +1,59 @@
 import api from '../../api/axios';
 
 // Action Types
-export const GET_PROMPT_REQUEST = 'GET_PROMPT_REQUEST';
-export const GET_PROMPT_SUCCESS = 'GET_PROMPT_SUCCESS';
-export const GET_PROMPT_FAILURE = 'GET_PROMPT_FAILURE';
+export const GET_KNOWLEDGE_BASE_REQUEST = 'GET_KNOWLEDGE_BASE_REQUEST';
+export const GET_KNOWLEDGE_BASE_SUCCESS = 'GET_KNOWLEDGE_BASE_SUCCESS';
+export const GET_KNOWLEDGE_BASE_FAILURE = 'GET_KNOWLEDGE_BASE_FAILURE';
 
-export const SAVE_PROMPT_REQUEST = 'SAVE_PROMPT_REQUEST';
-export const SAVE_PROMPT_SUCCESS = 'SAVE_PROMPT_SUCCESS';
-export const SAVE_PROMPT_FAILURE = 'SAVE_PROMPT_FAILURE';
+export const ADD_KNOWLEDGE_BASE_REQUEST = 'ADD_KNOWLEDGE_BASE_REQUEST';
+export const ADD_KNOWLEDGE_BASE_SUCCESS = 'ADD_KNOWLEDGE_BASE_SUCCESS';
+export const ADD_KNOWLEDGE_BASE_FAILURE = 'ADD_KNOWLEDGE_BASE_FAILURE';
 
-// Get Prompt Action
-export const getPrompt = () => async (dispatch) => {
+export const DELETE_KNOWLEDGE_BASE_REQUEST = 'DELETE_KNOWLEDGE_BASE_REQUEST';
+export const DELETE_KNOWLEDGE_BASE_SUCCESS = 'DELETE_KNOWLEDGE_BASE_SUCCESS';
+export const DELETE_KNOWLEDGE_BASE_FAILURE = 'DELETE_KNOWLEDGE_BASE_FAILURE';
+
+// Get Knowledge Base Action
+export const getKnowledgeBase = () => async (dispatch) => {
   try {
-    dispatch({ type: GET_PROMPT_REQUEST });
-    const response = await api.get(`agentPrompt/getPrompt`);
+    dispatch({ type: GET_KNOWLEDGE_BASE_REQUEST });
+    const response = await api.get(`knowledge-base`);
     const data = response?.data || {};
-    dispatch({ type: GET_PROMPT_SUCCESS, payload: data });
+    dispatch({ type: GET_KNOWLEDGE_BASE_SUCCESS, payload: data });
     return data;
   } catch (error) {
-    const errorMessage = error?.response?.data?.message || 'Failed to fetch prompt data';
-    dispatch({ type: GET_PROMPT_FAILURE, error: errorMessage });
+    const errorMessage = error?.response?.data?.message || 'Failed to fetch knowledge base data';
+    dispatch({ type: GET_KNOWLEDGE_BASE_FAILURE, error: errorMessage });
     throw error;
   }
 };
 
-// Update Prompt Action
-export const updatePrompt = (promptData) => async (dispatch) => {
+// Add Knowledge Base Action
+export const addKnowledgeBase = (knowledgeData) => async (dispatch) => {
   try {
-    dispatch({ type: SAVE_PROMPT_REQUEST });
-    const response = await api.post('agentPrompt/updatePrompt', promptData);
+    dispatch({ type: ADD_KNOWLEDGE_BASE_REQUEST });
+    const response = await api.post('knowledge-base/create', knowledgeData);
     const data = response?.data || {};
-    dispatch({ type: SAVE_PROMPT_SUCCESS, payload: data });
+    dispatch({ type: ADD_KNOWLEDGE_BASE_SUCCESS, payload: data });
     return data;
   } catch (error) {
-    const errorMessage = error?.response?.data?.message || 'Failed to update prompt data';
-    dispatch({ type: SAVE_PROMPT_FAILURE, error: errorMessage });
+    const errorMessage = error?.response?.data?.message || 'Failed to add knowledge base';
+    dispatch({ type: ADD_KNOWLEDGE_BASE_FAILURE, error: errorMessage });
+    throw error;
+  }
+};
+
+// Delete Knowledge Base Action
+export const deleteKnowledgeBase = (knowledgeBaseId) => async (dispatch) => {
+  try {
+    dispatch({ type: DELETE_KNOWLEDGE_BASE_REQUEST });
+    const response = await api.delete(`knowledge-base/${knowledgeBaseId}`);
+    const data = response?.data || {};
+    dispatch({ type: DELETE_KNOWLEDGE_BASE_SUCCESS, payload: { id: knowledgeBaseId, data } });
+    return data;
+  } catch (error) {
+    const errorMessage = error?.response?.data?.message || 'Failed to delete knowledge base';
+    dispatch({ type: DELETE_KNOWLEDGE_BASE_FAILURE, error: errorMessage });
     throw error;
   }
 };
