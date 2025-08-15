@@ -20,6 +20,9 @@ import {
   IconButton,
   Menu,
   MenuItem,
+  Grid,
+  Drawer,
+  Divider,
 } from '@mui/material';
 import { 
   Language as LanguageIcon,
@@ -30,14 +33,14 @@ import {
   CopyAll as CopyAllIcon
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { getKnowledgeBase, addKnowledgeBase, deleteKnowledgeBase } from '../redux/actions/knowledgeBaseActions';
+import { getKnowledgeBase, addKnowledgeBase, deleteKnowledgeBase, getKnowledgeBaseById } from '../redux/actions/knowledgeBaseActions';
 import useCallOnce from '../hooks/useCallOnce';
 import { showSuccess, showError } from '../Components/reuse/Toast';
 import LinearLoading from '../Components/reuse/LinearLoading';
 
 function KnowledgeBase() {
   const dispatch = useDispatch();
-  const { loading, knowledgeBases } = useSelector((state) => state.knowledgeBase);
+  const { loading, knowledgeBases, selectedKnowledgeBase, selectedLoading } = useSelector((state) => state.knowledgeBase);
   const [isAdding, setIsAdding] = useState(false);
   
   const [openDialog, setOpenDialog] = useState(false);
@@ -51,6 +54,7 @@ function KnowledgeBase() {
   const [searchTerm, setSearchTerm] = useState('');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [documentDetailOpen, setDocumentDetailOpen] = useState(false);
 
   // Fetch knowledge base data when component mounts
   useCallOnce('getKnowledgeBase', () => {
@@ -182,6 +186,19 @@ function KnowledgeBase() {
     }
   };
 
+  const handleDocumentClick = async (item) => {
+    setDocumentDetailOpen(true);
+    try {
+      await dispatch(getKnowledgeBaseById(item.knowledgeBaseId));
+    } catch (error) {
+      console.error('Failed to fetch document details:', error);
+      const errorMessage = error?.response?.data?.message || 
+                          error?.message || 
+                          'Failed to fetch document details. Please try again.';
+      showError(errorMessage);
+    }
+  };
+
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
@@ -206,10 +223,19 @@ function KnowledgeBase() {
 
   return (
     <Layout>
-      <Box sx={{ maxWidth: 1200, mt: 3, px: 2, mx: 'auto' }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>
-          Knowledge Base
-        </Typography>
+             <Box sx={{ 
+         maxWidth: 1200, 
+         mt: { xs: 2, sm: 3 }, 
+         px: { xs: 1, sm: 2 }, 
+         mx: 'auto' 
+       }}>
+         <Typography variant="h5" sx={{ 
+           fontWeight: 700, 
+           mb: { xs: 2, sm: 3 },
+           fontSize: { xs: '1.5rem', sm: '2rem' }
+         }}>
+           Knowledge Base
+         </Typography>
 
         {loading && <LinearLoading show={true} />}
 
@@ -219,64 +245,69 @@ function KnowledgeBase() {
           </Alert>
         )} */}
 
-                 {/* Action Buttons */}
-         <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-                                               <Button
-               variant="contained"
-               startIcon={<LanguageIcon />}
-               onClick={handleOpenDialog}
-               sx={{
-                 backgroundColor: '#374151',
-                 color: '#ffffff',
-                 borderRadius: '25px',
-                 px: 3,
-                 py: 1.5,
-                 textTransform: 'none',
-                 fontSize: '14px',
-                 fontWeight: 600,
-                 border: '1px solid #000000',
-                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                 '&:hover': { 
-                   backgroundColor: '#1f2937',
-                   boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
-                 },
-                 '&:active': {
-                   backgroundColor: '#111827',
-                   transform: 'translateY(1px)'
-                 }
-               }}
-             >
-               Add URL
-             </Button>
-           <Button
-             variant="outlined"
-             startIcon={<RefreshIcon />}
-             onClick={() => dispatch(getKnowledgeBase())}
-             disabled={loading}
-             sx={{
-               backgroundColor: '#ffffff',
-               borderColor: '#d1d5db',
-               color: '#374151',
-               borderRadius: '8px',
-               px: 3,
-               py: 1.5,
-               textTransform: 'none',
-               fontSize: '14px',
-               fontWeight: 500,
-               '&:hover': { 
-                 backgroundColor: '#f9fafb',
-                 borderColor: '#9ca3af'
-               },
-               '&:disabled': {
-                 backgroundColor: '#f9fafb',
-                 borderColor: '#e5e7eb',
-                 color: '#9ca3af'
-               }
-             }}
-           >
-             Refresh
-           </Button>
-         </Box>
+                                   {/* Action Buttons */}
+          <Box sx={{ 
+            display: 'flex', 
+            gap: { xs: 1, sm: 2 }, 
+            mb: 3,
+            flexDirection: { xs: 'column', sm: 'row' }
+          }}>
+            <Button
+              variant="contained"
+              startIcon={<LanguageIcon />}
+              onClick={handleOpenDialog}
+              sx={{
+                backgroundColor: '#374151',
+                color: '#ffffff',
+                borderRadius: '25px',
+                px: { xs: 2, sm: 3 },
+                py: { xs: 1, sm: 1.5 },
+                textTransform: 'none',
+                fontSize: { xs: '13px', sm: '14px' },
+                fontWeight: 600,
+                border: '1px solid #000000',
+                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                '&:hover': { 
+                  backgroundColor: '#1f2937',
+                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+                },
+                '&:active': {
+                  backgroundColor: '#111827',
+                  transform: 'translateY(1px)'
+                }
+              }}
+            >
+              Add URL
+            </Button>
+            <Button
+              variant="outlined"
+              startIcon={<RefreshIcon />}
+              onClick={() => dispatch(getKnowledgeBase())}
+              disabled={loading}
+              sx={{
+                backgroundColor: '#ffffff',
+                borderColor: '#d1d5db',
+                color: '#374151',
+                borderRadius: '8px',
+                px: { xs: 2, sm: 3 },
+                py: { xs: 1, sm: 1.5 },
+                textTransform: 'none',
+                fontSize: { xs: '13px', sm: '14px' },
+                fontWeight: 500,
+                '&:hover': { 
+                  backgroundColor: '#f9fafb',
+                  borderColor: '#9ca3af'
+                },
+                '&:disabled': {
+                  backgroundColor: '#f9fafb',
+                  borderColor: '#e5e7eb',
+                  color: '#9ca3af'
+                }
+              }}
+            >
+              Refresh
+            </Button>
+          </Box>
 
         {/* Search Bar */}
         <Box sx={{ mb: 3 }}>
@@ -302,61 +333,136 @@ function KnowledgeBase() {
           />
         </Box>
 
-        {/* Knowledge Base Table */}
-        <Card elevation={2} sx={{ borderRadius: 2 }}>
-          <TableContainer component={Paper} sx={{ boxShadow: 'none' }}>
-            <Table>
-              <TableHead>
-                                 <TableRow sx={{ backgroundColor: '#f8fafc' }}>
-                   <TableCell sx={{ fontWeight: 600, color: '#374151' }}>Document</TableCell>
-                   <TableCell sx={{ fontWeight: 600, color: '#374151' }}>Last updated</TableCell>
-                   <TableCell sx={{ fontWeight: 600, color: '#374151' }}>Actions</TableCell>
-                 </TableRow>
-              </TableHead>
-              <TableBody>
-                                {filteredKnowledgeBases.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={4} sx={{ textAlign: 'center', py: 4, color: '#6b7280' }}>
-                      {searchTerm ? 'No documents match your search.' : 'No knowledge base documents found. Click "Add URL" to get started.'}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredKnowledgeBases.map((item) => (
-                    <TableRow key={item._id} hover>
-                                             <TableCell>
-                         <Box>
-                           <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                             <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />
-                             <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                               {item.name || item.knowledgeBaseId || 'Unnamed Document'}
+                 {/* Knowledge Base Table */}
+         <Card elevation={2} sx={{ borderRadius: 2 }}>
+           {/* Desktop Table View */}
+           <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+             <TableContainer component={Paper} sx={{ boxShadow: 'none' }}>
+               <Table>
+                 <TableHead>
+                   <TableRow sx={{ backgroundColor: '#f8fafc' }}>
+                     <TableCell sx={{ fontWeight: 600, color: '#374151' }}>Document</TableCell>
+                     <TableCell sx={{ fontWeight: 600, color: '#374151' }}>Last updated</TableCell>
+                     <TableCell sx={{ fontWeight: 600, color: '#374151' }}>Actions</TableCell>
+                   </TableRow>
+                 </TableHead>
+                 <TableBody>
+                   {filteredKnowledgeBases.length === 0 ? (
+                     <TableRow>
+                       <TableCell colSpan={3} sx={{ textAlign: 'center', py: 4, color: '#6b7280' }}>
+                         {searchTerm ? 'No documents match your search.' : 'No knowledge base documents found. Click "Add URL" to get started.'}
+                       </TableCell>
+                     </TableRow>
+                   ) : (
+                     filteredKnowledgeBases.map((item) => (
+                       <TableRow key={item._id} hover>
+                         <TableCell 
+                           onClick={() => handleDocumentClick(item)}
+                           sx={{ 
+                             cursor: 'pointer',
+                             '&:hover': { backgroundColor: '#f3f4f6' }
+                           }}
+                         >
+                           <Box>
+                             <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                               <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />
+                               <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                 {item.name || item.knowledgeBaseId || 'Unnamed Document'}
+                               </Typography>
+                             </Box>
+                             <Typography variant="caption" sx={{ color: '#6b7280', wordBreak: 'break-all' }}>
+                               {item.knowledgeBaseUrl}
                              </Typography>
                            </Box>
-                           <Typography variant="caption" sx={{ color: '#6b7280', wordBreak: 'break-all' }}>
-                             {item.knowledgeBaseUrl}
+                         </TableCell>
+                       
+                         <TableCell>
+                           <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                             {formatDate(item.updatedAt)}
+                           </Typography>
+                         </TableCell>
+                         <TableCell>
+                           <IconButton
+                             size="small"
+                             onClick={(e) => handleMenuOpen(e, item)}
+                           >
+                             <MoreVertIcon />
+                           </IconButton>
+                         </TableCell>
+                       </TableRow>
+                     ))
+                   )}
+                 </TableBody>
+               </Table>
+             </TableContainer>
+           </Box>
+
+           {/* Mobile Card View */}
+           <Box sx={{ display: { xs: 'block', md: 'none' } }}>
+             {filteredKnowledgeBases.length === 0 ? (
+               <Box sx={{ textAlign: 'center', py: 4, color: '#6b7280' }}>
+                 <Typography variant="body1">
+                   {searchTerm ? 'No documents match your search.' : 'No knowledge base documents found. Click "Add URL" to get started.'}
+                 </Typography>
+               </Box>
+             ) : (
+               <Box sx={{ p: 2 }}>
+                 {filteredKnowledgeBases.map((item) => (
+                   <Card 
+                     key={item._id} 
+                     sx={{ 
+                       mb: 2, 
+                       p: 2,
+                       cursor: 'pointer',
+                       '&:hover': { 
+                         boxShadow: 3,
+                         backgroundColor: '#f9fafb'
+                       }
+                     }}
+                     onClick={() => handleDocumentClick(item)}
+                   >
+                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                       <Box sx={{ flex: 1 }}>
+                         <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                           <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 18 }} />
+                           <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '14px' }}>
+                             {item.name || item.knowledgeBaseId || 'Unnamed Document'}
                            </Typography>
                          </Box>
-                       </TableCell>
-                    
-                      <TableCell>
-                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {formatDate(item.updatedAt)}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <IconButton
-                          size="small"
-                          onClick={(e) => handleMenuOpen(e, item)}
-                        >
-                          <MoreVertIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Card>
+                         <Typography 
+                           variant="caption" 
+                           sx={{ 
+                             color: '#6b7280', 
+                             wordBreak: 'break-all',
+                             fontSize: '12px',
+                             lineHeight: 1.4
+                           }}
+                         >
+                           {item.knowledgeBaseUrl}
+                         </Typography>
+                       </Box>
+                       <IconButton
+                         size="small"
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           handleMenuOpen(e, item);
+                         }}
+                         sx={{ ml: 1, flexShrink: 0 }}
+                       >
+                         <MoreVertIcon fontSize="small" />
+                       </IconButton>
+                     </Box>
+                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
+                       <Typography variant="caption" sx={{ color: '#6b7280', fontSize: '12px' }}>
+                         {formatDate(item.updatedAt)}
+                       </Typography>
+                     </Box>
+                   </Card>
+                 ))}
+               </Box>
+             )}
+           </Box>
+         </Card>
 
         {/* Add URL Dialog */}
         <Dialog 
@@ -470,15 +576,170 @@ function KnowledgeBase() {
                   backgroundColor: '#9ca3af'
                 }
               }}
-            >
-              {isDeleting ? 'Deleting...' : 'Delete'}
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </Box>
-    </Layout>
-  );
-}
+                         >
+               {isDeleting ? 'Deleting...' : 'Delete'}
+             </Button>
+           </DialogActions>
+         </Dialog>
+
+        {/* Document Detail Sidebar */}
+        <Drawer
+          anchor="right"
+          open={documentDetailOpen}
+          onClose={() => setDocumentDetailOpen(false)}
+                     sx={{
+             '& .MuiDrawer-paper': {
+               width: { xs: '100vw', sm: '600px', md: '800px' },
+               maxWidth: '90vw',
+               boxShadow: '-4px 0 8px rgba(0, 0, 0, 0.1)',
+               bgcolor: '#f8fafc'
+             }
+           }}
+          PaperProps={{
+            sx: {
+              marginTop: '64px', // Adjust based on your header height
+              height: 'calc(100% - 64px)'
+            }
+          }}
+        >
+          {selectedLoading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+              <LinearLoading show={true} />
+            </Box>
+          ) : selectedKnowledgeBase ? (
+            <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#f8fafc' }}>
+                             {/* Header with URL and close button */}
+               <Box sx={{ 
+                 p: 3, 
+                 bgcolor: '#f8fafc', 
+                 position: 'relative',
+                 borderBottom: '1px solid #e5e7eb'
+               }}>
+                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                   <Box sx={{ flex: 1, pr: 2 }}>
+                     <Typography variant="h6" sx={{ 
+                       fontWeight: 600, 
+                       color: '#111827', 
+                       mb: 1,
+                       fontSize: '18px'
+                     }}>
+                       {selectedKnowledgeBase.name || 'Document Details'}
+                     </Typography>
+                     <Typography variant="body2" sx={{ 
+                       color: '#6b7280', 
+                       wordBreak: 'break-all', 
+                       fontSize: '13px',
+                       lineHeight: 1.4
+                     }}>
+                       {selectedKnowledgeBase.url}
+                     </Typography>
+                   </Box>
+                   <IconButton 
+                     onClick={() => setDocumentDetailOpen(false)} 
+                     size="small"
+                     sx={{ 
+                       color: '#6b7280',
+                       bgcolor: '#ffffff',
+                       border: '1px solid #e5e7eb',
+                       '&:hover': { 
+                         bgcolor: '#f3f4f6',
+                         borderColor: '#d1d5db'
+                       },
+                       width: 32,
+                       height: 32
+                     }}
+                   >
+                     <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 400 }}>×</Typography>
+                   </IconButton>
+                 </Box>
+               </Box>
+
+              {/* Content */}
+              <Box sx={{ flex: 1, overflow: 'auto', px: 3, pb: 3 }}>
+                {/* Document ID Section */}
+                <Box sx={{ mb: 3 }}>
+                  <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, color: '#111827', fontSize: '16px' }}>
+                    Document ID
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Typography 
+                      variant="body1" 
+                      sx={{ 
+                        fontFamily: 'monospace', 
+                        bgcolor: '#ffffff', 
+                        px: 2, 
+                        py: 1, 
+                        borderRadius: 1, 
+                        border: '1px solid #e5e7eb',
+                        fontSize: '14px',
+                        color: '#374151'
+                      }}
+                    >
+                      {selectedKnowledgeBase.id}
+                    </Typography>
+                    <IconButton 
+                      size="small" 
+                      onClick={() => {
+                        navigator.clipboard.writeText(selectedKnowledgeBase.id);
+                        showSuccess('Document ID copied to clipboard!');
+                      }}
+                      sx={{ 
+                        bgcolor: '#f3f4f6',
+                        '&:hover': { bgcolor: '#e5e7eb' }
+                      }}
+                    >
+                      <CopyAllIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                </Box>
+
+                {/* Extracted Content Section */}
+                <Box>
+                  <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, color: '#111827', fontSize: '16px' }}>
+                    URL Content
+                  </Typography>
+                  <Box 
+                    sx={{ 
+                      bgcolor: '#ffffff',
+                      minHeight: '400px',
+                      overflow: 'auto',
+                      px: 2, 
+                      '& h3': {
+                        fontSize: '18px',
+                        fontWeight: 600,
+                        color: '#111827',
+                        mb: 2,
+                        mt: 3
+                      },
+                      '& p': {
+                        fontSize: '14px',
+                        lineHeight: 1.6,
+                        color: '#374151',
+                        mb: 2
+                      },
+                      '& div[data-name]': {
+                        mb: 3
+                      }
+                    }}
+                    dangerouslySetInnerHTML={{ 
+                      __html: selectedKnowledgeBase.extracted_inner_html || '<p>No content available</p>' 
+                    }}
+                  />
+                </Box>
+              </Box>
+            </Box>
+          ) : (
+            <Box sx={{ textAlign: 'center', py: 4, color: '#6b7280' }}>
+              <Typography variant="body1">
+                No document details available
+              </Typography>
+            </Box>
+          )}
+        </Drawer>
+       </Box>
+     </Layout>
+   );
+ }
 
 export default KnowledgeBase;
 

@@ -13,6 +13,10 @@ export const DELETE_KNOWLEDGE_BASE_REQUEST = 'DELETE_KNOWLEDGE_BASE_REQUEST';
 export const DELETE_KNOWLEDGE_BASE_SUCCESS = 'DELETE_KNOWLEDGE_BASE_SUCCESS';
 export const DELETE_KNOWLEDGE_BASE_FAILURE = 'DELETE_KNOWLEDGE_BASE_FAILURE';
 
+export const GET_KNOWLEDGE_BASE_BY_ID_REQUEST = 'GET_KNOWLEDGE_BASE_BY_ID_REQUEST';
+export const GET_KNOWLEDGE_BASE_BY_ID_SUCCESS = 'GET_KNOWLEDGE_BASE_BY_ID_SUCCESS';
+export const GET_KNOWLEDGE_BASE_BY_ID_FAILURE = 'GET_KNOWLEDGE_BASE_BY_ID_FAILURE';
+
 // Get Knowledge Base Action
 export const getKnowledgeBase = () => async (dispatch) => {
   try {
@@ -54,6 +58,21 @@ export const deleteKnowledgeBase = (knowledgeBaseId) => async (dispatch) => {
   } catch (error) {
     const errorMessage = error?.response?.data?.message || 'Failed to delete knowledge base';
     dispatch({ type: DELETE_KNOWLEDGE_BASE_FAILURE, error: errorMessage });
+    throw error;
+  }
+};
+
+// Get Knowledge Base By ID Action
+export const getKnowledgeBaseById = (knowledgeBaseId) => async (dispatch) => {
+  try {
+    dispatch({ type: GET_KNOWLEDGE_BASE_BY_ID_REQUEST });
+    const response = await api.get(`knowledge-base/${knowledgeBaseId}`);
+    const data = response?.data || {};
+    dispatch({ type: GET_KNOWLEDGE_BASE_BY_ID_SUCCESS, payload: data });
+    return data;
+  } catch (error) {
+    const errorMessage = error?.response?.data?.message || 'Failed to fetch knowledge base details';
+    dispatch({ type: GET_KNOWLEDGE_BASE_BY_ID_FAILURE, error: errorMessage });
     throw error;
   }
 };
