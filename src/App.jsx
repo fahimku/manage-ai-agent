@@ -16,6 +16,16 @@ function App() {
   const isGetApiLoading = useGetApiLoading();
   
   useEffect(() => {
+    // Check if there's a token in the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlToken = urlParams.get('token');
+    
+    if (urlToken) {
+      // If there's a token in URL, don't validate existing token
+      // The TokenLogin component will handle the URL token
+      return;
+    }
+    
     // Set axios default Authorization header on app boot if token exists
     const existingToken = localStorage.getItem('token');
     if (existingToken) {

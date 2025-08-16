@@ -8,12 +8,8 @@ import {
   TextField,
   Button,
   Grid,
-  Paper,
   IconButton,
-  Alert,
   CircularProgress,
-  Divider,
-  Chip,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -33,7 +29,7 @@ import {
   ContentCopy as ContentCopyIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { showSuccess, showError } from '../Components/reuse/Toast';
+import { showSuccess } from '../Components/reuse/Toast';
 import LinearLoading from '../Components/reuse/LinearLoading';
 import useCallOnce from '../hooks/useCallOnce';
 import { getEmailSettings, createEmailSettings, updateEmailSettings, deleteEmailSettings } from '../redux/actions/emailActions';

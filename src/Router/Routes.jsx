@@ -16,6 +16,7 @@ import Conversation from '../pages/Conversation';
 import Voices from '../pages/Voices';
 import TestZone from '../pages/TestZone';
 import EmailSetup from '../pages/EmailSetup';
+import TokenLogin from '../pages/TokenLogin';
 
 function PrivateRoute({ children }) {
   const isLoggedIn = !!localStorage.getItem('token');
@@ -30,6 +31,7 @@ function AppRoutes() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/token-login" element={<TokenLogin />} />
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/settings" element={<PrivateRoute><Settings /></PrivateRoute>} />
         <Route path="/ecommerce-setup" element={<PrivateRoute><EcommerceSetup /></PrivateRoute>} />
@@ -42,7 +44,7 @@ function AppRoutes() {
         <Route path="/voices" element={<PrivateRoute><Voices /></PrivateRoute>} />
         <Route path="/test-zone" element={<PrivateRoute><TestZone /></PrivateRoute>} />
         <Route path="/insights" element={<PrivateRoute><Insights /></PrivateRoute>} />
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<TokenLogin />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </Router>
