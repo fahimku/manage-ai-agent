@@ -6,6 +6,7 @@ const initialState = {
   isConnected: false,
   stores: [],
   lastCheckedAt: null,
+  raw: null, // Add raw data storage
 };
 
 export default function shopifyReducer(state = initialState, action) {
@@ -21,6 +22,7 @@ export default function shopifyReducer(state = initialState, action) {
         isConnected: !!action.payload?.isConnected,
         stores: Array.isArray(action.payload?.stores) ? action.payload.stores : [],
         lastCheckedAt: Date.now(),
+        raw: action.payload?.raw || null, // Store the raw API response
       };
     case SHOPIFY_SAVE_SUCCESS:
       return { ...state, loading: false, error: null };

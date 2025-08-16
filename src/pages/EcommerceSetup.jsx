@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Layout from '../Components/Layout';
-import { Box, Typography, Grid, Button, IconButton } from '@mui/material';
+import { Box, Typography, Grid, Button } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { FONT_FAMILY } from '../Constant';
 import ShopifySetup from './ecommerce/ShopifySetup';
@@ -10,7 +10,16 @@ import { useSelector } from 'react-redux';
 
 function EcommerceSetup() {
   const [copied, setCopied] = useState(false);
-  const { isConnected } = useSelector((s) => s.shopify);
+  const { isConnected, stores, raw } = useSelector((s) => s.shopify);
+
+  console.log(stores,"stores");
+  console.log(raw,"raw");
+
+  // Extract dynamic values from the getUserDataWithStores API response stored in Shopify state
+  // Based on the API response structure: data.user.agentId and data.user.storeUrl
+  // Fallback to stores array if raw data is not available
+  const agentId = raw?.data?.user?.agentId || 'agent_123232323232323'; // fallback to default if not available
+  const domain = raw?.data?.user?.storeUrl || stores?.[0]?.storeUrl || ''; // get storeUrl from user object in Shopify API response, fallback to stores array
 
   const handleCopyCode = async () => {
     try {
@@ -18,9 +27,9 @@ function EcommerceSetup() {
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         new ChatWidget('body', {
-            agentId: 'agent_123232323232323',
-            title: 'AI Chat Assistant',
-            position: 'bottom-right'
+            agentId: '${agentId}',
+            domain: "${domain}",
+            color: '#d67900'
         });
     });
 </script>`);
@@ -88,62 +97,81 @@ function EcommerceSetup() {
             </Typography>
           </Box>
 
-                     <Box sx={{ 
-             background: '#f5f5f5', 
-             border: '1px solid #e0e0e0', 
-             borderRadius: 1, 
-             p: 2, 
-             mb: 2,
-             fontFamily: 'monospace',
-             fontSize: '12px',
-             overflow: 'auto'
-           }}>
-                        <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
- {`<script src="https://dl1961.ormeagent.ai/chat-widget-bundled.js"></script>
+          {/* Dynamic Script Display */}
+          <Box sx={{ 
+            background: '#f5f5f5', 
+            border: '1px solid #e0e0e0', 
+            borderRadius: 1, 
+            p: 2, 
+            mb: 2,
+            fontFamily: 'monospace',
+            fontSize: '12px',
+            overflow: 'auto'
+          }}>
+            <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
+{`<script src="https://dl1961.ormeagent.ai/chat-widget-bundled.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         new ChatWidget('body', {
-            agentId: 'agent_123232323232323',
-            title: 'AI Chat Assistant',
-            position: 'bottom-right'
+            agentId: '${agentId}',
+            domain: "${domain}",
+            color: '#d67900'
         });
     });
 </script>`}
             </Box>
           </Box>
 
-                     <Button 
-             variant="outlined"
-             startIcon={<ContentCopyIcon />}
-             size="small"
-             sx={{ 
-               background: copied ? '#333333' : '#000000',
-               color: '#ffffff',
-               border: copied ? 'none' : '1px solid #000000',
-               borderRadius: 2,
-               textTransform: 'none',
-               fontWeight: 500,
-               minWidth: '100px',
-               px: 2,
-               py: 1,
-               boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-               '&:hover': { 
-                 background: copied ? '#000000' : '#333333',
-                 boxShadow: '0 4px 8px rgba(0,0,0,0.15)'
-               },
-               '& .MuiButton-startIcon': {
-                 color: '#ffffff'
-               },
-               '&.Mui-disabled': {
-                 color: '#ffffff',
-                 backgroundColor: '#333333'
-               }
-             }}
-             onClick={handleCopyCode}
-             disabled={copied}
-           >
-             {copied ? 'Copied!' : 'Copy Code'}
-           </Button>
+          {/* <Box sx={{ 
+            background: '#e8f5e8', 
+            border: '1px solid #4caf50', 
+            borderRadius: 1, 
+            p: 2, 
+            mb: 2 
+          }}>
+            <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '14px', mb: 1 }}>
+              <strong>Current Configuration:</strong>
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '12px', fontFamily: 'monospace' }}>
+              agentId: {agentId}
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '12px', fontFamily: 'monospace' }}>
+              domain: {domain || 'Not set'}
+            </Typography>
+          </Box> */}
+
+          <Button 
+            variant="outlined"
+            startIcon={<ContentCopyIcon />}
+            size="small"
+            sx={{ 
+              background: copied ? '#333333' : '#000000',
+              color: '#ffffff',
+              border: copied ? 'none' : '1px solid #000000',
+              borderRadius: 2,
+              textTransform: 'none',
+              fontWeight: 500,
+              minWidth: '100px',
+              px: 2,
+              py: 1,
+              boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+              '&:hover': { 
+                background: copied ? '#000000' : '#333333',
+                boxShadow: '0 4px 8px rgba(0,0,0,0.15)'
+              },
+              '& .MuiButton-startIcon': {
+                color: '#ffffff'
+              },
+              '&.Mui-disabled': {
+                color: '#ffffff',
+                backgroundColor: '#333333'
+              }
+            }}
+            onClick={handleCopyCode}
+            disabled={copied}
+          >
+            {copied ? 'Copied!' : 'Copy Code'}
+          </Button>
 
           <Box sx={{ 
             mt: 2, 
@@ -154,13 +182,13 @@ function EcommerceSetup() {
           }}>
             <Typography variant="body2" sx={{ color: '#e65100', fontSize: '14px' }}>
               <strong>Important Note:</strong> Please note that by copying the code to your Shopify <strong>theme.liquid</strong> files, the chat will also be shown on all webpages. Make sure to copy the code to just specific pages if needed.
-                         </Typography>
-           </Box>
-         </Box>
+            </Typography>
+          </Box>
+        </Box>
         )}
-       </Box>
-     </Layout>
-   );
- }
+      </Box>
+    </Layout>
+  );
+}
 
 export default EcommerceSetup;
