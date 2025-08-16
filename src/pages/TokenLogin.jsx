@@ -36,7 +36,7 @@ function TokenLogin() {
     if (!token) {
       setStatus('error');
       setMessage('No token provided in URL. Please use a valid login link.');
-      showError('No token provided in URL. Please use a valid login link.');
+      // showError('No token provided in URL. Please use a valid login link.');
       return;
     }
 
