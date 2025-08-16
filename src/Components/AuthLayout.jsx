@@ -38,11 +38,11 @@ function AuthLayout({ children }) {
         />
         {/* top-left logo text */}
         <div style={{ position: 'absolute', top: 18, left: 20, color: '#ffffff', fontWeight: 800, fontSize: 20 }}>
-          Shop Agent
+          Agent
         </div>
         {/* bottom-left slogan */}
         <div style={{ position: 'absolute', left: 24, bottom: 24, color: '#ffffff', fontWeight: 700, fontSize: 18 }}>
-          Experience the future of automation with Shop Agent.
+          Experience the future of automation with Agent.
         </div>
       </div>
 
