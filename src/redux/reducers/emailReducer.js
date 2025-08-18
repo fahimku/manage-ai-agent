@@ -11,6 +11,9 @@ import {
   DELETE_EMAIL_SETTINGS_REQUEST,
   DELETE_EMAIL_SETTINGS_SUCCESS,
   DELETE_EMAIL_SETTINGS_FAILURE,
+  SEND_TEST_EMAIL_REQUEST,
+  SEND_TEST_EMAIL_SUCCESS,
+  SEND_TEST_EMAIL_FAILURE,
 } from '../actions/emailActions';
 
 const initialState = {
@@ -18,6 +21,7 @@ const initialState = {
   loading: false,
   saving: false,
   deleting: false,
+  sendingTestEmail: false,
   error: null,
   validationErrors: null,
   lastMessage: null,
@@ -120,6 +124,27 @@ const emailReducer = (state = initialState, action) => {
       return {
         ...state,
         deleting: false,
+        error: action.error,
+      };
+
+    case SEND_TEST_EMAIL_REQUEST:
+      return {
+        ...state,
+        sendingTestEmail: true,
+        error: null,
+      };
+
+    case SEND_TEST_EMAIL_SUCCESS:
+      return {
+        ...state,
+        sendingTestEmail: false,
+        error: null,
+      };
+
+    case SEND_TEST_EMAIL_FAILURE:
+      return {
+        ...state,
+        sendingTestEmail: false,
         error: action.error,
       };
 

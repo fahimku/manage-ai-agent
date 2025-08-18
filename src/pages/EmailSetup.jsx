@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from '../Components/Layout';
 import {
   Box,
@@ -17,125 +17,91 @@ import {
 } from '@mui/material';
 import {
   Email as EmailIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-  Add as AddIcon,
-  CheckCircle as CheckCircleIcon,
-  Warning as WarningIcon,
-  Key as KeyIcon,
-  Person as PersonIcon,
   Visibility as VisibilityIcon,
   VisibilityOff as VisibilityOffIcon,
   ContentCopy as ContentCopyIcon,
+  CheckCircle as CheckCircleIcon,
+  Key as KeyIcon,
+  Person as PersonIcon,
+  Business as BusinessIcon,
+  Security as SecurityIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { showSuccess } from '../Components/reuse/Toast';
+import { showSuccess, showError } from '../Components/reuse/Toast';
 import LinearLoading from '../Components/reuse/LinearLoading';
 import useCallOnce from '../hooks/useCallOnce';
-import { getEmailSettings, createEmailSettings, updateEmailSettings, deleteEmailSettings } from '../redux/actions/emailActions';
+import { getEmailSettings, createEmailSettings, sendTestEmail } from '../redux/actions/emailActions';
 
 function EmailSetup() {
   const dispatch = useDispatch();
-  const { emailData, loading, saving, deleting, error, validationErrors, lastMessage } = useSelector((state) => state.email);
+  const { emailData, loading, saving, error, validationErrors, lastMessage, sendingTestEmail } = useSelector((state) => state.email);
   
-  const [showForm, setShowForm] = useState(false);
-  const [isEdit, setIsEdit] = useState(false);
+  // Local state
+  const [connectionModalOpen, setConnectionModalOpen] = useState(false);
   const [formData, setFormData] = useState({
-    apiKey: '',
+    clientId: '',
+    clientSecret: '',
+    tenantId: '',
     senderEmail: ''
   });
   const [formErrors, setFormErrors] = useState({});
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [showApiKey, setShowApiKey] = useState(false);
-  const prevSavingRef = useRef(saving);
-  const prevDeletingRef = useRef(deleting);
+  const [showClientSecret, setShowClientSecret] = useState(false);
+  const [showClientId, setShowClientId] = useState(false);
+  const [showTenantId, setShowTenantId] = useState(false);
+  const [isRefreshingConnection, setIsRefreshingConnection] = useState(false);
 
-  // Fetch email settings on component mount
-  useCallOnce('emailSettings/get', () => {
+  // Check Outlook connection on component mount
+  useCallOnce('emailSetup/checkOutlook', () => {
     dispatch(getEmailSettings());
   });
 
-  // Update form data when emailData changes
-  useEffect(() => {
-    if (emailData && emailData.apiKey && emailData.senderEmail) {
-      setFormData({
-        apiKey: emailData.apiKey,
-        senderEmail: emailData.senderEmail
-      });
-    } else {
-      // Reset form data when no email settings exist
-      setFormData({
-        apiKey: '',
-        senderEmail: ''
-      });
-    }
-  }, [emailData]);
-
   // Handle success messages from Redux actions
   useEffect(() => {
-    // Check if we just completed a save operation
-    if (prevSavingRef.current === true && saving === false && !error) {
-      if (lastMessage) {
-        // Show the actual API response message
-        showSuccess(lastMessage);
+    if (lastMessage && !error) {
+      // Close modal and reset form after successful creation
+      if (connectionModalOpen) {
+        setConnectionModalOpen(false);
+        setFormData({ clientId: '', clientSecret: '', tenantId: '', senderEmail: '' });
+        setFormErrors({});
         
-        // Close the form after successful create or update operation
-        if (showForm) {
-          setShowForm(false);
-          setIsEdit(false);
-          setFormData({ apiKey: '', senderEmail: '' });
-          setFormErrors({});
-          setShowApiKey(false);
+        // After successful creation, check connection status again
+        // Only if we're not already refreshing
+        if (!isRefreshingConnection) {
+          setIsRefreshingConnection(true);
+          setTimeout(() => {
+            dispatch(getEmailSettings());
+            setIsRefreshingConnection(false);
+          }, 1000); // Wait 1 second for the backend to process
         }
       }
     }
-    
-    // Check if we just completed a delete operation
-    if (prevDeletingRef.current === true && deleting === false && !error) {
-      if (lastMessage) {
-        // Show the actual API response message
-        showSuccess(lastMessage);
-        // Reset all form states after successful deletion
-        setShowForm(false);
-        setIsEdit(false);
-        setFormData({ apiKey: '', senderEmail: '' });
-        setFormErrors({});
-        setShowApiKey(false);
-      }
-    }
-    
-    // Update refs with current values
-    prevSavingRef.current = saving;
-    prevDeletingRef.current = deleting;
-  }, [saving, deleting, error, lastMessage, emailData, showForm, isEdit]);
+  }, [lastMessage, error, connectionModalOpen, dispatch, isRefreshingConnection]);
 
   // Handle API validation errors
   useEffect(() => {
-    if (validationErrors && showForm) {
+    if (validationErrors && connectionModalOpen) {
       const apiFieldErrors = mapApiValidationErrors(validationErrors);
       setFormErrors(apiFieldErrors);
     }
-  }, [validationErrors, showForm]);
+  }, [validationErrors, connectionModalOpen]);
 
-  // Auto-close form when emailData becomes null (after deletion)
-  useEffect(() => {
-    if (!emailData && showForm && isEdit) {
-      // Only auto-close if we're in edit mode, not create mode
-      setShowForm(false);
-      setIsEdit(false);
-      setFormData({ apiKey: '', senderEmail: '' });
-      setFormErrors({});
-      setShowApiKey(false);
-    }
-  }, [emailData, showForm, isEdit]);
+  // Check if Outlook is connected based on emailData
+  const outlookConnected = emailData && Object.keys(emailData).length > 0;
 
+  // Form validation
   const validateForm = () => {
     const errors = {};
     
-    if (!formData.apiKey.trim()) {
-      errors.apiKey = 'API Key is required';
-    } else if (formData.apiKey.trim().length < 10) {
-      errors.apiKey = 'API Key must be at least 10 characters long';
+    if (!formData.clientId.trim()) {
+      errors.clientId = 'Client ID is required';
+    }
+    
+    if (!formData.clientSecret.trim()) {
+      errors.clientSecret = 'Client Secret is required';
+    }
+    
+    if (!formData.tenantId.trim()) {
+      errors.tenantId = 'Tenant ID is required';
     }
     
     if (!formData.senderEmail.trim()) {
@@ -151,56 +117,24 @@ function EmailSetup() {
     return Object.keys(errors).length === 0;
   };
 
+  // Handle form submission
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    if (isEdit) {
-      dispatch(updateEmailSettings(formData));
-      // Don't change state immediately - wait for API response
-      // The form will stay open until API succeeds
-    } else {
-      dispatch(createEmailSettings(formData));
-      // setIsEdit(true);
-      // Don't change state immediately - wait for API response
-      // The form will stay open with the current data until API succeeds
-    }
+    const payload = {
+      provider: "outlook",
+      outlook: {
+        clientId: formData.clientId,
+        clientSecret: formData.clientSecret,
+        tenantId: formData.tenantId,
+        senderEmail: formData.senderEmail
+      }
+    };
+
+    dispatch(createEmailSettings(payload));
   };
 
-  const handleDelete = async () => {
-    dispatch(deleteEmailSettings());
-    setDeleteDialogOpen(false);
-  };
-
-  const handleEdit = () => {
-    setIsEdit(true);
-    setShowForm(true);
-    setShowApiKey(false); // Reset password visibility
-    setFormErrors({}); // Clear any previous errors
-  };
-
-  const handleCreate = () => {
-    setIsEdit(false);
-    setFormData({ apiKey: '', senderEmail: '' });
-    setFormErrors({});
-    setShowForm(true);
-    setShowApiKey(false); // Reset password visibility
-  };
-
-  const handleCancel = () => {
-    setShowForm(false);
-    setIsEdit(false);
-    setShowApiKey(false); // Reset password visibility
-    if (emailData) {
-      setFormData({
-        apiKey: emailData.apiKey,
-        senderEmail: emailData.senderEmail
-      });
-    } else {
-      setFormData({ apiKey: '', senderEmail: '' });
-    }
-    setFormErrors({});
-  };
-
+  // Handle form field changes
   const handleChange = (field) => (event) => {
     setFormData(prev => ({
       ...prev,
@@ -224,9 +158,64 @@ function EmailSetup() {
     }
   };
 
+  // Copy to clipboard function
   const handleCopyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
     showSuccess('Copied to clipboard!');
+  };
+
+  // Toggle visibility functions
+  const toggleVisibility = (field) => {
+    switch (field) {
+      case 'clientSecret':
+        setShowClientSecret(!showClientSecret);
+        break;
+      case 'clientId':
+        setShowClientId(!showClientId);
+        break;
+      case 'tenantId':
+        setShowTenantId(!showTenantId);
+        break;
+      default:
+        break;
+    }
+  };
+
+  // Open connection modal
+  const handleOutlookSetup = () => {
+    setConnectionModalOpen(true);
+    setFormData({ clientId: '', clientSecret: '', tenantId: '', senderEmail: '' });
+    setFormErrors({});
+  };
+
+  // Close connection modal
+  const handleCloseModal = () => {
+    setConnectionModalOpen(false);
+    setFormData({ clientId: '', clientSecret: '', tenantId: '', senderEmail: '' });
+    setFormErrors({});
+  };
+
+  // Handle test email
+  const handleTestEmail = async () => {
+    
+    try {
+      const payload = {
+        toEmails: ["muhammadarham886@gmail.com"],
+        subject: "Test Email from Outlook Integration",
+        body: "<h1>Hello from Outlook!</h1><p>This is a test email sent via the new integration.</p>",
+        isHtml: true
+      };
+
+      // Call the send-email API via Redux action
+      await dispatch(sendTestEmail(payload));
+      
+      // The success/error will be handled by the Redux action's showSuccess/showError
+      // We just need to reset the loading state
+    } catch (error) {
+      showError(`Error sending test email: ${error.message}`);
+    } finally {
+      // setSendingTestEmail(false); // This line is removed as per the edit hint
+    }
   };
 
   // Map API validation errors to form field errors
@@ -242,7 +231,7 @@ function EmailSetup() {
     return fieldErrors;
   };
 
-  if (loading) {
+  if (loading && !outlookConnected) {
     return (
       <Layout>
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
@@ -250,7 +239,7 @@ function EmailSetup() {
         </Box>
       </Layout>
     );
-  }  
+  }
 
   return (
     <Layout>
@@ -258,361 +247,430 @@ function EmailSetup() {
         {/* Header */}
         <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>Email Setup</Typography>
         <Typography variant="body2" sx={{ mb: 3, color: '#6b7280' }}>
-        Configure your email service to send notifications and communications to your users
+          You will need admin access to your email provider and domain settings to complete the email and domain setup.
         </Typography>
 
-                 {/* Main Content */}
-         <Grid container spacing={3}>
-           {/* Left Side - Current Status */}
-           <Grid item xs={12} md={6}>
-             <Card elevation={2} sx={{ 
-               borderRadius: 2,
-               bgcolor: '#ffffff',
-               border: '1px solid #e5e7eb',
-               height: '100%'
-             }}>
-               <CardContent sx={{ p: 4 }}>
-                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-                   <Box sx={{ 
-                     width: 48, 
-                     height: 48, 
-                     borderRadius: '50%', 
-                     bgcolor: '#f3f4f6', 
-                     display: 'flex', 
-                     alignItems: 'center', 
-                     justifyContent: 'center',
-                     mr: 2
-                   }}>
-                     <EmailIcon sx={{ fontSize: 24, color: '#6b7280' }} />
-                   </Box>
-                   <Box>
-                     <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, color: '#111827' }}>
-                       Current Status
-                     </Typography>
-                     <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                       {emailData ? 'Email service is configured' : 'No email service configured'}
-                     </Typography>
-                   </Box>
-                 </Box>
+        {/* Email Provider Boxes */}
+        <Grid container spacing={3}>
+          {/* Outlook Setup */}
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Card 
+              elevation={2} 
+              sx={{ 
+                borderRadius: 2,
+                bgcolor: '#ffffff',
+                border: '1px solid #e5e7eb',
+                height: '100%',
+                cursor: outlookConnected ? 'default' : 'pointer',
+                '&:hover': !outlookConnected ? {
+                  boxShadow: 4,
+                  borderColor: '#6b7280'
+                } : {},
+                transition: 'all 0.2s ease-in-out'
+              }}
+              onClick={!outlookConnected ? handleOutlookSetup : undefined}
+            >
+              <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                <Box sx={{ 
+                  width: 64, 
+                  height: 64, 
+                  borderRadius: '50%', 
+                  bgcolor: outlookConnected ? '#f0fdf4' : '#f3f4f6',
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 3,
+                  border: outlookConnected ? '2px solid #bbf7d0' : 'none'
+                }}>
+                  <EmailIcon sx={{ 
+                    fontSize: 32, 
+                    color: outlookConnected ? '#16a34a' : '#6b7280' 
+                  }} />
+                </Box>
+                
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 600, 
+                  mb: 2, 
+                  color: outlookConnected ? '#16a34a' : '#111827',
+                }}>
+                  Outlook Setup
+                </Typography>
 
-                 {emailData ? (
-                   <Box>
-                     <Box sx={{ 
-                       display: 'flex', 
-                       alignItems: 'center', 
-                       mb: 2,
-                       p: 2,
-                       bgcolor: '#f0fdf4',
-                       borderRadius: 2,
-                       border: '1px solid #bbf7d0'
-                     }}>
-                       <CheckCircleIcon sx={{ color: '#16a34a', mr: 1 }} />
-                       <Typography variant="body2" sx={{ fontWeight: 500, color: '#15803d' }}>
-                         Active Configuration
-                       </Typography>
-                     </Box>
-                                           <Box sx={{ p: 3, bgcolor: '#f9fafb', borderRadius: 2, border: '1px solid #e5e7eb' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, justifyContent: 'space-between' }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                            <PersonIcon sx={{ fontSize: 16, mr: 1, color: '#6b7280' }} />
-                            <Typography variant="body2" sx={{ fontWeight: 500, color: '#374151' }}>
-                              {emailData.senderEmail || 'Not available'}
-                            </Typography>
-                          </Box>
-                          <IconButton
-                            onClick={() => handleCopyToClipboard(emailData.senderEmail)}
-                            size="small"
-                            sx={{ color: '#6b7280' }}
-                          >
-                            <ContentCopyIcon fontSize="small" />
-                          </IconButton>
-                        </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                            <KeyIcon sx={{ fontSize: 16, mr: 1, color: '#6b7280' }} />
-                            <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                              API Key: {emailData.apiKey ? '••••••••••••••••••••' : 'Not available'}
-                            </Typography>
-                          </Box>
-                          <IconButton
-                            onClick={() => handleCopyToClipboard(emailData.apiKey)}
-                            size="small"
-                            sx={{ color: '#6b7280' }}
-                          >
-                            <ContentCopyIcon fontSize="small" />
-                          </IconButton>
-                        </Box>
-                      </Box>
-                   </Box>
-                 ) : (
-                   <Box sx={{ 
-                     display: 'flex', 
-                     alignItems: 'center', 
-                     mb: 2,
-                     p: 2,
-                     bgcolor: '#fef3c7',
-                     borderRadius: 2,
-                     border: '1px solid #fbbf24'
-                   }}>
-                     <WarningIcon sx={{ color: '#d97706', mr: 1 }} />
-                     <Typography variant="body2" sx={{ fontWeight: 500, color: '#92400e' }}>
-                       Setup Required
-                     </Typography>
-                   </Box>
-                 )}
-
-                 <Box sx={{ mt: 3, display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                   {emailData ? (
-                     <>
-                       <Button
-                         variant="contained"
-                         startIcon={<EditIcon />}
-                         onClick={handleEdit}
-                         sx={{
-                           bgcolor: '#111827',
-                           color: 'white',
-                           '&:hover': { bgcolor: '#374151' },
-                           borderRadius: 2
-                         }}
-                       >
-                         Edit Configuration
-                       </Button>
-                       <Button
-                         variant="outlined"
-                         startIcon={<DeleteIcon />}
-                         onClick={() => setDeleteDialogOpen(true)}
-                         sx={{
-                           borderColor: '#dc2626',
-                           color: '#dc2626',
-                           '&:hover': { 
-                             borderColor: '#b91c1c',
-                             bgcolor: '#fef2f2'
-                           },
-                           borderRadius: 2
-                         }}
-                       >
-                         Delete
-                       </Button>
-                     </>
-                   ) : (
-                     <Button
-                       variant="contained"
-                       startIcon={<AddIcon />}
-                       onClick={handleCreate}
-                       sx={{
-                         bgcolor: '#111827',
-                         color: 'white',
-                         '&:hover': { bgcolor: '#374151' },
-                         borderRadius: 2
-                       }}
-                     >
-                       Create Email Setup
-                     </Button>
-                   )}
-                 </Box>
-               </CardContent>
-             </Card>
-           </Grid>
-
-          {/* Right Side - Form or Info */}
-          <Grid item xs={12} md={6}>
-            {showForm ? (
-              <Card elevation={2} sx={{ borderRadius: 2, height: '100%' }}>
-                <CardContent sx={{ p: 4 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-                    <Box sx={{ 
-                      width: 40, 
-                      height: 40, 
-                      borderRadius: '50%', 
-                      bgcolor: '#f3f4f6', 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      justifyContent: 'center',
-                      mr: 2
-                    }}>
-                      <EmailIcon sx={{ fontSize: 20, color: '#6b7280' }} />
-                    </Box>
-                                         <Typography variant="h6" sx={{ fontWeight: 600, color: '#111827' }}>
-                       {isEdit ? 'Edit Email Configuration' : 'Create Email Configuration'}
-                     </Typography>
-                     {saving && (
-                       <Typography variant="body2" sx={{ color: '#6b7280', mt: 1 }}>
-                         {isEdit ? 'Updating configuration...' : 'Creating configuration...'}
-                       </Typography>
-                     )}
-                  </Box>
-
-                  <Box sx={{ mb: 3 }}>
-                                         <TextField
-                       fullWidth
-                       label="API Key"
-                       type={showApiKey ? 'text' : 'password'}
-                       value={formData.apiKey}
-                       onChange={handleChange('apiKey')}
-                       placeholder="Enter your email service API key"
-                       error={!!formErrors.apiKey}
-                       helperText={formErrors.apiKey}
-                       sx={{ mb: 3 }}
-                       InputProps={{
-                         startAdornment: <KeyIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-                         endAdornment: (
-                           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                             <IconButton
-                               onClick={() => setShowApiKey(!showApiKey)}
-                               edge="end"
-                               size="small"
-                             >
-                               {showApiKey ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                             </IconButton>
-                             {formData.apiKey && (
-                               <IconButton
-                                 onClick={() => handleCopyToClipboard(formData.apiKey)}
-                                 edge="end"
-                                 size="small"
-                                 sx={{ ml: 0.5 }}
-                               >
-                                 <ContentCopyIcon />
-                               </IconButton>
-                             )}
-                           </Box>
-                         )
-                       }}
-                     />
-                                         <TextField
-                       fullWidth
-                       label="Sender Email"
-                       value={formData.senderEmail}
-                       onChange={handleChange('senderEmail')}
-                       placeholder="support@yourcompany.com"
-                       error={!!formErrors.senderEmail}
-                       helperText={formErrors.senderEmail}
-                       InputProps={{
-                         startAdornment: <PersonIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-                         endAdornment: formData.senderEmail && (
-                           <IconButton
-                             onClick={() => handleCopyToClipboard(formData.senderEmail)}
-                             edge="end"
-                             size="small"
-                           >
-                             <ContentCopyIcon />
-                           </IconButton>
-                         )
-                       }}
-                     />
-                  </Box>
-
-                  <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                                         <Button
-                       variant="contained"
-                       onClick={handleSubmit}
-                       disabled={saving}
-                       startIcon={saving ? <CircularProgress size={16} /> : <CheckCircleIcon />}
-                       sx={{
-                         bgcolor: '#111827',
-                         color: 'white',
-                         '&:hover': { bgcolor: '#374151' },
-                         borderRadius: 2
-                       }}
-                     >
-                       {saving ? (isEdit ? 'Updating...' : 'Creating...') : (isEdit ? 'Update Configuration' : 'Create Configuration')}
-                     </Button>
-                    <Button
-                      variant="outlined"
-                      onClick={handleCancel}
-                      disabled={saving}
-                    >
-                      Cancel
-                    </Button>
-                  </Box>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card elevation={2} sx={{ borderRadius: 2, height: '100%', bgcolor: '#ffffff', border: '1px solid #e5e7eb' }}>
-                <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                {outlookConnected ? (
                   <Box sx={{ 
-                    width: 80, 
-                    height: 80, 
-                    borderRadius: '50%', 
-                    bgcolor: '#f3f4f6', 
                     display: 'flex', 
                     alignItems: 'center', 
                     justifyContent: 'center',
-                    mx: 'auto',
-                    mb: 2
-                  }}>
-                    <EmailIcon sx={{ fontSize: 40, color: '#9ca3af' }} />
-                  </Box>
-                  <Typography variant="h6" sx={{ color: '#111827', mb: 2, fontWeight: 600 }}>
-                    {emailData ? 'Email Configuration Active' : 'No Email Configuration'}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: '#6b7280', mb: 3 }}>
-                    {emailData 
-                      ? 'Your email service is properly configured and ready to send emails.'
-                      : 'Configure your email service to start sending notifications and communications.'
+                    p: 2,
+                    bgcolor: '#f0fdf4',
+                    borderRadius: 2,
+                    border: '2px solid #bbf7d0',
+                    boxShadow: '0 4px 12px rgba(34, 197, 94, 0.15)',
+                    transition: 'all 0.3s ease-in-out',
+                    '&:hover': {
+                      boxShadow: '0 6px 20px rgba(34, 197, 94, 0.25)',
+                      transform: 'translateY(-2px)'
                     }
+                  }}>
+                    <CheckCircleIcon sx={{ 
+                      color: '#16a34a', 
+                      mr: 1, 
+                      fontSize: 24,
+                      filter: 'drop-shadow(0 2px 4px rgba(34, 197, 94, 0.3))'
+                    }} />
+                    <Typography variant="body2" sx={{ 
+                      color: '#15803d', 
+                      fontWeight: 600,
+                      fontSize: '14px',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px'
+                    }}>
+                      Connected
+                    </Typography>
+                  </Box>
+                ) : (
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Click to configure Outlook email settings
                   </Typography>
-                  
-                  {!emailData && (
-                                         <Button
-                       variant="contained"
-                       startIcon={<AddIcon />}
-                       onClick={handleCreate}
-                       sx={{
-                         bgcolor: '#111827',
-                         color: 'white',
-                         '&:hover': { bgcolor: '#374151' },
-                         borderRadius: 2
-                       }}
-                     >
-                       Get Started
-                     </Button>
-                  )}
-                </CardContent>
-              </Card>
-            )}
+                )}
+
+                {/* Test Email Button - Only show when connected */}
+                {outlookConnected && (
+                  <Box sx={{ mt: 2 }}>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      onClick={handleTestEmail}
+                      disabled={sendingTestEmail}
+                      startIcon={sendingTestEmail ? <CircularProgress size={16} /> : <EmailIcon />}
+                      sx={{
+                        borderColor: '#16a34a',
+                        color: '#16a34a',
+                        '&:hover': {
+                          borderColor: '#15803d',
+                          backgroundColor: '#f0fdf4',
+                        },
+                        '&:disabled': {
+                          borderColor: '#d1d5db',
+                          color: '#9ca3af',
+                        }
+                      }}
+                    >
+                      {sendingTestEmail ? 'Sending...' : 'Test Email'}
+                    </Button>
+                  </Box>
+                )}
+              </CardContent>
+            </Card>
           </Grid>
+
+          {/* Gmail Setup - Disabled */}
+          {/* <Grid size={{ xs: 12, lg: 4 }}>
+            <Card 
+              elevation={1} 
+              sx={{ 
+                borderRadius: 2,
+                bgcolor: '#f9fafb',
+                border: '1px solid #e5e7eb',
+                height: '100%',
+                opacity: 0.6,
+                cursor: 'not-allowed'
+              }}
+            >
+              <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                <Box sx={{ 
+                  width: 64, 
+                  height: 64, 
+                  borderRadius: '50%', 
+                  bgcolor: '#f3f4f6',
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 3
+                }}>
+                  <Typography sx={{ 
+                    fontSize: 32, 
+                    fontWeight: 'bold',
+                    color: '#6b7280',
+                    fontFamily: 'Arial, sans-serif'
+                  }}>
+                    M
+                  </Typography>
+                </Box>
+                
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 600, 
+                  mb: 2, 
+                  color: '#6b7280'
+                }}>
+                  Gmail
+                </Typography>
+
+                <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+                  Coming Soon
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid> */}
+
+          {/* Microsoft 365 Setup - Disabled */}
+          {/* <Grid size={{ xs: 12, lg: 4 }}>
+            <Card 
+              elevation={1} 
+              sx={{ 
+                borderRadius: 2,
+                bgcolor: '#f9fafb',
+                border: '1px solid #e5e7eb',
+                height: '100%',
+                opacity: 0.6,
+                cursor: 'not-allowed'
+              }}
+            >
+              <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                <Box sx={{ 
+                  width: 64, 
+                  height: 64, 
+                  borderRadius: '50%', 
+                  bgcolor: '#f3f4f6',
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 3
+                }}>
+                  <Box sx={{ 
+                    width: 40, 
+                    height: 40, 
+                    bgcolor: '#0078d4',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <Typography sx={{ 
+                      fontSize: 20, 
+                      fontWeight: 'bold',
+                      color: '#ffffff'
+                    }}>
+                      365
+                    </Typography>
+                  </Box>
+                </Box>
+                
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 600, 
+                  mb: 2, 
+                  color: '#6b7280'
+                }}>
+                  Microsoft 365
+                </Typography>
+
+                <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+                  Coming Soon
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid> */}
         </Grid>
 
-        {/* Delete Confirmation Dialog */}
+        {/* Outlook Connection Modal */}
         <Dialog
-          open={deleteDialogOpen}
-          onClose={() => setDeleteDialogOpen(false)}
-          maxWidth="sm"
+          open={connectionModalOpen}
+          onClose={handleCloseModal}
+          maxWidth="md"
           fullWidth
         >
-          <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <DeleteIcon sx={{ color: '#dc2626' }} />
-            Delete Email Configuration
-          </DialogTitle>
-          <DialogContent>
-            <Typography variant="body1" sx={{ mt: 1 }}>
-              Are you sure you want to delete your email configuration? This action cannot be undone and you will need to reconfigure your email service.
+          <DialogTitle sx={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: 2,
+            borderBottom: '1px solid #e5e7eb',
+            pb: 2,
+            mb: 0
+          }}>
+            <Box sx={{ 
+              width: 40, 
+              height: 40, 
+              borderRadius: '50%', 
+              bgcolor: '#111827',
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center'
+            }}>
+              <EmailIcon sx={{ fontSize: 20, color: '#ffffff' }} />
+            </Box>
+            <Typography variant="h6" sx={{ fontWeight: 600 }}>
+              Configure Outlook Email Settings
             </Typography>
+          </DialogTitle>
+
+          <DialogContent sx={{ pt: 3, pb: 2 }}>
+            <Grid container pt={4} spacing={3}>
+              {/* Client ID */}
+            
+              <Grid size={{ xs: 12, md: 6 }}>
+                <TextField
+                  fullWidth
+                  label="App Client ID"
+                  type={showClientId ? 'text' : 'password'}
+                  value={formData.clientId}
+                  onChange={handleChange('clientId')}
+                  placeholder="Enter your App Client ID"
+                  error={!!formErrors.clientId}
+                  helperText={formErrors.clientId}
+                  size="medium"
+                  InputProps={{
+                    startAdornment: <KeyIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    endAdornment: (
+                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <IconButton
+                          onClick={() => toggleVisibility('clientId')}
+                          edge="end"
+                          size="small"
+                        >
+                          {showClientId ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </IconButton>
+                        {formData.clientId && (
+                          <IconButton
+                            onClick={() => handleCopyToClipboard(formData.clientId)}
+                            edge="end"
+                            size="small"
+                            sx={{ ml: 0.5 }}
+                          >
+                            <ContentCopyIcon />
+                          </IconButton>
+                        )}
+                      </Box>
+                    )
+                  }}
+                />
+              </Grid>
+
+              {/* Client Secret */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <TextField
+                  fullWidth
+                  label="App Client Secret"
+                  type={showClientSecret ? 'text' : 'password'}
+                  value={formData.clientSecret}
+                  onChange={handleChange('clientSecret')}
+                  placeholder="Enter your App Client Secret"
+                  error={!!formErrors.clientSecret}
+                  helperText={formErrors.clientSecret}
+                  size="medium"
+                  InputProps={{
+                    startAdornment: <SecurityIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    endAdornment: (
+                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <IconButton
+                          onClick={() => toggleVisibility('clientSecret')}
+                          edge="end"
+                          size="small"
+                        >
+                          {showClientSecret ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </IconButton>
+                        {formData.clientSecret && (
+                          <IconButton
+                            onClick={() => handleCopyToClipboard(formData.clientSecret)}
+                            edge="end"
+                            size="small"
+                            sx={{ ml: 0.5 }}
+                          >
+                            <ContentCopyIcon />
+                          </IconButton>
+                        )}
+                      </Box>
+                    )
+                  }}
+                />
+              </Grid>
+
+              {/* Tenant ID */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <TextField
+                  fullWidth
+                  label="Tenant ID"
+                  type={showTenantId ? 'text' : 'password'}
+                  value={formData.tenantId}
+                  onChange={handleChange('tenantId')}
+                  placeholder="Enter your Tenant ID"
+                  error={!!formErrors.tenantId}
+                  helperText={formErrors.tenantId}
+                  size="medium"
+                  InputProps={{
+                    startAdornment: <BusinessIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    endAdornment: (
+                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <IconButton
+                          onClick={() => toggleVisibility('tenantId')}
+                          edge="end"
+                          size="small"
+                        >
+                          {showTenantId ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </IconButton>
+                        {formData.tenantId && (
+                          <IconButton
+                            onClick={() => handleCopyToClipboard(formData.tenantId)}
+                            edge="end"
+                            size="small"
+                            sx={{ ml: 0.5 }}
+                          >
+                            <ContentCopyIcon />
+                          </IconButton>
+                        )}
+                      </Box>
+                    )
+                  }}
+                />
+              </Grid>
+
+              {/* Sender Email */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <TextField
+                  fullWidth
+                  label="Sender Email"
+                  type="email"
+                  value={formData.senderEmail}
+                  onChange={handleChange('senderEmail')}
+                  placeholder="email@yourdomain.com"
+                  error={!!formErrors.senderEmail}
+                  helperText={formErrors.senderEmail}
+                  size="medium"
+                  InputProps={{
+                    startAdornment: <PersonIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    endAdornment: formData.senderEmail && (
+                      <IconButton
+                        onClick={() => handleCopyToClipboard(formData.senderEmail)}
+                        edge="end"
+                        size="small"
+                      >
+                        <ContentCopyIcon />
+                      </IconButton>
+                    )
+                  }}
+                />
+              </Grid>
+            </Grid>
           </DialogContent>
-          <DialogActions sx={{ p: 2 }}>
+
+          <DialogActions sx={{ p: 3, borderTop: '1px solid #e5e7eb', mt: 0 }}>
             <Button 
-              onClick={() => setDeleteDialogOpen(false)} 
+              onClick={handleCloseModal} 
               color="inherit"
-              disabled={deleting}
+              disabled={saving}
+              sx={{ mr: 1 }}
             >
               Cancel
             </Button>
             <Button 
-              onClick={handleDelete} 
+              onClick={handleSubmit} 
               variant="contained"
-              disabled={deleting}
-              sx={{
-                backgroundColor: '#dc2626',
-                color: '#ffffff',
-                '&:hover': { 
-                  backgroundColor: '#b91c1c'
-                },
-                '&:disabled': {
-                  backgroundColor: '#9ca3af'
-                }
-              }}
+              disabled={saving}
+              startIcon={saving ? <CircularProgress size={16} /> : <CheckCircleIcon />}
             >
-              {deleting ? 'Deleting...' : 'Delete'}
+              {saving ? 'Configuring...' : 'Configure Outlook'}
             </Button>
           </DialogActions>
         </Dialog>

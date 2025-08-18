@@ -18,17 +18,21 @@ export const DELETE_EMAIL_SETTINGS_REQUEST = 'DELETE_EMAIL_SETTINGS_REQUEST';
 export const DELETE_EMAIL_SETTINGS_SUCCESS = 'DELETE_EMAIL_SETTINGS_SUCCESS';
 export const DELETE_EMAIL_SETTINGS_FAILURE = 'DELETE_EMAIL_SETTINGS_FAILURE';
 
+export const SEND_TEST_EMAIL_REQUEST = 'SEND_TEST_EMAIL_REQUEST';
+export const SEND_TEST_EMAIL_SUCCESS = 'SEND_TEST_EMAIL_SUCCESS';
+export const SEND_TEST_EMAIL_FAILURE = 'SEND_TEST_EMAIL_FAILURE';
+
 // Action Creators
 export const getEmailSettings = () => async (dispatch) => {
   dispatch({ type: GET_EMAIL_SETTINGS_REQUEST });
   
   try {
-    const response = await api.get('emailSettings/get');
+    const response = await api.get('email-settings/outlook/test-connection');
     
     if (response.data.success) {
       // Check if data exists and has required properties
       const emailData = response.data.data;
-      if (emailData && emailData.apiKey && emailData.senderEmail) {
+      if (emailData && Object.keys(emailData).length > 0) {
         dispatch({ 
           type: GET_EMAIL_SETTINGS_SUCCESS, 
           payload: emailData 
@@ -45,7 +49,6 @@ export const getEmailSettings = () => async (dispatch) => {
         type: GET_EMAIL_SETTINGS_FAILURE, 
         error: response.data.message || 'Failed to fetch email settings' 
       });
-      // showError(response.data.message || 'Failed to fetch email settings');
     }
   } catch (error) {
     console.error('Failed to fetch email settings:', error);
@@ -61,7 +64,7 @@ export const createEmailSettings = (emailData) => async (dispatch) => {
   dispatch({ type: CREATE_EMAIL_SETTINGS_REQUEST });
   
   try {
-    const response = await api.post('emailSettings/create', emailData);
+    const response = await api.post('email-settings/create', emailData);
     
     if (response.data.success) {
       dispatch({ 
@@ -101,7 +104,7 @@ export const updateEmailSettings = (emailData) => async (dispatch) => {
   dispatch({ type: UPDATE_EMAIL_SETTINGS_REQUEST });
   
   try {
-    const response = await api.put('emailSettings/update', emailData);
+    const response = await api.put('email-settings/update', emailData);
     
     if (response.data.success) {
       dispatch({ 
@@ -141,7 +144,7 @@ export const deleteEmailSettings = () => async (dispatch) => {
   dispatch({ type: DELETE_EMAIL_SETTINGS_REQUEST });
   
   try {
-    const response = await api.delete('emailSettings/delete');
+    const response = await api.delete('email-settings/delete');
     
     if (response.data.success) {
       dispatch({ 
@@ -166,5 +169,36 @@ export const deleteEmailSettings = () => async (dispatch) => {
       error: 'Failed to delete email settings' 
     });
     showError('Failed to delete email settings');
+  }
+};
+
+export const sendTestEmail = (testEmailData) => async (dispatch) => {
+  dispatch({ type: SEND_TEST_EMAIL_REQUEST });
+  
+  try {
+    const response = await api.post('email-settings/outlook/send-email', testEmailData);
+    
+    if (response.data.success) {
+      dispatch({ 
+        type: SEND_TEST_EMAIL_SUCCESS, 
+        payload: {
+          data: response.data.data,
+          message: response.data.message || 'Test email sent successfully!'
+        }
+      });
+    } else {
+      dispatch({ 
+        type: SEND_TEST_EMAIL_FAILURE, 
+        error: response.data.message || 'Failed to send test email' 
+      });
+      showError(response.data.message || 'Failed to send test email');
+    }
+  } catch (error) {
+    console.error('Failed to send test email:', error);
+    dispatch({ 
+      type: SEND_TEST_EMAIL_FAILURE, 
+      error: 'Failed to send test email' 
+    });
+    showError('Failed to send test email');
   }
 };

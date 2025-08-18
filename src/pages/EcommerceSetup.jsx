@@ -51,13 +51,13 @@ function EcommerceSetup() {
         <Box sx={{ background: '#fafafa', border: '1px solid #e5e7eb', borderRadius: 2, p: { xs: 2, md: 3 } }}>
           {/* <Typography sx={{ fontWeight: 600, mb: 2 }}>Select Ecommerce Store</Typography> */}
           <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, lg: 6 }}>
               <ShopifySetup />
             </Grid>
-            {/* <Grid item xs={12} md={4}>
+            {/* <Grid size={{ xs: 12, md: 6 }}>
               <MagentoSetup />
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <CustomSetup />
             </Grid> */}
           </Grid>
