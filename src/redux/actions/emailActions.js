@@ -27,7 +27,7 @@ export const getEmailSettings = () => async (dispatch) => {
   dispatch({ type: GET_EMAIL_SETTINGS_REQUEST });
   
   try {
-    const response = await api.get('email-settings/outlook/test-connection');
+    const response = await api.get('email-settings/get');
     
     if (response.data.success) {
       // Check if data exists and has required properties

@@ -38,6 +38,7 @@ function EmailSetup() {
   
   // Local state
   const [connectionModalOpen, setConnectionModalOpen] = useState(false);
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     clientId: '',
     clientSecret: '',
@@ -359,6 +360,22 @@ function EmailSetup() {
                     >
                       {sendingTestEmail ? 'Sending...' : 'Test Email'}
                     </Button>
+                    
+                    {/* View Connection Details Button */}
+                    <Button
+                      variant="text"
+                      size="small"
+                      onClick={() => setDetailsModalOpen(true)}
+                      sx={{
+                        color: '#6b7280',
+                        mt: 1,
+                        '&:hover': {
+                          backgroundColor: '#f3f4f6',
+                        }
+                      }}
+                    >
+                      View Connection Details
+                    </Button>
                   </Box>
                 )}
               </CardContent>
@@ -671,6 +688,173 @@ function EmailSetup() {
               startIcon={saving ? <CircularProgress size={16} /> : <CheckCircleIcon />}
             >
               {saving ? 'Configuring...' : 'Configure Outlook'}
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Connection Details Modal */}
+        <Dialog
+          open={detailsModalOpen}
+          onClose={() => setDetailsModalOpen(false)}
+          maxWidth="md"
+          fullWidth
+        >
+          <DialogTitle sx={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: 2,
+            borderBottom: '1px solid #e5e7eb',
+            pb: 2,
+            mb: 0
+          }}>
+            <Box sx={{ 
+              width: 40, 
+              height: 40, 
+              borderRadius: '50%', 
+              bgcolor: '#16a34a',
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center'
+            }}>
+              <CheckCircleIcon sx={{ fontSize: 20, color: '#ffffff' }} />
+            </Box>
+            <Typography variant="h6" sx={{ fontWeight: 600 }}>
+              Outlook Connection Details
+            </Typography>
+          </DialogTitle>
+
+          <DialogContent sx={{ pt: 3, pb: 2 }}>
+            <Grid container pt={4} spacing={3}>
+              {/* Client ID */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <TextField
+                  fullWidth
+                  label="App Client ID"
+                  type={showClientId ? 'text' : 'password'}
+                  value={emailData?.outlook?.clientId || ''}
+                  InputProps={{
+                    startAdornment: <KeyIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    endAdornment: (
+                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <IconButton
+                          onClick={() => toggleVisibility('clientId')}
+                          edge="end"
+                          size="small"
+                        >
+                          {showClientId ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </IconButton>
+                        <IconButton
+                          onClick={() => handleCopyToClipboard(emailData?.outlook?.clientId || '')}
+                          edge="end"
+                          size="small"
+                          sx={{ ml: 0.5 }}
+                        >
+                          <ContentCopyIcon />
+                        </IconButton>
+                      </Box>
+                    )
+                  }}
+                  sx={{ '& .MuiInputBase-input': { color: '#6b7280' } }}
+                />
+              </Grid>
+
+              {/* Client Secret */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <TextField
+                  fullWidth
+                  label="App Client Secret"
+                  type={showClientSecret ? 'text' : 'password'}
+                  value={emailData?.outlook?.clientSecret || ''}
+                  InputProps={{
+                    startAdornment: <SecurityIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    endAdornment: (
+                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <IconButton
+                          onClick={() => toggleVisibility('clientSecret')}
+                          edge="end"
+                          size="small"
+                        >
+                          {showClientSecret ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </IconButton>
+                        <IconButton
+                          onClick={() => handleCopyToClipboard(emailData?.outlook?.clientSecret || '')}
+                          edge="end"
+                          size="small"
+                          sx={{ ml: 0.5 }}
+                        >
+                          <ContentCopyIcon />
+                        </IconButton>
+                      </Box>
+                    )
+                  }}
+                  sx={{ '& .MuiInputBase-input': { color: '#6b7280' } }}
+                />
+              </Grid>
+
+              {/* Tenant ID */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <TextField
+                  fullWidth
+                  label="Tenant ID"
+                  type={showTenantId ? 'text' : 'password'}
+                  value={emailData?.outlook?.tenantId || ''}
+                  InputProps={{
+                    startAdornment: <BusinessIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    endAdornment: (
+                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <IconButton
+                          onClick={() => toggleVisibility('tenantId')}
+                          edge="end"
+                          size="small"
+                        >
+                          {showTenantId ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </IconButton>
+                        <IconButton
+                          onClick={() => handleCopyToClipboard(emailData?.outlook?.tenantId || '')}
+                          edge="end"
+                          size="small"
+                          sx={{ ml: 0.5 }}
+                        >
+                          <ContentCopyIcon />
+                        </IconButton>
+                      </Box>
+                    )
+                  }}
+                  sx={{ '& .MuiInputBase-input': { color: '#6b7280' } }}
+                />
+              </Grid>
+
+              {/* Sender Email */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <TextField
+                  fullWidth
+                  label="Sender Email"
+                  type="email"
+                  value={emailData?.outlook?.senderEmail || ''}
+                  InputProps={{
+                    startAdornment: <PersonIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    endAdornment: (
+                      <IconButton
+                        onClick={() => handleCopyToClipboard(emailData?.outlook?.senderEmail || '')}
+                        edge="end"
+                        size="small"
+                      >
+                        <ContentCopyIcon />
+                      </IconButton>
+                    )
+                  }}
+                  sx={{ '& .MuiInputBase-input': { color: '#6b7280' }}}
+                />
+              </Grid>
+            </Grid>
+          </DialogContent>
+
+          <DialogActions sx={{ p: 3, borderTop: '1px solid #e5e7eb', mt: 0 }}>
+            <Button 
+              onClick={() => setDetailsModalOpen(false)} 
+              variant="contained"
+            >
+              Close
             </Button>
           </DialogActions>
         </Dialog>
