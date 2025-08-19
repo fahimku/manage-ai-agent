@@ -20,6 +20,7 @@ function EcommerceSetup() {
   // Fallback to stores array if raw data is not available
   const agentId = raw?.data?.user?.agentId || 'agent_123232323232323'; // fallback to default if not available
   const domain = raw?.data?.user?.storeUrl || stores?.[0]?.storeUrl || ''; // get storeUrl from user object in Shopify API response, fallback to stores array
+  const accessToken = raw?.data?.shopifyStores?.[0]?.accessToken || stores?.[0]?.accessToken || ''; // get accessToken from shopifyStores[0]
 
   const handleCopyCode = async () => {
     try {
@@ -29,6 +30,7 @@ function EcommerceSetup() {
         new ChatWidget('body', {
             agentId: '${agentId}',
             domain: "${domain}",
+            accessToken: "${accessToken}",
             color: '#d67900'
         });
     });
@@ -115,6 +117,7 @@ function EcommerceSetup() {
         new ChatWidget('body', {
             agentId: '${agentId}',
             domain: "${domain}",
+            accessToken: "${accessToken}",
             color: '#d67900'
         });
     });
