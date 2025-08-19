@@ -1,0 +1,163 @@
+import { showError, showSuccess } from '../../Components/reuse/Toast';
+import api from '../../api/axios';
+
+// Action Types
+export const GET_SUGGESTED_QUESTIONS_REQUEST = 'GET_SUGGESTED_QUESTIONS_REQUEST';
+export const GET_SUGGESTED_QUESTIONS_SUCCESS = 'GET_SUGGESTED_QUESTIONS_SUCCESS';
+export const GET_SUGGESTED_QUESTIONS_FAILURE = 'GET_SUGGESTED_QUESTIONS_FAILURE';
+
+export const CREATE_SUGGESTED_QUESTION_REQUEST = 'CREATE_SUGGESTED_QUESTION_REQUEST';
+export const CREATE_SUGGESTED_QUESTION_SUCCESS = 'CREATE_SUGGESTED_QUESTION_SUCCESS';
+export const CREATE_SUGGESTED_QUESTION_FAILURE = 'CREATE_SUGGESTED_QUESTION_FAILURE';
+
+export const UPDATE_SUGGESTED_QUESTION_REQUEST = 'UPDATE_SUGGESTED_QUESTION_REQUEST';
+export const UPDATE_SUGGESTED_QUESTION_SUCCESS = 'UPDATE_SUGGESTED_QUESTION_SUCCESS';
+export const UPDATE_SUGGESTED_QUESTION_FAILURE = 'UPDATE_SUGGESTED_QUESTION_FAILURE';
+
+export const DELETE_SUGGESTED_QUESTION_REQUEST = 'DELETE_SUGGESTED_QUESTION_REQUEST';
+export const DELETE_SUGGESTED_QUESTION_SUCCESS = 'DELETE_SUGGESTED_QUESTION_SUCCESS';
+export const DELETE_SUGGESTED_QUESTION_FAILURE = 'DELETE_SUGGESTED_QUESTION_FAILURE';
+
+// Action Creators
+export const getSuggestedQuestions = (page = 1, limit = 25) => async (dispatch) => {
+  dispatch({ type: GET_SUGGESTED_QUESTIONS_REQUEST });
+  
+  try {
+    const response = await api.get(`suggestedQuestions/get?page=${page}&limit=${limit}`);
+    
+    if (response.data.success) {
+      console.log('API Response:', response.data);
+      dispatch({ 
+        type: GET_SUGGESTED_QUESTIONS_SUCCESS, 
+        payload: response.data
+      });
+    } else {
+      dispatch({ 
+        type: GET_SUGGESTED_QUESTIONS_FAILURE, 
+        error: response.data.message || 'Failed to fetch suggested questions' 
+      });
+      showError(response.data.message || 'Failed to fetch suggested questions');
+    }
+  } catch (error) {
+    console.error('Failed to fetch suggested questions:', error);
+    dispatch({ 
+      type: GET_SUGGESTED_QUESTIONS_FAILURE, 
+      error: 'Failed to fetch suggested questions' 
+    });
+    showError('Failed to fetch suggested questions');
+  }
+};
+
+export const createSuggestedQuestion = (questionData, refreshCallback) => async (dispatch) => {
+  dispatch({ type: CREATE_SUGGESTED_QUESTION_REQUEST });
+  
+  try {
+    const response = await api.post('suggestedQuestions/create', questionData);
+    
+    if (response.data.success) {
+      dispatch({ 
+        type: CREATE_SUGGESTED_QUESTION_SUCCESS, 
+        payload: {
+          data: response.data.data,
+          message: response.data.message || 'Question created successfully!'
+        }
+      });
+      showSuccess('Question created successfully!');
+      // Refresh the questions list after creation
+      if (refreshCallback) {
+        refreshCallback();
+      } else {
+        dispatch(getSuggestedQuestions(1, 25));
+      }
+    } else {
+      dispatch({ 
+        type: CREATE_SUGGESTED_QUESTION_FAILURE, 
+        error: response.data.message || 'Failed to create question' 
+      });
+      showError(response.data.message || 'Failed to create question');
+    }
+  } catch (error) {
+    console.error('Failed to create question:', error);
+    dispatch({ 
+      type: CREATE_SUGGESTED_QUESTION_FAILURE, 
+      error: 'Failed to create question' 
+    });
+    showError('Failed to create question');
+  }
+};
+
+export const updateSuggestedQuestion = (questionId, questionData, refreshCallback) => async (dispatch) => {
+  dispatch({ type: UPDATE_SUGGESTED_QUESTION_REQUEST });
+  
+  try {
+    const response = await api.put(`suggestedQuestions/update/${questionId}`, questionData);
+    
+    if (response.data.success) {
+      dispatch({ 
+        type: UPDATE_SUGGESTED_QUESTION_SUCCESS, 
+        payload: {
+          data: response.data.data,
+          message: response.data.message || 'Question updated successfully!'
+        }
+      });
+      showSuccess('Question updated successfully!');
+      // Refresh the questions list after update
+      if (refreshCallback) {
+        refreshCallback();
+      } else {
+        dispatch(getSuggestedQuestions(1, 25));
+      }
+    } else {
+      dispatch({ 
+        type: UPDATE_SUGGESTED_QUESTION_FAILURE, 
+        error: response.data.message || 'Failed to update question' 
+      });
+      showError(response.data.message || 'Failed to update question');
+    }
+  } catch (error) {
+    console.error('Failed to update question:', error);
+    dispatch({ 
+      type: UPDATE_SUGGESTED_QUESTION_FAILURE, 
+      error: 'Failed to update question' 
+    });
+    showError('Failed to update question');
+  }
+};
+
+export const deleteSuggestedQuestion = (questionId, refreshCallback) => async (dispatch) => {
+  dispatch({ type: DELETE_SUGGESTED_QUESTION_REQUEST });
+  
+  try {
+    const response = await api.delete(`suggestedQuestions/delete/${questionId}`);
+    
+    if (response.data.success) {
+      dispatch({ 
+        type: DELETE_SUGGESTED_QUESTION_SUCCESS, 
+        payload: {
+          data: response.data.data,
+          message: response.data.message || 'Question deleted successfully!'
+        }
+      });
+      showSuccess('Question deleted successfully!');
+      // Refresh the questions list after deletion
+      if (refreshCallback) {
+        refreshCallback();
+      } else {
+        dispatch(getSuggestedQuestions(1, 25));
+      }
+    } else {
+      dispatch({ 
+        type: DELETE_SUGGESTED_QUESTION_FAILURE, 
+        error: response.data.message || 'Failed to delete question' 
+      });
+      showError(response.data.message || 'Failed to delete question');
+    }
+  } catch (error) {
+    console.error('Failed to delete question:', error);
+    dispatch({ 
+      type: DELETE_SUGGESTED_QUESTION_FAILURE, 
+      error: 'Failed to delete question' 
+    });
+    showError('Failed to delete question');
+  }
+};

@@ -1,0 +1,128 @@
+import {
+  GET_SUGGESTED_QUESTIONS_REQUEST,
+  GET_SUGGESTED_QUESTIONS_SUCCESS,
+  GET_SUGGESTED_QUESTIONS_FAILURE,
+  CREATE_SUGGESTED_QUESTION_REQUEST,
+  CREATE_SUGGESTED_QUESTION_SUCCESS,
+  CREATE_SUGGESTED_QUESTION_FAILURE,
+  UPDATE_SUGGESTED_QUESTION_REQUEST,
+  UPDATE_SUGGESTED_QUESTION_SUCCESS,
+  UPDATE_SUGGESTED_QUESTION_FAILURE,
+  DELETE_SUGGESTED_QUESTION_REQUEST,
+  DELETE_SUGGESTED_QUESTION_SUCCESS,
+  DELETE_SUGGESTED_QUESTION_FAILURE,
+} from '../actions/widgetActions';
+
+const initialState = {
+  suggestedQuestions: [],
+  loading: false,
+  creating: false,
+  error: null,
+  pagination: {
+    currentPage: 1,
+    totalPages: 1,
+    totalItems: 0,
+    limit: 25
+  }
+};
+
+const widgetReducer = (state = initialState, action) => {
+  switch (action.type) {
+    case GET_SUGGESTED_QUESTIONS_REQUEST:
+      return {
+        ...state,
+        loading: true,
+        error: null,
+      };
+
+    case GET_SUGGESTED_QUESTIONS_SUCCESS:
+      console.log('Reducer processing success:', action.payload);
+      return {
+        ...state,
+        loading: false,
+        suggestedQuestions: action.payload.data || action.payload.questions || [],
+        pagination: {
+          currentPage: action.payload.pagination?.currentPage || 1,
+          totalPages: action.payload.pagination?.totalPages || 1,
+          totalItems: action.payload.pagination?.totalCount || action.payload.pagination?.totalItems || 0,
+          limit: action.payload.pagination?.limit || 25
+        },
+        error: null,
+      };
+
+    case GET_SUGGESTED_QUESTIONS_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        error: action.error,
+      };
+
+    case CREATE_SUGGESTED_QUESTION_REQUEST:
+      return {
+        ...state,
+        creating: true,
+        error: null,
+      };
+
+    case CREATE_SUGGESTED_QUESTION_SUCCESS:
+      return {
+        ...state,
+        creating: false,
+        error: null,
+      };
+
+    case CREATE_SUGGESTED_QUESTION_FAILURE:
+      return {
+        ...state,
+        creating: false,
+        error: action.error,
+      };
+
+    case UPDATE_SUGGESTED_QUESTION_REQUEST:
+      return {
+        ...state,
+        creating: true,
+        error: null,
+      };
+
+    case UPDATE_SUGGESTED_QUESTION_SUCCESS:
+      return {
+        ...state,
+        creating: false,
+        error: null,
+      };
+
+    case UPDATE_SUGGESTED_QUESTION_FAILURE:
+      return {
+        ...state,
+        creating: false,
+        error: action.error,
+      };
+
+    case DELETE_SUGGESTED_QUESTION_REQUEST:
+      return {
+        ...state,
+        creating: true,
+        error: null,
+      };
+
+    case DELETE_SUGGESTED_QUESTION_SUCCESS:
+      return {
+        ...state,
+        creating: false,
+        error: null,
+      };
+
+    case DELETE_SUGGESTED_QUESTION_FAILURE:
+      return {
+        ...state,
+        creating: false,
+        error: action.error,
+      };
+
+    default:
+      return state;
+  }
+};
+
+export default widgetReducer;
