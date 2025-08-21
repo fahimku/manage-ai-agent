@@ -2,6 +2,9 @@ import {
   GET_CONVERSATIONS_REQUEST,
   GET_CONVERSATIONS_SUCCESS,
   GET_CONVERSATIONS_FAILURE,
+  GET_CONVERSATION_DETAILS_REQUEST,
+  GET_CONVERSATION_DETAILS_SUCCESS,
+  GET_CONVERSATION_DETAILS_FAILURE,
 } from '../actions/conversationsActions';
 
 const initialState = {
@@ -12,7 +15,10 @@ const initialState = {
     nextCursor: null,
     hasMore: false,
     totalConversations: 0
-  }
+  },
+  conversationDetails: null,
+  detailsLoading: false,
+  detailsError: null
 };
 
 const conversationsReducer = (state = initialState, action) => {
@@ -43,6 +49,28 @@ const conversationsReducer = (state = initialState, action) => {
         ...state,
         loading: false,
         error: action.error,
+      };
+
+    case GET_CONVERSATION_DETAILS_REQUEST:
+      return {
+        ...state,
+        detailsLoading: true,
+        detailsError: null,
+      };
+
+    case GET_CONVERSATION_DETAILS_SUCCESS:
+      return {
+        ...state,
+        detailsLoading: false,
+        conversationDetails: action.payload,
+        detailsError: null,
+      };
+
+    case GET_CONVERSATION_DETAILS_FAILURE:
+      return {
+        ...state,
+        detailsLoading: false,
+        detailsError: action.error,
       };
 
     default:

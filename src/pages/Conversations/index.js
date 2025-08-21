@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import Layout from '../Components/Layout';
+import Layout from '../../Components/Layout';
 import {
   Box,
   Typography,
@@ -19,8 +19,9 @@ import {
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { getConversations } from '../redux/actions/conversationsActions';
-import useCallOnce from '../hooks/useCallOnce';
+import { getConversations } from '../../redux/actions/conversationsActions';
+import useCallOnce from '../../hooks/useCallOnce';
+import ConversationDetailSidebar from './components/ConversationDetailSidebar';
 
 function Conversation() {
   const dispatch = useDispatch();
@@ -35,11 +36,10 @@ function Conversation() {
   const { user } = useSelector((state) => state.auth);
   const agentId = user?.agentId;
 
-  // Debug: Log the Redux state
-  console.log('Agent ID:', agentId);
-
   // Local state
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [selectedConversationId, setSelectedConversationId] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   
   // Load conversations on component mount using useCallOnce
   useCallOnce('conversation/getConversations', () => {
@@ -72,6 +72,18 @@ function Conversation() {
       // Reset and load first page
       dispatch(getConversations(agentId, rowsPerPage));
     }
+  };
+
+  // Handle row click to open sidebar
+  const handleRowClick = (conversationId) => {
+    setSelectedConversationId(conversationId);
+    setSidebarOpen(true);
+  };
+
+  // Handle sidebar close
+  const handleSidebarClose = () => {
+    setSidebarOpen(false);
+    setSelectedConversationId(null);
   };
 
   // Format date from Unix timestamp
@@ -187,7 +199,17 @@ function Conversation() {
                 ) : conversations.length > 0 ? (
                   // Show actual data when loaded
                   conversations.map((conversation, index) => (
-                    <TableRow key={conversation.conversation_id || index} hover>
+                    <TableRow 
+                      key={conversation.conversation_id || index} 
+                      hover 
+                      onClick={() => handleRowClick(conversation.conversation_id)}
+                      sx={{ 
+                        cursor: 'pointer',
+                        '&:hover': {
+                          backgroundColor: '#f8fafc',
+                        }
+                      }}
+                    >
                       <TableCell>
                         <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
                           {formatDate(conversation.start_time_unix_secs)}
@@ -273,6 +295,13 @@ function Conversation() {
           )}
         </Paper>
       </Box>
+
+      {/* Conversation Detail Sidebar */}
+      <ConversationDetailSidebar
+        open={sidebarOpen}
+        onClose={handleSidebarClose}
+        conversationId={selectedConversationId}
+      />
     </Layout>
   );
 }

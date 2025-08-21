@@ -12,7 +12,7 @@ import BillingUsage from '../pages/BillingUsage';
 import BasicSetup from '../pages/BasicSetup';
 import KnowledgeBase from '../pages/KnowledgeBase/index';
 import Widget from '../pages/Widget';
-import Conversation from '../pages/Conversation';
+import Conversation from '../pages/Conversations/index';
 import Voices from '../pages/Voices';
 import TestZone from '../pages/TestZone';
 import EmailSetup from '../pages/EmailSetup';
