@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Layout from '../Components/Layout';
 import {
   Box,
@@ -34,7 +34,7 @@ import {
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getSuggestedQuestions, createSuggestedQuestion, updateSuggestedQuestion, deleteSuggestedQuestion } from '../redux/actions/widgetActions';
-import LinearLoading from '../Components/reuse/LinearLoading';
+// import LinearLoading from '../Components/reuse/LinearLoading';
 import useCallOnce from '../hooks/useCallOnce';
 
 function Widget() {
@@ -43,12 +43,10 @@ function Widget() {
     suggestedQuestions, 
     loading, 
     creating, 
-    error, 
     pagination 
   } = useSelector((state) => state.widget);
 
   // Debug: Log the Redux state
-  console.log('Widget Redux State:', { suggestedQuestions, loading, error, pagination });
 
   // Local state
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -63,7 +61,6 @@ function Widget() {
 
   // Load suggested questions on component mount using useCallOnce
   useCallOnce('widget/getSuggestedQuestions', () => {
-    console.log('useCallOnce triggered, calling getSuggestedQuestions');
     dispatch(getSuggestedQuestions(1, rowsPerPage));
   });
 

@@ -26,7 +26,6 @@ export const getSuggestedQuestions = (page = 1, limit = 25) => async (dispatch) 
     const response = await api.get(`suggestedQuestions/get?page=${page}&limit=${limit}`);
     
     if (response.data.success) {
-      console.log('API Response:', response.data);
       dispatch({ 
         type: GET_SUGGESTED_QUESTIONS_SUCCESS, 
         payload: response.data

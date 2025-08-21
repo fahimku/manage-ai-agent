@@ -12,7 +12,8 @@ export const GET_CONVERSATION_DETAILS_FAILURE = 'GET_CONVERSATION_DETAILS_FAILUR
 
 // Get conversations
 export const getConversations = (agentId, limit = 10, nextCursor = null) => async (dispatch) => {
-  dispatch({ type: GET_CONVERSATIONS_REQUEST });
+  const append = Boolean(nextCursor);
+  dispatch({ type: GET_CONVERSATIONS_REQUEST, meta: { append } });
   try {
     const payload = {
       agentId: agentId,
@@ -25,15 +26,14 @@ export const getConversations = (agentId, limit = 10, nextCursor = null) => asyn
 
     const response = await api.post('conversations/getConversations', payload);
     if (response.data.success) {
-      console.log('Conversations API Response:', response.data);
-      dispatch({ type: GET_CONVERSATIONS_SUCCESS, payload: response.data });
+      dispatch({ type: GET_CONVERSATIONS_SUCCESS, payload: response.data, meta: { append } });
     } else {
-      dispatch({ type: GET_CONVERSATIONS_FAILURE, error: response.data.message || 'Failed to fetch conversations' });
+      dispatch({ type: GET_CONVERSATIONS_FAILURE, error: response.data.message || 'Failed to fetch conversations', meta: { append } });
       showError(response.data.message || 'Failed to fetch conversations');
     }
   } catch (error) {
     console.error('Failed to fetch conversations:', error);
-    dispatch({ type: GET_CONVERSATIONS_FAILURE, error: 'Failed to fetch conversations' });
+    dispatch({ type: GET_CONVERSATIONS_FAILURE, error: 'Failed to fetch conversations', meta: { append } });
     showError('Failed to fetch conversations');
   }
 };
@@ -48,7 +48,6 @@ export const getConversationDetails = (conversationId) => async (dispatch) => {
 
     const response = await api.post('conversations/getConversationDetails', payload);
     if (response.data.success) {
-      console.log('Conversation Details API Response:', response.data);
       dispatch({ type: GET_CONVERSATION_DETAILS_SUCCESS, payload: response.data.data });
     } else {
       dispatch({ type: GET_CONVERSATION_DETAILS_FAILURE, error: response.data.message || 'Failed to fetch conversation details' });

@@ -36,7 +36,6 @@ const widgetReducer = (state = initialState, action) => {
       };
 
     case GET_SUGGESTED_QUESTIONS_SUCCESS:
-      console.log('Reducer processing success:', action.payload);
       return {
         ...state,
         loading: false,

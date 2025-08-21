@@ -28,7 +28,7 @@ function Conversation() {
   const { 
     conversations, 
     loading, 
-    error, 
+    loadingMore,
     pagination 
   } = useSelector((state) => state.conversations);
 
@@ -44,32 +44,27 @@ function Conversation() {
   // Load conversations on component mount using useCallOnce
   useCallOnce('conversation/getConversations', () => {
     if (agentId) {
-      console.log('useCallOnce triggered, calling getConversations with agentId:', agentId);
       dispatch(getConversations(agentId, rowsPerPage));
-    } else {
-      console.log('No agentId available, skipping getConversations call');
     }
   });
 
   // Watch for agentId changes and load conversations when it becomes available
   useEffect(() => {
     if (agentId && conversations.length === 0 && !loading) {
-      console.log('agentId became available, calling getConversations:', agentId);
       dispatch(getConversations(agentId, rowsPerPage));
     }
   }, [agentId, conversations.length, loading, dispatch, rowsPerPage]);
 
-  // Handle load more conversations
+  // Handle load more conversations - append mode
   const handleLoadMore = () => {
-    if (agentId && pagination.hasMore && pagination.nextCursor) {
+    if (agentId && pagination.hasMore && pagination.nextCursor && !loadingMore) {
       dispatch(getConversations(agentId, rowsPerPage, pagination.nextCursor));
     }
   };
 
-  // Handle refresh button click
+  // Handle refresh button click - reset mode
   const handleRefresh = () => {
     if (agentId) {
-      // Reset and load first page
       dispatch(getConversations(agentId, rowsPerPage));
     }
   };
@@ -170,7 +165,6 @@ function Conversation() {
               </TableHead>
               <TableBody>
                 {!agentId ? (
-                  // Show message when no agentId is available
                   <TableRow>
                     <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -184,8 +178,8 @@ function Conversation() {
                       </Box>
                     </TableCell>
                   </TableRow>
-                ) : loading ? (
-                  // Show centered loading spinner when refreshing
+                ) : loading && conversations.length === 0 ? (
+                  // Initial load - centered spinner
                   <TableRow>
                     <TableCell colSpan={6} sx={{ textAlign: 'center', py: 8 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -197,61 +191,68 @@ function Conversation() {
                     </TableCell>
                   </TableRow>
                 ) : conversations.length > 0 ? (
-                  // Show actual data when loaded
-                  conversations.map((conversation, index) => (
-                    <TableRow 
-                      key={conversation.conversation_id || index} 
-                      hover 
-                      onClick={() => handleRowClick(conversation.conversation_id)}
-                      sx={{ 
-                        cursor: 'pointer',
-                        '&:hover': {
-                          backgroundColor: '#f8fafc',
-                        }
-                      }}
-                    >
-                      <TableCell>
-                        <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                          {formatDate(conversation.start_time_unix_secs)}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                          {conversation.agent_name || 'Unknown Agent'}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {formatDuration(conversation.call_duration_secs)}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {conversation.message_count || 0}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={conversation.call_successful || 'Unknown'}
-                          color={getStatusColor(conversation.call_successful)}
-                          size="small"
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell sx={{ maxWidth: 300 }}>
-                        <Typography variant="body2" sx={{ 
-                          overflow: 'hidden', 
-                          textOverflow: 'ellipsis', 
-                          whiteSpace: 'nowrap',
-                          color: '#6b7280'
-                        }}>
-                          {conversation.call_summary_title || 'No title'}
-                        </Typography>
-                      </TableCell>
-                    </TableRow>
-                  ))
+                  <>
+                    {conversations.map((conversation, index) => (
+                      <TableRow 
+                        key={conversation.conversation_id || `${index}`} 
+                        hover 
+                        onClick={() => handleRowClick(conversation.conversation_id)}
+                        sx={{ 
+                          cursor: 'pointer',
+                          '&:hover': { backgroundColor: '#f8fafc' }
+                        }}
+                      >
+                        <TableCell>
+                          <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
+                            {formatDate(conversation.start_time_unix_secs)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
+                            {conversation.agent_name || 'Unknown Agent'}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            {formatDuration(conversation.call_duration_secs)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            {conversation.message_count || 0}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            label={conversation.call_successful || 'Unknown'}
+                            color={getStatusColor(conversation.call_successful)}
+                            size="small"
+                            variant="outlined"
+                          />
+                        </TableCell>
+                        <TableCell sx={{ maxWidth: 300 }}>
+                          <Typography variant="body2" sx={{ 
+                            overflow: 'hidden', 
+                            textOverflow: 'ellipsis', 
+                            whiteSpace: 'nowrap',
+                            color: '#6b7280'
+                          }}>
+                            {conversation.call_summary_title || 'No title'}
+                          </Typography>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+
+                    {/* Bottom loader when loading more */}
+                    {loadingMore && (
+                      <TableRow>
+                        <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
+                          <CircularProgress size={28} />
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </>
                 ) : (
-                  // Show empty state when no data
                   <TableRow>
                     <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -276,7 +277,7 @@ function Conversation() {
               <Button
                 variant="outlined"
                 onClick={handleLoadMore}
-                disabled={loading}
+                disabled={loadingMore}
                 sx={{
                   borderColor: '#6b7280',
                   color: '#6b7280',
@@ -286,10 +287,19 @@ function Conversation() {
                   }
                 }}
               >
-                {loading ? 'Loading...' : 'Load More'}
+                {loadingMore ? 'Loading...' : 'Load More'}
               </Button>
               <Typography variant="body2" sx={{ color: '#9ca3af', mt: 1 }}>
-                Showing {conversations.length} of {pagination.totalConversations} conversations
+                Total shown: {conversations.length}
+              </Typography>
+            </Box>
+          )}
+
+          {/* Total count when there is no more data */}
+          {!pagination.hasMore && conversations.length > 0 && (
+            <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
+              <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+                Total shown: {conversations.length}
               </Typography>
             </Box>
           )}

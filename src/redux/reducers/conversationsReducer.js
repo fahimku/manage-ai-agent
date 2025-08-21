@@ -10,6 +10,7 @@ import {
 const initialState = {
   conversations: [],
   loading: false,
+  loadingMore: false,
   error: null,
   pagination: {
     nextCursor: null,
@@ -23,31 +24,39 @@ const initialState = {
 
 const conversationsReducer = (state = initialState, action) => {
   switch (action.type) {
-    case GET_CONVERSATIONS_REQUEST:
+    case GET_CONVERSATIONS_REQUEST: {
+      const append = action.meta?.append;
       return {
         ...state,
-        loading: true,
+        loading: append ? state.loading : true,
+        loadingMore: append ? true : false,
         error: null,
       };
+    }
 
-    case GET_CONVERSATIONS_SUCCESS:
-      console.log('Conversations Reducer processing success:', action.payload);
+    case GET_CONVERSATIONS_SUCCESS: {
+      const newItems = action.payload.data?.conversations || [];
+      const append = action.meta?.append;
+      const merged = append ? [...state.conversations, ...newItems] : newItems;
       return {
         ...state,
         loading: false,
-        conversations: action.payload.data?.conversations || [],
+        loadingMore: false,
+        conversations: merged,
         pagination: {
           nextCursor: action.payload.data?.pagination?.nextCursor || null,
           hasMore: action.payload.data?.pagination?.hasMore || false,
-          totalConversations: action.payload.data?.pagination?.totalConversations || 0
+          totalConversations: action.payload.data?.pagination?.totalConversations || (append ? state.pagination.totalConversations : 0)
         },
         error: null,
       };
+    }
 
     case GET_CONVERSATIONS_FAILURE:
       return {
         ...state,
         loading: false,
+        loadingMore: false,
         error: action.error,
       };
 

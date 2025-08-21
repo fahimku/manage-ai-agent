@@ -12,8 +12,6 @@ function EcommerceSetup() {
   const [copied, setCopied] = useState(false);
   const { isConnected, stores, raw } = useSelector((s) => s.shopify);
 
-  console.log(stores,"stores");
-  console.log(raw,"raw");
 
   // Extract dynamic values from the getUserDataWithStores API response stored in Shopify state
   // Based on the API response structure: data.user.agentId and data.user.storeUrl
