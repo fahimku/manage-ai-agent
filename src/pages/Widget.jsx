@@ -397,8 +397,7 @@ function Widget() {
               >
                 <MenuItem value="product">Product</MenuItem>
                 <MenuItem value="order">Order</MenuItem>
-                <MenuItem value="support">Support</MenuItem>
-                <MenuItem value="general">General</MenuItem>
+               
               </Select>
             </FormControl>
           </DialogContent>
@@ -476,8 +475,7 @@ function Widget() {
               >
                 <MenuItem value="product">Product</MenuItem>
                 <MenuItem value="order">Order</MenuItem>
-                <MenuItem value="support">Support</MenuItem>
-                <MenuItem value="general">General</MenuItem>
+                
               </Select>
             </FormControl>
           </DialogContent>

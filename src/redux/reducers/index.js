@@ -4,6 +4,7 @@ import shopify from './shopifyReducer';
 import knowledgeBase from './knowledgeBaseReducer';
 import email from './emailReducer';
 import widget from './widgetReducer';
+import conversations from './conversationsReducer';
 
 const rootReducer = combineReducers({
   auth,
@@ -11,6 +12,7 @@ const rootReducer = combineReducers({
   knowledgeBase,
   email,
   widget,
+  conversations,
 });
 
 export default rootReducer;
