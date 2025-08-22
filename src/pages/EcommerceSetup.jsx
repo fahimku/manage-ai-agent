@@ -16,7 +16,7 @@ function EcommerceSetup() {
   const { isConnected, stores, raw } = useSelector((s) => s.shopify);
   const { widgetColor: reduxWidgetColor, widgetColorLoading } = useSelector((s) => s.widget);
   
-  // Use widget color from API or fallback to default
+  // Use widget color from API or fallback to defaul
   const widgetColor = reduxWidgetColor || '#d67900';
 
 
