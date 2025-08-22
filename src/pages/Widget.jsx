@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from '../Components/Layout';
 import {
   Box,
@@ -31,9 +31,11 @@ import {
   Delete as DeleteIcon,
   QuestionAnswer as QuestionIcon,
   Refresh as RefreshIcon,
+  Palette as PaletteIcon,
+  ContentCopy as CopyIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { getSuggestedQuestions, createSuggestedQuestion, updateSuggestedQuestion, deleteSuggestedQuestion } from '../redux/actions/widgetActions';
+import { getSuggestedQuestions, createSuggestedQuestion, updateSuggestedQuestion, deleteSuggestedQuestion, getWidgetColor, saveWidgetColor } from '../redux/actions/widgetActions';
 // import LinearLoading from '../Components/reuse/LinearLoading';
 import useCallOnce from '../hooks/useCallOnce';
 
@@ -43,10 +45,12 @@ function Widget() {
     suggestedQuestions, 
     loading, 
     creating, 
-    pagination 
+    pagination,
+    widgetColor: reduxWidgetColor,
+    widgetColorLoading
   } = useSelector((state) => state.widget);
 
-  // Debug: Log the Redux state
+
 
   // Local state
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -58,10 +62,34 @@ function Widget() {
   const [deletingQuestion, setDeletingQuestion] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  
+  // Color selection state
+  const [widgetColor, setWidgetColor] = useState(reduxWidgetColor || '#d67900');
 
-  // Load suggested questions on component mount using useCallOnce
+  // Sync local widget color with Redux state
+  useEffect(() => {
+    if (reduxWidgetColor && reduxWidgetColor !== widgetColor) {
+      // If we have a color from API and it's different from local, use it
+      setWidgetColor(reduxWidgetColor);
+    }
+  }, [reduxWidgetColor]); // Only depend on reduxWidgetColor to prevent loops
+
+  // Initialize color on mount
+  useEffect(() => {
+    if (reduxWidgetColor && !widgetColor) {
+      setWidgetColor(reduxWidgetColor);
+    }
+  }, []); // Empty dependency array - runs only once on mount
+
+
+
+  // Load suggested questions and widget color on component mount using useCallOnce
   useCallOnce('widget/getSuggestedQuestions', () => {
     dispatch(getSuggestedQuestions(1, rowsPerPage));
+  });
+
+  useCallOnce('widget/getWidgetColor', () => {
+    dispatch(getWidgetColor());
   });
 
   // Handle page change
@@ -195,6 +223,29 @@ function Widget() {
     }
   };
 
+
+
+  // Handle color change
+  const handleColorChange = (event) => {
+    const newColor = event.target.value;
+    setWidgetColor(newColor);
+  };
+
+  // Handle save color
+  const handleSaveColor = () => {
+    dispatch(saveWidgetColor(widgetColor));
+  };
+
+  // Handle copy color to clipboard
+  const handleCopyColor = async () => {
+    try {
+      await navigator.clipboard.writeText(widgetColor);
+      // You can add a toast notification here if you want
+    } catch (err) {
+      console.error('Failed to copy color:', err);
+    }
+  };
+
   return (
     <Layout>
       <Box sx={{ maxWidth: 1200, mt: 3, px: 2 }}>
@@ -293,6 +344,166 @@ function Widget() {
             </Button>
           </Box>
         </Box>
+
+                 {/* Color Selection Box */}
+         <Paper sx={{ 
+           width: '100%', 
+           mb: 3, 
+           p: 3,
+           borderRadius: 2,
+           boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+         }}>
+           {/* Widget Color Heading */}
+           <Typography variant="body2" sx={{ 
+            //  color: '#6b7280', 
+             mb: 2, 
+             fontSize: '16px',
+             fontWeight: 600 
+           }}>
+             Widget Color
+           </Typography>
+           
+           <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+             {/* Color Preview */}
+             <Box 
+               key={widgetColor} // Force re-render when color changes
+               sx={{ 
+                 width: 60, 
+                 height: 60, 
+                 borderRadius: '50%',
+                 background: widgetColor ? `radial-gradient(circle, ${widgetColor} 0%, ${widgetColor}dd 50%, ${widgetColor}aa 100%)` : '#d67900',
+                 border: '2px solid #e5e7eb',
+                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                 display: 'flex',
+                 alignItems: 'center',
+                 justifyContent: 'center',
+                 position: 'relative'
+               }}
+             >
+               {widgetColorLoading ? (
+                 <CircularProgress size={20} sx={{ color: '#ffffff' }} />
+               ) : (
+                 <PaletteIcon sx={{ fontSize: 24, color: '#ffffff' }} />
+               )}
+             </Box>
+           
+           {/* Color Input and Controls */}
+           <Box sx={{ flex: 1 }}>
+             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                 {/* Color Swatch - Clickable */}
+                 {/* <Box 
+                   key={`swatch-${widgetColor}`} // Force re-render when color changes
+                   onClick={() => document.getElementById('color-picker-input').click()}
+                   sx={{ 
+                     width: 24, 
+                     height: 24, 
+                     borderRadius: '50%', 
+                     backgroundColor: widgetColor,
+                     border: '2px solid #ffffff',
+                     boxShadow: '0 0 0 2px #e5e7eb',
+                     cursor: 'pointer',
+                     transition: 'all 0.2s ease',
+                     '&:hover': {
+                       transform: 'scale(1.1)',
+                       boxShadow: '0 0 0 3px #9ca3af'
+                     }
+                   }} 
+                 /> */}
+                 
+                 {/* HEX Color Input Field with Copy Button */}
+                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  <input
+                    id="color-picker-input"
+                    type="color"
+                    value={widgetColor}
+                    onChange={handleColorChange}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      boxShadow: 'none',
+                      border: '1px solid #fff',
+                      // borderRadius: '8px',
+                      cursor: 'pointer',
+                      outline: 'none',
+                      padding: 0,
+                      marginRight: "8px"
+                    }}
+                  />
+                  
+                                       <TextField
+                      size="small"
+                      value={widgetColor || ''}
+                                             onChange={(e) => {
+                         const value = e.target.value;
+                         if (value.match(/^#[0-9A-Fa-f]{6}$/)) {
+                           setWidgetColor(value);
+                         }
+                       }}
+                      placeholder="#d67900"
+                      sx={{
+                        width: 120,
+                        '& .MuiOutlinedInput-root': {
+                          fontSize: '14px',
+                          fontFamily: 'monospace'
+                        }
+                      }}
+                      inputProps={{
+                        style: { 
+                          textAlign: 'center',
+                          fontFamily: 'monospace',
+                          fontWeight: 500
+                        }
+                      }}
+                    />
+                   {/* <IconButton
+                     size="small"
+                     onClick={handleCopyColor}
+                     sx={{
+                       ml: 1,
+                       color: '#6b7280',
+                       '&:hover': {
+                         color: '#374151',
+                         backgroundColor: '#f3f4f6'
+                       }
+                     }}
+                     title="Copy color code"
+                   >
+                     <CopyIcon fontSize="small" />
+                   </IconButton> */}
+                 </Box>
+                 
+                                   {/* Native Color Picker */}
+                  
+                 
+                 {/* Save Button */}
+                 <Button
+                   variant="contained"
+                   onClick={handleSaveColor}
+                   disabled={widgetColorLoading}
+                   sx={{
+                     backgroundColor: '#374151',
+                     color: '#ffffff',
+                     borderRadius: '8px',
+                     px: 3,
+                     py: 0.5,
+                     textTransform: 'none',
+                     fontSize: '14px',
+                     fontWeight: 600,
+                     '&:hover': {
+                       backgroundColor: '#1f2937'
+                     },
+                     '&:disabled': {
+                       backgroundColor: '#9ca3af',
+                       cursor: 'not-allowed'
+                     }
+                   }}
+                 >
+                   {widgetColorLoading ? 'Loading...' : 'Save'}
+                 </Button>
+               </Box>
+            </Box>
+          </Box>
+        </Paper>
 
         {/* Questions Table */}
         <Paper sx={{ width: '100%', overflow: 'hidden' }}>
@@ -615,6 +826,8 @@ function Widget() {
             </Button>
           </DialogActions>
         </Dialog>
+
+
       </Box>
     </Layout>
   );

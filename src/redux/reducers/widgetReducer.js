@@ -11,6 +11,12 @@ import {
   DELETE_SUGGESTED_QUESTION_REQUEST,
   DELETE_SUGGESTED_QUESTION_SUCCESS,
   DELETE_SUGGESTED_QUESTION_FAILURE,
+  GET_WIDGET_COLOR_REQUEST,
+  GET_WIDGET_COLOR_SUCCESS,
+  GET_WIDGET_COLOR_FAILURE,
+  SAVE_WIDGET_COLOR_REQUEST,
+  SAVE_WIDGET_COLOR_SUCCESS,
+  SAVE_WIDGET_COLOR_FAILURE,
 } from '../actions/widgetActions';
 
 const initialState = {
@@ -18,6 +24,8 @@ const initialState = {
   loading: false,
   creating: false,
   error: null,
+  widgetColor: '#d67900', // Default widget color
+  widgetColorLoading: false,
   pagination: {
     currentPage: 1,
     totalPages: 1,
@@ -116,6 +124,52 @@ const widgetReducer = (state = initialState, action) => {
       return {
         ...state,
         creating: false,
+        error: action.error,
+      };
+
+    case GET_WIDGET_COLOR_REQUEST:
+      return {
+        ...state,
+        widgetColorLoading: true,
+        error: null,
+      };
+
+    case GET_WIDGET_COLOR_SUCCESS:
+      console.log('Reducer received payload:', action.payload);
+      console.log('Extracted color:', action.payload.data?.color || action.payload.color || '#d67900');
+      return {
+        ...state,
+        widgetColorLoading: false,
+        widgetColor: action.payload.data?.color || action.payload.color || '#d67900',
+        error: null,
+      };
+
+    case GET_WIDGET_COLOR_FAILURE:
+      return {
+        ...state,
+        widgetColorLoading: false,
+        error: action.error,
+      };
+
+    case SAVE_WIDGET_COLOR_REQUEST:
+      return {
+        ...state,
+        widgetColorLoading: true,
+        error: null,
+      };
+
+    case SAVE_WIDGET_COLOR_SUCCESS:
+      return {
+        ...state,
+        widgetColorLoading: false,
+        widgetColor: action.payload.color,
+        error: null,
+      };
+
+    case SAVE_WIDGET_COLOR_FAILURE:
+      return {
+        ...state,
+        widgetColorLoading: false,
         error: action.error,
       };
 

@@ -18,6 +18,14 @@ export const DELETE_SUGGESTED_QUESTION_REQUEST = 'DELETE_SUGGESTED_QUESTION_REQU
 export const DELETE_SUGGESTED_QUESTION_SUCCESS = 'DELETE_SUGGESTED_QUESTION_SUCCESS';
 export const DELETE_SUGGESTED_QUESTION_FAILURE = 'DELETE_SUGGESTED_QUESTION_FAILURE';
 
+export const GET_WIDGET_COLOR_REQUEST = 'GET_WIDGET_COLOR_REQUEST';
+export const GET_WIDGET_COLOR_SUCCESS = 'GET_WIDGET_COLOR_SUCCESS';
+export const GET_WIDGET_COLOR_FAILURE = 'GET_WIDGET_COLOR_FAILURE';
+
+export const SAVE_WIDGET_COLOR_REQUEST = 'SAVE_WIDGET_COLOR_REQUEST';
+export const SAVE_WIDGET_COLOR_SUCCESS = 'SAVE_WIDGET_COLOR_SUCCESS';
+export const SAVE_WIDGET_COLOR_FAILURE = 'SAVE_WIDGET_COLOR_FAILURE';
+
 // Action Creators
 export const getSuggestedQuestions = (page = 1, limit = 25) => async (dispatch) => {
   dispatch({ type: GET_SUGGESTED_QUESTIONS_REQUEST });
@@ -158,5 +166,64 @@ export const deleteSuggestedQuestion = (questionId, refreshCallback) => async (d
       error: 'Failed to delete question' 
     });
     showError('Failed to delete question');
+  }
+};
+
+export const getWidgetColor = () => async (dispatch) => {
+  dispatch({ type: GET_WIDGET_COLOR_REQUEST });
+  
+  try {
+    const response = await api.get('widgetColors/getColour');
+    
+    if (response.data.success) {
+      console.log('API Response:', response.data);
+      console.log('Dispatching payload:', response.data);
+      dispatch({ 
+        type: GET_WIDGET_COLOR_SUCCESS, 
+        payload: response.data
+      });
+    } else {
+      dispatch({ 
+        type: GET_WIDGET_COLOR_FAILURE, 
+        error: response.data.message || 'Failed to fetch widget color' 
+      });
+      showError(response.data.message || 'Failed to fetch widget color');
+    }
+  } catch (error) {
+    console.error('Failed to fetch widget color:', error);
+    dispatch({ 
+      type: GET_WIDGET_COLOR_FAILURE, 
+      error: 'Failed to fetch widget color' 
+    });
+    showError('Failed to fetch widget color');
+  }
+};
+
+export const saveWidgetColor = (color) => async (dispatch) => {
+  dispatch({ type: SAVE_WIDGET_COLOR_REQUEST });
+  
+  try {
+    const response = await api.post('widgetColors/saveColour', { color });
+    
+    if (response.data.success) {
+      dispatch({ 
+        type: SAVE_WIDGET_COLOR_SUCCESS, 
+        payload: { color }
+      });
+      showSuccess('Widget color saved successfully!');
+    } else {
+      dispatch({ 
+        type: SAVE_WIDGET_COLOR_FAILURE, 
+        error: response.data.message || 'Failed to save widget color' 
+      });
+      showError(response.data.message || 'Failed to save widget color');
+    }
+  } catch (error) {
+    console.error('Failed to save widget color:', error);
+    dispatch({ 
+      type: SAVE_WIDGET_COLOR_FAILURE, 
+      error: 'Failed to save widget color' 
+    });
+    showError('Failed to save widget color');
   }
 };
