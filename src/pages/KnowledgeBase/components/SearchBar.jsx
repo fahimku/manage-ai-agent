@@ -11,6 +11,7 @@ function SearchBar({ searchTerm, setSearchTerm, filteredCount, totalCount }) {
         </Typography>
       </Box>
       <TextField
+        size="small"
         fullWidth
         placeholder="Search Knowledge Base..."
         value={searchTerm}

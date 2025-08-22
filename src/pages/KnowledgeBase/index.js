@@ -191,47 +191,101 @@ function KnowledgeBase() {
         mt: { xs: 2, sm: 3 }, 
         px: { xs: 1, sm: 2 }, 
       }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Box>
-            <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-            Knowledge Base
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#6b7280' }}>
-            Manage and organize your knowledge base documents and URLs
-            </Typography>
-          </Box>
+                 {/* Header Section with Title and Action Buttons */}
+         <Box sx={{ 
+           display: 'flex', 
+           justifyContent: 'space-between', 
+           alignItems: 'flex-start',
+           mb: 3,
+           flexDirection: { xs: 'column', sm: 'row' },
+           gap: { xs: 2, sm: 0 }
+         }}>
+           {/* Left Side - Title and Description */}
+           <Box sx={{ flex: 1 }}>
+             <Typography variant="h5" sx={{ 
+               fontWeight: 700, 
+               mb: 1,
+               fontSize: { xs: '1.5rem', sm: '2rem' },
+               color: '#111827'
+             }}>
+               Knowledge Base
+             </Typography>
+             <Typography variant="body2" sx={{ 
+               color: '#6b7280',
+               fontSize: { xs: '14px', sm: '16px' },
+               lineHeight: 1.5
+             }}>
+               Manage and organize your knowledge base documents and URLs
+             </Typography>
+           </Box>
 
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <Button
-              variant="outlined"
-              startIcon={<RefreshIcon />}
-              onClick={() => dispatch(getKnowledgeBase())}
-              disabled={loading}
-              sx={{
-                borderColor: '#6b7280',
-                color: '#6b7280',
-                '&:hover': {
-                  borderColor: '#374151',
-                  backgroundColor: '#f9fafb',
-                }
-              }}
-            >
-              Refresh
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<LanguageIcon />}
-              onClick={handleOpenDialog}
-              // onClick={handleAddDialogOpen}
-              // sx={{
-              //   bgcolor: '#3b82f6',
-              //   '&:hover': { bgcolor: '#2563eb' }
-              // }}
-            >
-              Add URL
-            </Button>
-          </Box>
-        </Box>
+           {/* Right Side - Action Buttons */}
+           <Box sx={{ 
+             display: 'flex', 
+             gap: 2, 
+             flexDirection: { xs: 'column', sm: 'row' },
+             flexShrink: 0,
+             width: { xs: '100%', sm: 'auto' }
+           }}>
+             <Button
+               variant="outlined"
+               startIcon={<RefreshIcon />}
+               onClick={() => dispatch(getKnowledgeBase())}
+               disabled={loading}
+               sx={{
+                 backgroundColor: '#ffffff',
+                 borderColor: '#d1d5db',
+                 color: '#374151',
+                 borderRadius: '25px',
+                 px: 3,
+                 py: 1.5,
+                 textTransform: 'none',
+                 fontSize: '14px',
+                 fontWeight: 500,
+                 width: { xs: '100%', sm: 'auto' },
+                 '&:hover': { 
+                   backgroundColor: '#f9fafb',
+                   borderColor: '#9ca3af'
+                 },
+                 '&:disabled': {
+                   backgroundColor: '#f9fafb',
+                   borderColor: '#e5e7eb',
+                   color: '#9ca3af'
+                 }
+               }}
+             >
+               Refresh
+             </Button>
+             <Button
+               variant="contained"
+               startIcon={<LanguageIcon />}
+               onClick={handleOpenDialog}
+               sx={{
+                 backgroundColor: '#374151',
+                 color: '#ffffff',
+                 borderRadius: '25px',
+                 px: 3,
+                 py: 1.5,
+                 textTransform: 'none',
+                 fontSize: '14px',
+                 fontWeight: 600,
+                 border: '1px solid #000000',
+                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                 width: { xs: '100%', sm: 'auto' },
+                 '&:hover': { 
+                   backgroundColor: '#1f2937',
+                   boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+                 },
+                 '&:active': {
+                   backgroundColor: '#111827',
+                   transform: 'translateY(1px)'
+                 }
+               }}
+             >
+               Add URL
+             </Button>
+           </Box>
+         </Box>
 
         {loading && <LinearLoading show={true} />}
 
