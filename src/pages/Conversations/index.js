@@ -15,7 +15,7 @@ import {
   Chip,
 } from '@mui/material';
 import {
-  Chat as ChatIcon,
+  Forum as ForumIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
@@ -168,10 +168,10 @@ function Conversation() {
                   <TableRow>
                     <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <ChatIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
-                        <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
-                          No Agent ID Available
-                        </Typography>
+                                                 <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
+                         <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
+                           No Agent ID Available
+                         </Typography>
                         <Typography variant="body2" sx={{ color: '#9ca3af' }}>
                           Please sign in to view your conversations
                         </Typography>
@@ -256,10 +256,10 @@ function Conversation() {
                   <TableRow>
                     <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <ChatIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
-                        <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
-                          No conversations found
-                        </Typography>
+                                                 <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
+                         <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
+                           No conversations found
+                         </Typography>
                         <Typography variant="body2" sx={{ color: '#9ca3af' }}>
                           Conversations will appear here when available
                         </Typography>

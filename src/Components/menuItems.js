@@ -1,6 +1,6 @@
 import HomeIcon from '@mui/icons-material/Home';
 import PsychologyIcon from '@mui/icons-material/Psychology';
-import PaletteIcon from '@mui/icons-material/Palette';
+import ForumIcon from '@mui/icons-material/Forum';
 import ScienceIcon from '@mui/icons-material/Science';
 import VoiceChatIcon from '@mui/icons-material/VoiceChat';
 import WidgetsIcon from '@mui/icons-material/Widgets';
@@ -18,7 +18,7 @@ const menuItems = [
   { text: 'Dashboard', icon: <HomeIcon fontSize="small" />, path: '/dashboard' },
   { text: 'Knowledge Base', icon: <PsychologyIcon fontSize="small" />, path: '/knowledge-base' },
   { text: 'Widget', icon: <WidgetsIcon fontSize="small" />, path: '/widget' },
-  { text: 'Conversations', icon: <PaletteIcon fontSize="small" />, path: '/conversations' },
+  { text: 'Conversations', icon: <ForumIcon fontSize="small" />, path: '/conversations' },
   { text: 'Voices', icon: <VoiceChatIcon fontSize="small" />, path: '/voices' },
   { text: 'Test Zone', icon: <ScienceIcon fontSize="small" />, path: '/test-zone' },
 //   { text: 'Orders', icon: <ShoppingCartIcon fontSize="small" />, path: '/orders', badge: 17 },
