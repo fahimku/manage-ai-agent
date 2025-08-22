@@ -1,16 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from '../Components/Layout';
-import { Box, Typography, Grid, Button } from '@mui/material';
+import { Box, Typography, Grid, Button, CircularProgress } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { FONT_FAMILY } from '../Constant';
 import ShopifySetup from './ecommerce/ShopifySetup';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { getWidgetColor } from '../redux/actions/widgetActions';
+import useCallOnce from '../hooks/useCallOnce';
 // import MagentoSetup from './ecommerce/MagentoSetup';
 // import CustomSetup from './ecommerce/CustomSetup';
 
 function EcommerceSetup() {
   const [copied, setCopied] = useState(false);
+  const dispatch = useDispatch();
   const { isConnected, stores, raw } = useSelector((s) => s.shopify);
+  const { widgetColor: reduxWidgetColor, widgetColorLoading } = useSelector((s) => s.widget);
+  
+  // Use widget color from API or fallback to default
+  const widgetColor = reduxWidgetColor || '#d67900';
 
 
   // Extract dynamic values from the getUserDataWithStores API response stored in Shopify state
@@ -19,6 +26,11 @@ function EcommerceSetup() {
   const agentId = raw?.data?.user?.agentId || 'agent_123232323232323'; // fallback to default if not available
   const domain = raw?.data?.user?.storeUrl || stores?.[0]?.storeUrl || ''; // get storeUrl from user object in Shopify API response, fallback to stores array
   const accessToken = raw?.data?.shopifyStores?.[0]?.accessToken || stores?.[0]?.accessToken || ''; // get accessToken from shopifyStores[0]
+
+  // Load widget color on component mount using useCallOnce
+  useCallOnce('ecommerce/getWidgetColor', () => {
+    dispatch(getWidgetColor());
+  });
 
   const handleCopyCode = async () => {
     try {
@@ -29,7 +41,7 @@ function EcommerceSetup() {
             agentId: '${agentId}',
             domain: "${domain}",
             accessToken: "${accessToken}",
-            color: '#d67900'
+            color: '${widgetColor}'
         });
     });
 </script>`);
@@ -78,6 +90,38 @@ function EcommerceSetup() {
             Manual Installation
           </Typography>
           
+          {/* Widget Color Display */}
+          {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+            <Typography variant="body2" sx={{ color: '#6b7280' }}>
+              Widget Color:
+            </Typography>
+            {widgetColorLoading ? (
+              <CircularProgress size={16} sx={{ color: '#6b7280' }} />
+            ) : (
+              <Box sx={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 1 
+              }}>
+                <Box sx={{ 
+                  width: 20, 
+                  height: 20, 
+                  borderRadius: '50%',
+                  backgroundColor: widgetColor,
+                  border: '1px solid #e5e7eb',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                }} />
+                <Typography variant="body2" sx={{ 
+                  color: '#6b7280', 
+                  fontFamily: 'monospace',
+                  fontSize: '12px'
+                }}>
+                  {widgetColor}
+                </Typography>
+              </Box>
+            )}
+          </Box> */}
+          
           <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
             Follow these steps to install the chat widget on your Shopify store:
           </Typography>
@@ -116,7 +160,7 @@ function EcommerceSetup() {
             agentId: '${agentId}',
             domain: "${domain}",
             accessToken: "${accessToken}",
-            color: '#d67900'
+            color: '${widgetColor}'
         });
     });
 </script>`}
