@@ -3,7 +3,6 @@ import {
   TableRow,
   TableCell,
   Skeleton,
-  Box
 } from '@mui/material';
 
 const TableSkeleton = ({ rows = 5, columns = 6 }) => {
