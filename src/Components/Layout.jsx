@@ -9,6 +9,7 @@ import menuItems from './menuItems';
 import { FONT_FAMILY, LINK_COLOR, HOVER_BG, ACTIVE_BG, SIDEBAR_BG, SIDEBAR_BORDER } from '../Constant';
 import LinearLoading from './reuse/LinearLoading';
 import { useGetApiLoading } from '../hooks/useLoadingState';
+import { useSelector } from 'react-redux';
 
 function Layout({ children }) {
   const location = useLocation();
@@ -16,7 +17,8 @@ function Layout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isMobile = useMediaQuery('(max-width:900px)');
   const isGetApiLoading = useGetApiLoading();
-
+  const { user } = useSelector((state) => state.auth);
+  
   // Keep Settings dropdown open if any settings subpage is active
   useEffect(() => {
     if ([
@@ -35,6 +37,83 @@ function Layout({ children }) {
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      {/* Company Name with Icon */}
+      {user?.company && (
+        <Box sx={{ 
+          px: 2, 
+          py: 2, 
+          borderBottom: `1px solid ${SIDEBAR_BORDER}`,
+          mb: 1 
+        }}>
+          <Box sx={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: 1.5 
+          }}>
+            {/* Company Icon */}
+            <Box sx={{
+              width: 32,
+              height: 32,
+              backgroundColor: '#000',
+              borderRadius: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}>
+              <Box sx={{
+                width: 20,
+                height: 20,
+                border: '2px solid #fff',
+                borderRadius: 0.5,
+                position: 'relative',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: -2,
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: 12,
+                  height: 4,
+                  backgroundColor: '#fff',
+                  borderRadius: '2px 2px 0 0'
+                }
+              }} />
+            </Box>
+            {/* Company Name */}
+            <Box sx={{ flexGrow: 1 }}>
+              <Typography 
+                variant="body1" 
+                sx={{ 
+                  fontSize: 14, 
+                  fontWeight: 700, 
+                  color: '#000',
+                  fontFamily: FONT_FAMILY,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px',
+                  lineHeight: 1.2
+                }}
+              >
+                Workspace
+              </Typography>
+              <Typography 
+                variant="caption" 
+                sx={{ 
+                  fontSize: 12, 
+                  fontWeight: 600, 
+                  color: '#666',
+                  fontFamily: FONT_FAMILY,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.3px',
+                  lineHeight: 1.2
+                }}
+              >
+                {user.company}
+              </Typography>
+            </Box>
+          </Box>
+        </Box>
+      )}
       <List sx={{ fontSize: 14, fontFamily: FONT_FAMILY }}>
         {menuItems.map((item, idx) =>
           item.section ? (
