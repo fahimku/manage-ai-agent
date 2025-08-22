@@ -249,103 +249,36 @@ function Widget() {
   return (
     <Layout>
       <Box sx={{ maxWidth: 1200, mt: 3, px: 2 }}>
-        {/* Header Section with Title and Action Buttons */}
-        <Box sx={{ 
-          display: 'flex', 
-          justifyContent: 'space-between', 
-          alignItems: 'flex-start',
-          mb: 3,
-          flexDirection: { xs: 'column', sm: 'row' },
-          gap: { xs: 2, sm: 0 }
-        }}>
-          {/* Left Side - Title and Description */}
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="h5" sx={{ 
-              fontWeight: 700, 
-              mb: 1,
-              fontSize: { xs: '1.5rem', sm: '2rem' },
-              color: '#111827'
-            }}>
-              Widget Management
-            </Typography>
-            <Typography variant="body2" sx={{ 
-              color: '#6b7280',
-              fontSize: { xs: '14px', sm: '16px' },
-              lineHeight: 1.5
-            }}>
-              Manage suggested questions for your AI widget
-            </Typography>
-          </Box>
+                 {/* Header Section with Title and Description */}
+         <Box sx={{ 
+           display: 'flex', 
+           justifyContent: 'space-between', 
+           alignItems: 'flex-start',
+           mb: 3,
+           flexDirection: { xs: 'column', sm: 'row' },
+           gap: { xs: 2, sm: 0 }
+         }}>
+           {/* Left Side - Title and Description */}
+           <Box sx={{ flex: 1 }}>
+             <Typography variant="h5" sx={{ 
+               fontWeight: 700, 
+               mb: 1,
+               fontSize: { xs: '1.5rem', sm: '2rem' },
+               color: '#111827'
+             }}>
+               Widget Management
+             </Typography>
+             {/* <Typography variant="body2" sx={{ 
+               color: '#6b7280',
+               fontSize: { xs: '14px', sm: '16px' },
+               lineHeight: 1.5
+             }}>
+               Manage suggested questions for your AI widget
+             </Typography> */}
+           </Box>
+         </Box>
 
-          {/* Right Side - Action Buttons */}
-          <Box sx={{ 
-            display: 'flex', 
-            gap: 2, 
-            flexDirection: { xs: 'column', sm: 'row' },
-            flexShrink: 0,
-            width: { xs: '100%', sm: 'auto' }
-          }}>
-            <Button
-              variant="outlined"
-              startIcon={<RefreshIcon />}
-              onClick={handleRefresh}
-              disabled={loading}
-              sx={{
-                backgroundColor: '#ffffff',
-                borderColor: '#d1d5db',
-                color: '#374151',
-                borderRadius: '25px',
-                px: 3,
-                py: 1.5,
-                textTransform: 'none',
-                fontSize: '14px',
-                fontWeight: 500,
-                width: { xs: '100%', sm: 'auto' },
-                '&:hover': { 
-                  backgroundColor: '#f9fafb',
-                  borderColor: '#9ca3af'
-                },
-                '&:disabled': {
-                  backgroundColor: '#f9fafb',
-                  borderColor: '#e5e7eb',
-                  color: '#9ca3af'
-                }
-              }}
-            >
-              Refresh
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={handleAddDialogOpen}
-              sx={{
-                backgroundColor: '#374151',
-                color: '#ffffff',
-                borderRadius: '25px',
-                px: 3,
-                py: 1.5,
-                textTransform: 'none',
-                fontSize: '14px',
-                fontWeight: 600,
-                border: '1px solid #000000',
-                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                width: { xs: '100%', sm: 'auto' },
-                '&:hover': { 
-                  backgroundColor: '#1f2937',
-                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
-                },
-                '&:active': {
-                  backgroundColor: '#111827',
-                  transform: 'translateY(1px)'
-                }
-              }}
-            >
-              Add Question
-            </Button>
-          </Box>
-        </Box>
-
-                 {/* Color Selection Box */}
+                          {/* Color Selection Box */}
          <Paper sx={{ 
            width: '100%', 
            mb: 3, 
@@ -355,155 +288,244 @@ function Widget() {
          }}>
            {/* Widget Color Heading */}
            <Typography variant="body2" sx={{ 
-            //  color: '#6b7280', 
-             mb: 2, 
-             fontSize: '16px',
-             fontWeight: 600 
-           }}>
-             Widget Color
-           </Typography>
-           
-           <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-             {/* Color Preview */}
-             <Box 
-               key={widgetColor} // Force re-render when color changes
-               sx={{ 
-                 width: 60, 
-                 height: 60, 
-                 borderRadius: '50%',
-                 background: widgetColor ? `radial-gradient(circle, ${widgetColor} 0%, ${widgetColor}dd 50%, ${widgetColor}aa 100%)` : '#d67900',
-                 border: '2px solid #e5e7eb',
-                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                 display: 'flex',
-                 alignItems: 'center',
-                 justifyContent: 'center',
-                 position: 'relative'
-               }}
-             >
-               {widgetColorLoading ? (
-                 <CircularProgress size={20} sx={{ color: '#ffffff' }} />
-               ) : (
-                 <PaletteIcon sx={{ fontSize: 24, color: '#ffffff' }} />
-               )}
-             </Box>
-           
-           {/* Color Input and Controls */}
-           <Box sx={{ flex: 1 }}>
-             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                 {/* Color Swatch - Clickable */}
-                 {/* <Box 
-                   key={`swatch-${widgetColor}`} // Force re-render when color changes
-                   onClick={() => document.getElementById('color-picker-input').click()}
-                   sx={{ 
-                     width: 24, 
-                     height: 24, 
-                     borderRadius: '50%', 
-                     backgroundColor: widgetColor,
-                     border: '2px solid #ffffff',
-                     boxShadow: '0 0 0 2px #e5e7eb',
-                     cursor: 'pointer',
-                     transition: 'all 0.2s ease',
-                     '&:hover': {
-                       transform: 'scale(1.1)',
-                       boxShadow: '0 0 0 3px #9ca3af'
-                     }
-                   }} 
-                 /> */}
-                 
-                 {/* HEX Color Input Field with Copy Button */}
-                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <input
-                    id="color-picker-input"
-                    type="color"
-                    value={widgetColor}
-                    onChange={handleColorChange}
-                    style={{
-                      width: 40,
-                      height: 40,
-                      boxShadow: 'none',
-                      border: '1px solid #fff',
-                      // borderRadius: '8px',
+             //  color: '#6b7280', 
+              mb: 2, 
+              fontSize: '16px',
+              fontWeight: 600 
+            }}>
+              Widget Color
+            </Typography>
+            
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+              {/* Color Preview */}
+              <Box 
+                key={widgetColor} // Force re-render when color changes
+                sx={{ 
+                  width: 60, 
+                  height: 60, 
+                  borderRadius: '50%',
+                  background: widgetColor ? `radial-gradient(circle, ${widgetColor} 0%, ${widgetColor}dd 50%, ${widgetColor}aa 100%)` : '#d67900',
+                  border: '2px solid #e5e7eb',
+                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  position: 'relative'
+                }}
+              >
+                {widgetColorLoading ? (
+                  <CircularProgress size={20} sx={{ color: '#ffffff' }} />
+                ) : (
+                  <PaletteIcon sx={{ fontSize: 24, color: '#ffffff' }} />
+                )}
+              </Box>
+            
+            {/* Color Input and Controls */}
+            <Box sx={{ flex: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  {/* Color Swatch - Clickable */}
+                  {/* <Box 
+                    key={`swatch-${widgetColor}`} // Force re-render when color changes
+                    onClick={() => document.getElementById('color-picker-input').click()}
+                    sx={{ 
+                      width: 24, 
+                      height: 24, 
+                      borderRadius: '50%', 
+                      backgroundColor: widgetColor,
+                      border: '2px solid #ffffff',
+                      boxShadow: '0 0 0 2px #e5e7eb',
                       cursor: 'pointer',
-                      outline: 'none',
-                      padding: 0,
-                      marginRight: "8px"
-                    }}
-                  />
+                      transition: 'all 0.2s ease',
+                      '&:hover': {
+                        transform: 'scale(1.1)',
+                        boxShadow: '0 0 0 3px #9ca3af'
+                      }
+                    }} 
+                  /> */}
                   
-                                       <TextField
-                      size="small"
-                      value={widgetColor || ''}
-                                             onChange={(e) => {
-                         const value = e.target.value;
-                         if (value.match(/^#[0-9A-Fa-f]{6}$/)) {
-                           setWidgetColor(value);
+                  {/* HEX Color Input Field with Copy Button */}
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                   <input
+                     id="color-picker-input"
+                     type="color"
+                     value={widgetColor}
+                     onChange={handleColorChange}
+                     style={{
+                       width: 40,
+                       height: 40,
+                       boxShadow: 'none',
+                       border: '1px solid #fff',
+                       // borderRadius: '8px',
+                       cursor: 'pointer',
+                       outline: 'none',
+                       padding: 0,
+                       marginRight: "8px"
+                     }}
+                   />
+                    
+                                        <TextField
+                       size="small"
+                       value={widgetColor || ''}
+                                              onChange={(e) => {
+                          const value = e.target.value;
+                          if (value.match(/^#[0-9A-Fa-f]{6}$/)) {
+                            setWidgetColor(value);
+                          }
+                        }}
+                       placeholder="#d67900"
+                       sx={{
+                         width: 120,
+                         '& .MuiOutlinedInput-root': {
+                           fontSize: '14px',
+                           fontFamily: 'monospace'
                          }
                        }}
-                      placeholder="#d67900"
+                       inputProps={{
+                         style: { 
+                           textAlign: 'center',
+                           fontFamily: 'monospace',
+                           fontWeight: 500
+                         }
+                       }}
+                     />
+                    {/* <IconButton
+                      size="small"
+                      onClick={handleCopyColor}
                       sx={{
-                        width: 120,
-                        '& .MuiOutlinedInput-root': {
-                          fontSize: '14px',
-                          fontFamily: 'monospace'
+                        ml: 1,
+                        color: '#6b7280',
+                        '&:hover': {
+                          color: '#374151',
+                          backgroundColor: '#f3f4f6'
                         }
                       }}
-                      inputProps={{
-                        style: { 
-                          textAlign: 'center',
-                          fontFamily: 'monospace',
-                          fontWeight: 500
-                        }
-                      }}
-                    />
-                   {/* <IconButton
-                     size="small"
-                     onClick={handleCopyColor}
-                     sx={{
-                       ml: 1,
-                       color: '#6b7280',
-                       '&:hover': {
-                         color: '#374151',
-                         backgroundColor: '#f3f4f6'
-                       }
-                     }}
-                     title="Copy color code"
-                   >
-                     <CopyIcon fontSize="small" />
-                   </IconButton> */}
-                 </Box>
-                 
-                                   {/* Native Color Picker */}
+                      title="Copy color code"
+                    >
+                      <CopyIcon fontSize="small" />
+                    </IconButton> */}
+                  </Box>
                   
-                 
-                 {/* Save Button */}
-                 <Button
-                   variant="contained"
-                   onClick={handleSaveColor}
-                   disabled={widgetColorLoading}
-                   sx={{
-                     backgroundColor: '#374151',
-                     color: '#ffffff',
-                     borderRadius: '8px',
-                     px: 3,
-                     py: 0.5,
-                     textTransform: 'none',
-                     fontSize: '14px',
-                     fontWeight: 600,
-                     '&:hover': {
-                       backgroundColor: '#1f2937'
-                     },
-                     '&:disabled': {
-                       backgroundColor: '#9ca3af',
-                       cursor: 'not-allowed'
-                     }
-                   }}
-                 >
-                   {widgetColorLoading ? 'Loading...' : 'Save'}
-                 </Button>
-               </Box>
-            </Box>
-          </Box>
-        </Paper>
+                                    {/* Native Color Picker */}
+                   
+                  
+                  {/* Save Button */}
+                  <Button
+                    variant="contained"
+                    onClick={handleSaveColor}
+                    disabled={widgetColorLoading}
+                    sx={{
+                      backgroundColor: '#374151',
+                      color: '#ffffff',
+                      borderRadius: '8px',
+                      px: 3,
+                      py: 0.5,
+                      textTransform: 'none',
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      '&:hover': {
+                        backgroundColor: '#1f2937'
+                      },
+                      '&:disabled': {
+                        backgroundColor: '#9ca3af',
+                        cursor: 'not-allowed'
+                      }
+                    }}
+                  >
+                    {widgetColorLoading ? 'Loading...' : 'Save'}
+                  </Button>
+                </Box>
+             </Box>
+           </Box>
+         </Paper>
+
+         {/* Action Buttons Section - Above Table */}
+         <Box sx={{ 
+           display: 'flex', 
+           justifyContent: 'space-between', 
+           alignItems: 'center',
+           mb: 3,
+           flexDirection: { xs: 'column', sm: 'row' },
+           gap: { xs: 2, sm: 0 }
+         }}>
+           {/* Left Side - Subheading */}
+           <Box sx={{ flex: 1 }}>
+            
+             <Typography variant="h6" sx={{ 
+               fontWeight: 600,
+               fontSize: { xs: '1.1rem', sm: '1.25rem' },
+               color: '#374151'
+             }}>
+               Manage suggested questions for your AI widget
+             </Typography>
+           </Box>
+
+           {/* Right Side - Action Buttons */}
+           <Box sx={{ 
+             display: 'flex', 
+             gap: 2, 
+             flexDirection: { xs: 'column', sm: 'row' },
+             flexShrink: 0,
+             width: { xs: '100%', sm: 'auto' }
+           }}>
+             <Button
+               variant="outlined"
+               startIcon={<RefreshIcon />}
+               onClick={handleRefresh}
+               disabled={loading}
+               sx={{
+                 backgroundColor: '#ffffff',
+                 borderColor: '#d1d5db',
+                 color: '#374151',
+                 borderRadius: '25px',
+                 px: 3,
+                 py: 1.5,
+                 textTransform: 'none',
+                 fontSize: '14px',
+                 fontWeight: 500,
+                 width: { xs: '100%', sm: 'auto' },
+                 '&:hover': { 
+                   backgroundColor: '#f9fafb',
+                   borderColor: '#9ca3af'
+                 },
+                 '&:disabled': {
+                   backgroundColor: '#f9fafb',
+                   borderColor: '#e5e7eb',
+                   color: '#9ca3af'
+                 }
+               }}
+             >
+               Refresh
+             </Button>
+             <Button
+               variant="contained"
+               startIcon={<AddIcon />}
+               onClick={handleAddDialogOpen}
+               sx={{
+                 backgroundColor: '#374151',
+                 color: '#ffffff',
+                 borderRadius: '25px',
+                 px: 3,
+                 py: 1.5,
+                 textTransform: 'none',
+                 fontSize: '14px',
+                 fontWeight: 600,
+                 border: '1px solid #000000',
+                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                 width: { xs: '100%', sm: 'auto' },
+                 '&:hover': { 
+                   backgroundColor: '#1f2937',
+                   boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+                 },
+                 '&:active': {
+                   backgroundColor: '#111827',
+                   transform: 'translateY(1px)'
+                 }
+               }}
+             >
+               Add Question
+             </Button>
+           </Box>
+         </Box>
 
         {/* Questions Table */}
         <Paper sx={{ width: '100%', overflow: 'hidden' }}>
