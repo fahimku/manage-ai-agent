@@ -364,6 +364,8 @@ function Widget() {
                    />
                     
                                         <TextField
+                                        // disabled={true}
+                                        readOnly={true}
                        size="small"
                        value={widgetColor || ''}
                                               onChange={(e) => {
