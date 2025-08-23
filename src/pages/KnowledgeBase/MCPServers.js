@@ -106,7 +106,7 @@ function MCPServers() {
                       </Box>
                     )}
 
-                    {server.elevenlabs_id && (
+                    {/* {server.elevenlabs_id && (
                       <Box sx={{ mb: { xs: 0.75, sm: 1 } }}>
                         <Typography variant="body2" sx={{ 
                           color: '#6b7280', 
@@ -124,7 +124,7 @@ function MCPServers() {
                           {server.elevenlabs_id}
                         </Typography>
                       </Box>
-                    )}
+                    )} */}
 
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Chip 
