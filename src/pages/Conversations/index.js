@@ -20,7 +20,6 @@ import {
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getConversations } from '../../redux/actions/conversationsActions';
-import useCallOnce from '../../hooks/useCallOnce';
 import ConversationDetailSidebar from './components/ConversationDetailSidebar';
 
 function Conversation() {
@@ -41,19 +40,12 @@ function Conversation() {
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
-  // Load conversations on component mount using useCallOnce
-  useCallOnce('conversation/getConversations', () => {
-    if (agentId) {
-      dispatch(getConversations(agentId, rowsPerPage));
-    }
-  });
-
-  // Watch for agentId changes and load conversations when it becomes available
+  // Load conversations on component mount and when agentId changes
   useEffect(() => {
-    if (agentId && conversations.length === 0 && !loading) {
+    if (agentId && !loading) {
       dispatch(getConversations(agentId, rowsPerPage));
     }
-  }, [agentId, conversations.length, loading, dispatch, rowsPerPage]);
+  }, [agentId, dispatch, rowsPerPage]); // Removed conversations.length and loading from dependencies
 
   // Handle load more conversations - append mode
   const handleLoadMore = () => {
