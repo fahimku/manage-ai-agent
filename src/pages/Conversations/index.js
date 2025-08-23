@@ -263,38 +263,38 @@ function Conversation() {
             </Table>
           </TableContainer>
 
-          {/* Load More Button */}
-          {pagination.hasMore && conversations.length > 0 && (
-            <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
-              <Button
-                variant="outlined"
-                onClick={handleLoadMore}
-                disabled={loadingMore}
-                sx={{
-                  borderColor: '#6b7280',
-                  color: '#6b7280',
-                  '&:hover': {
-                    borderColor: '#374151',
-                    backgroundColor: '#f9fafb',
-                  }
-                }}
-              >
-                {loadingMore ? 'Loading...' : 'Load More'}
-              </Button>
-              <Typography variant="body2" sx={{ color: '#9ca3af', mt: 1 }}>
-                Total shown: {conversations.length}
-              </Typography>
-            </Box>
-          )}
+                     {/* Load More Button */}
+           {agentId && pagination.hasMore && conversations.length > 0 && (
+             <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
+               <Button
+                 variant="outlined"
+                 onClick={handleLoadMore}
+                 disabled={loadingMore}
+                 sx={{
+                   borderColor: '#6b7280',
+                   color: '#6b7280',
+                   '&:hover': {
+                     borderColor: '#374151',
+                     backgroundColor: '#f9fafb',
+                   }
+                 }}
+               >
+                 {loadingMore ? 'Loading...' : 'Load More'}
+               </Button>
+               <Typography variant="body2" sx={{ color: '#9ca3af', mt: 1 }}>
+                 Total shown: {conversations.length}
+               </Typography>
+             </Box>
+           )}
 
-          {/* Total count when there is no more data */}
-          {!pagination.hasMore && conversations.length > 0 && (
-            <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
-              <Typography variant="body2" sx={{ color: '#9ca3af' }}>
-                Total shown: {conversations.length}
-              </Typography>
-            </Box>
-          )}
+           {/* Total count when there is no more data */}
+           {agentId && !pagination.hasMore && conversations.length > 0 && (
+             <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
+               <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+                 Total shown: {conversations.length}
+               </Typography>
+             </Box>
+           )}
         </Paper>
       </Box>
 
