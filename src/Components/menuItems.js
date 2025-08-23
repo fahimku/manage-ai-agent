@@ -16,7 +16,7 @@ import WidgetsIcon from '@mui/icons-material/Widgets';
 
 const menuItems = [
   { text: 'Dashboard', icon: <HomeIcon fontSize="small" />, path: '/dashboard' },
-  { text: 'Knowledge Base', icon: <PsychologyIcon fontSize="small" />, path: '/knowledge-base' },
+  { text: 'Agent', icon: <PsychologyIcon fontSize="small" />, path: '/agent' },
   { text: 'Widget', icon: <WidgetsIcon fontSize="small" />, path: '/widget' },
   { text: 'Conversations', icon: <ForumIcon fontSize="small" />, path: '/conversations' },
   { text: 'Voices', icon: <VoiceChatIcon fontSize="small" />, path: '/voices' },

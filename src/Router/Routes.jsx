@@ -10,13 +10,14 @@ import EcommerceSetup from '../pages/EcommerceSetup';
 import Insights from '../pages/Insights';
 import BillingUsage from '../pages/BillingUsage';
 import BasicSetup from '../pages/BasicSetup';
-import KnowledgeBase from '../pages/KnowledgeBase/index';
+// import KnowledgeBase from '../pages/KnowledgeBase/index';
 import Widget from '../pages/Widget';
 import Conversation from '../pages/Conversations/index';
 import Voices from '../pages/Voices';
 import TestZone from '../pages/TestZone';
 import EmailSetup from '../pages/EmailSetup';
 import TokenLogin from '../pages/TokenLogin';
+import Agent from '../pages/KnowledgeBase/Agent';
 
 function PrivateRoute({ children }) {
   const isLoggedIn = !!localStorage.getItem('token');
@@ -38,7 +39,8 @@ function AppRoutes() {
         <Route path="/email-setup" element={<PrivateRoute><EmailSetup /></PrivateRoute>} />
         <Route path="/billing-usage" element={<PrivateRoute><BillingUsage /></PrivateRoute>} />
         <Route path="/basic-setup" element={<PrivateRoute><BasicSetup /></PrivateRoute>} />
-        <Route path="/knowledge-base" element={<PrivateRoute><KnowledgeBase /></PrivateRoute>} />
+        {/* <Route path="/knowledge-base" element={<PrivateRoute><Agent /></PrivateRoute>} /> */}
+        <Route path="/agent" element={<PrivateRoute><Agent /></PrivateRoute>} />
         <Route path="/widget" element={<PrivateRoute><Widget /></PrivateRoute>} />
         <Route path="/conversations" element={<PrivateRoute><Conversation /></PrivateRoute>} />
         <Route path="/voices" element={<PrivateRoute><Voices /></PrivateRoute>} />
