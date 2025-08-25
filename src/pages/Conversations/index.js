@@ -216,7 +216,9 @@ function Conversation() {
                         </TableCell>
                         <TableCell>
                           <Chip
-                            label={conversation.call_successful || 'Unknown'}
+                            label={conversation.call_successful === "unknown" ? 
+                              "Ongoing" : conversation.call_successful || "-"
+                            }
                             color={getStatusColor(conversation.call_successful)}
                             size="small"
                             variant="outlined"
