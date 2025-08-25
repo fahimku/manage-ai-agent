@@ -231,7 +231,7 @@ function Conversation() {
                             whiteSpace: 'nowrap',
                             color: '#6b7280'
                           }}>
-                            {conversation.call_summary_title || 'No title'}
+                            {conversation.call_summary_title || '-'}
                           </Typography>
                         </TableCell>
                       </TableRow>
