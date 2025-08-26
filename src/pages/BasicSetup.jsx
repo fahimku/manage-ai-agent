@@ -1,7 +1,7 @@
 import React from 'react';
 import Layout from '../Components/Layout';
 import { useSelector } from 'react-redux';
-import { Box, Card, CardContent, Typography, Stack, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, Card, CardContent, Typography, Stack, Chip, IconButton, Tooltip, Button } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import { useState } from 'react';
@@ -19,6 +19,10 @@ function BasicSetup() {
     } catch (_) {}
   };
 
+  const handlePrivacyPolicyClick = () => {
+    window.open('/privacy-policy', '_blank');
+  };
+
   return (
     <Layout>
       <Box sx={{ maxWidth: 720, mt: 3, px: 2 }}>
@@ -26,7 +30,7 @@ function BasicSetup() {
           Basic Setup
         </Typography>
 
-        <Card elevation={3} sx={{ borderRadius: 2 }}>
+        <Card elevation={3} sx={{ borderRadius: 2, mb: 3 }}>
           <CardContent>
             {/* <Typography variant="subtitle2" color="text.secondary" gutterBottom>
               Account
@@ -51,6 +55,49 @@ function BasicSetup() {
             </Stack>
           </CardContent>
         </Card>
+
+        {/* Privacy Policy Box */}
+        <Box 
+          sx={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between',
+            p: 3,
+            bgcolor: 'white',
+            borderRadius: 2,
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+            border: '1px solid #e5e7eb'
+          }}
+        >
+          <Typography 
+            variant="body1" 
+            sx={{ 
+              color: '#374151', 
+              fontWeight: 500 
+            }}
+          >
+            Privacy Policy
+          </Typography>
+          
+          <Button
+            variant="contained"
+            onClick={handlePrivacyPolicyClick}
+            sx={{
+              bgcolor: '#000',
+              color: 'white',
+              borderRadius: 2,
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              fontWeight: 500,
+              '&:hover': {
+                bgcolor: '#333'
+              }
+            }}
+          >
+            View
+          </Button>
+        </Box>
       </Box>
     </Layout>
   );

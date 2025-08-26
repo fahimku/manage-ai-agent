@@ -185,6 +185,31 @@ function Login() {
         <button type="button" onClick={()=>handleNavigate('/register')} style={{ background: 'none', border: 'none', padding: 0, color: '#94a3b8', fontWeight: 500, textDecoration: 'none', cursor: 'pointer' }}>Create account</button>
         <button type="button" onClick={()=>handleNavigate('/forgot-password')} style={{ background: 'none', border: 'none', padding: 0, color: '#94a3b8', fontWeight: 500, textDecoration: 'none', cursor: 'pointer' }}>Forgot password?</button>
       </div>
+      
+      {/* Privacy Policy link positioned at bottom right */}
+      <div style={{ 
+        position: 'absolute', 
+        bottom: 20, 
+        right: 20, 
+        zIndex: 10 
+      }}>
+        <button 
+          type="button" 
+          onClick={()=>handleNavigate('/privacy-policy')} 
+          style={{ 
+            background: 'none', 
+            border: 'none', 
+            padding: 0, 
+            color: '#94a3b8', 
+            fontWeight: 500, 
+            textDecoration: 'none', 
+            cursor: 'pointer',
+            fontSize: '14px'
+          }}
+        >
+          Privacy Policy
+        </button>
+      </div>
     </AuthLayout>
   );
 }

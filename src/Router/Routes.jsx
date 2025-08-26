@@ -19,6 +19,7 @@ import TestZone from '../pages/TestZone';
 import EmailSetup from '../pages/EmailSetup';
 import TokenLogin from '../pages/TokenLogin';
 import Agent from '../pages/KnowledgeBase/Agent';
+import PrivacyPolicy from '../pages/PrivacyPolicy';
 
 function PrivateRoute({ children }) {
   const isLoggedIn = !!localStorage.getItem('token');
@@ -34,6 +35,7 @@ function AppRoutes() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/token-login" element={<TokenLogin />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/settings" element={<PrivateRoute><Settings /></PrivateRoute>} />
         <Route path="/ecommerce-setup" element={<PrivateRoute><EcommerceSetup /></PrivateRoute>} />
