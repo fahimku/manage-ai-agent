@@ -428,33 +428,7 @@ function PrivacyPolicy() {
                <ListItemText 
                  primary={
                    <Box>
-                     <Box component="span" sx={{ fontWeight: 'bold' }}>Merchant account data</Box> is retained for as long as your <Box component="span" sx={{ fontWeight: 'bold' }}>subscription</Box> is active, plus 90 days for account closure handling.
-                   </Box>
-                 }
-                 sx={{ '& .MuiListItemText-primary': { color: '#374151', fontSize: '14px' } }}
-               />
-             </ListItem>
-             <ListItem sx={{ py: 0.5 }}>
-               <ListItemIcon sx={{ minWidth: 20 }}>
-                 <BulletIcon sx={{ fontSize: 8, color: '#6b7280' }} />
-               </ListItemIcon>
-               <ListItemText 
-                 primary={
-                   <Box>
-                     <Box component="span" sx={{ fontWeight: 'bold' }}>Customer order data</Box> is retained only as long as needed to resolve their inquiry, and no longer than 180 days, unless the merchant explicitly configures a longer retention period.
-                   </Box>
-                 }
-                 sx={{ '& .MuiListItemText-primary': { color: '#374151', fontSize: '14px' } }}
-               />
-             </ListItem>
-             <ListItem sx={{ py: 0.5 }}>
-               <ListItemIcon sx={{ minWidth: 20 }}>
-                 <BulletIcon sx={{ fontSize: 8, color: '#6b7280' }} />
-               </ListItemIcon>
-               <ListItemText 
-                 primary={
-                   <Box>
-                     <Box component="span" sx={{ fontWeight: 'bold' }}>Chat transcripts</Box> may be stored for training and quality purposes if merchant settings allow, otherwise they are auto-deleted after 90 days.
+                     We retain data only as long as necessary to deliver services, resolve issues, or comply with legal obligations. Data is securely handled and removed when no longer needed.
                    </Box>
                  }
                  sx={{ '& .MuiListItemText-primary': { color: '#374151', fontSize: '14px' } }}
@@ -469,11 +443,9 @@ function PrivacyPolicy() {
              6. Data Security
            </Typography>
            <Typography variant="body1" sx={{ color: '#374151', lineHeight: 1.6, mb: 2 }}>
-             We implement industry-standard security measures including <Box component="span" sx={{ fontWeight: 'bold' }}>encryption in transit</Box> (<Box component="span" sx={{ fontWeight: 'bold' }}>TLS 1.2+</Box>) and <Box component="span" sx={{ fontWeight: 'bold' }}>at rest</Box> (<Box component="span" sx={{ fontWeight: 'bold' }}>AES-256</Box>), <Box component="span" sx={{ fontWeight: 'bold' }}>role-based access control</Box>, and <Box component="span" sx={{ fontWeight: 'bold' }}>continuous monitoring</Box>.
+           We implement reasonable physical, electronic, and administrative safeguards to protect your personal data. While we strive to secure all transmissions, no method of internet transfer is completely secure. Therefore, we cannot guarantee absolute security. 
            </Typography>
-           <Typography variant="body1" sx={{ color: '#374151', lineHeight: 1.6 }}>
-             No method of transmission or storage is 100% secure, but we strive to protect all data against <Box component="span" sx={{ fontWeight: 'bold' }}>unauthorized access</Box>, <Box component="span" sx={{ fontWeight: 'bold' }}>alteration</Box>, or <Box component="span" sx={{ fontWeight: 'bold' }}>destruction</Box>.
-           </Typography>
+           
          </Box>
 
                  {/* 7. Your Rights */}
@@ -569,7 +541,15 @@ function PrivacyPolicy() {
              10. Changes to This Policy
            </Typography>
            <Typography variant="body1" sx={{ color: '#374151', lineHeight: 1.6 }}>
-             We may update this <Box component="span" sx={{ fontWeight: 'bold' }}>Privacy Policy</Box> from time to time. Updates will be posted at <Box component="span" sx={{ fontWeight: 'bold' }}>manage.agentzena.ai/privacy</Box> with a new "<Box component="span" sx={{ fontWeight: 'bold' }}>Effective Date</Box>."
+             We may update this <Box component="span" sx={{ fontWeight: 'bold' }}>Privacy Policy</Box> from time to time. Updates will be posted at <Box component="span" sx={{ fontWeight: 'bold' }}>manage.agentzena.ai/privacy-policy</Box> with a new "<Box component="span" sx={{ fontWeight: 'bold' }}>Effective Date</Box>."
+           </Typography>
+         </Box>
+
+         <hr />
+         <Box sx={{ mb: 4 }}>
+           
+           <Typography variant="body1" sx={{ color: '#374151', lineHeight: 1.6 }}>
+           If you have any questions about this Policy or the security of your personal data on our Site, please contact us at admin@konnect.bio
            </Typography>
          </Box>
 
