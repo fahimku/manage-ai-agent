@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 
 function PrivacyPolicy() {
   const navigate = useNavigate();
+  const isLoggedIn = localStorage.getItem('token');
 
   const handleBack = () => {
     navigate(-1);
@@ -26,19 +27,24 @@ function PrivacyPolicy() {
     <Container maxWidth="md" sx={{ py: 4 }}>
       {/* Header */}
       <Box sx={{ mb: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            alignItems: 'center',
-            cursor: 'pointer',
-            color: '#6b7280',
-            '&:hover': { color: '#374151' }
-          }}
-          onClick={handleBack}
-        >
-          <ArrowBackIcon sx={{ mr: 1, fontSize: 20 }} />
-          <Typography variant="body2">Back</Typography>
-        </Box>
+        {/* Only show Back button if user is not logged in */}
+        {!isLoggedIn ? (
+          <Box 
+            sx={{ 
+              display: 'flex', 
+              alignItems: 'center',
+              cursor: 'pointer',
+              color: '#6b7280',
+              '&:hover': { color: '#374151' }
+            }}
+            onClick={handleBack}
+          >
+            <ArrowBackIcon sx={{ mr: 1, fontSize: 20 }} />
+            <Typography variant="body2">Back</Typography>
+          </Box>
+        ) : (
+          <Box sx={{ width: '80px' }} />
+        )}
         
         <Typography 
           variant="h4" 

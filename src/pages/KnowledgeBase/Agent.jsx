@@ -11,7 +11,6 @@ import {
   Language as LanguageIcon,
   Storage as StorageIcon
 } from '@mui/icons-material';
-import { useSelector } from 'react-redux';
 import KnowledgeBase from './KnowledgeBase.js';
 import MCPServers from './MCPServers.js';
 
@@ -36,7 +35,6 @@ function TabPanel({ children, value, index, ...other }) {
 
 function Agent() {
   const [tabValue, setTabValue] = useState(0);
-  const { user } = useSelector((state) => state.auth);
 
   const handleTabChange = (event, newValue) => {
     setTabValue(newValue);

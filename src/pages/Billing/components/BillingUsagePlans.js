@@ -8,8 +8,7 @@ import {
   Chip,
   Grid
 } from '@mui/material';
-import { 
-  Computer as ComputerIcon,
+import {
   Bolt as BoltIcon,
   Info as InfoIcon
 } from '@mui/icons-material';

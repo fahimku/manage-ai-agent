@@ -32,7 +32,6 @@ import {
   QuestionAnswer as QuestionIcon,
   Refresh as RefreshIcon,
   Palette as PaletteIcon,
-  ContentCopy as CopyIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getSuggestedQuestions, createSuggestedQuestion, updateSuggestedQuestion, deleteSuggestedQuestion, getWidgetColor, saveWidgetColor } from '../redux/actions/widgetActions';

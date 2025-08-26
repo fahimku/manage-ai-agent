@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Layout from '../Components/Layout';
-import { Box, Typography, Grid, Button, CircularProgress } from '@mui/material';
+import { Box, Typography, Grid, Button } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { FONT_FAMILY } from '../Constant';
 import ShopifySetup from './ecommerce/ShopifySetup';
@@ -14,7 +14,7 @@ function EcommerceSetup() {
   const [copied, setCopied] = useState(false);
   const dispatch = useDispatch();
   const { isConnected, stores, raw } = useSelector((s) => s.shopify);
-  const { widgetColor: reduxWidgetColor, widgetColorLoading } = useSelector((s) => s.widget);
+  const { widgetColor: reduxWidgetColor } = useSelector((s) => s.widget);
   
   // Use widget color from API or fallback to default
   const widgetColor = reduxWidgetColor || '#d67900';
