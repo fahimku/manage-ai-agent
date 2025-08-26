@@ -8,7 +8,8 @@ import Dashboard from '../pages/Dashboard';
 import Settings from '../pages/Settings';
 import EcommerceSetup from '../pages/EcommerceSetup';
 import Insights from '../pages/Insights';
-import BillingUsage from '../pages/BillingUsage';
+// import BillingUsage from '../pages/BillingUsage';
+import Billing from '../pages/Billing';
 import BasicSetup from '../pages/BasicSetup';
 // import KnowledgeBase from '../pages/KnowledgeBase/index';
 import Widget from '../pages/Widget';
@@ -37,7 +38,8 @@ function AppRoutes() {
         <Route path="/settings" element={<PrivateRoute><Settings /></PrivateRoute>} />
         <Route path="/ecommerce-setup" element={<PrivateRoute><EcommerceSetup /></PrivateRoute>} />
         <Route path="/email-setup" element={<PrivateRoute><EmailSetup /></PrivateRoute>} />
-        <Route path="/billing-usage" element={<PrivateRoute><BillingUsage /></PrivateRoute>} />
+        {/* <Route path="/billing-usage" element={<PrivateRoute><BillingUsage /></PrivateRoute>} /> */}
+        <Route path="/billing-usage" element={<PrivateRoute><Billing /></PrivateRoute>} />
         <Route path="/basic-setup" element={<PrivateRoute><BasicSetup /></PrivateRoute>} />
         {/* <Route path="/knowledge-base" element={<PrivateRoute><Agent /></PrivateRoute>} /> */}
         <Route path="/agent" element={<PrivateRoute><Agent /></PrivateRoute>} />
