@@ -7,7 +7,6 @@ import {
   Card,
   CardContent,
   Switch,
-  FormControlLabel,
   Divider,
   Alert,
   CircularProgress,
@@ -142,7 +141,7 @@ function Voices() {
                   fontFamily: FONT_FAMILY
                 }}
               >
-                Voice
+                Voice Mode
               </Typography>
               
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
