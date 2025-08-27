@@ -110,8 +110,8 @@ function Voices() {
     if (pendingToggleValue === null) return '';
     
     return pendingToggleValue 
-      ? 'Are you sure you want to enable voice mode? This will activate agent audio and allow users to directly speak.'
-      : 'Are you sure you want to disable voice mode? This will deactivate agent voice features.';
+      ? 'Are you sure you want to enable text mode?'
+      : 'Are you sure you want to disable text mode?';
   };
 
   return (
@@ -249,7 +249,7 @@ function Voices() {
           fullWidth
         >
           <DialogTitle sx={{ fontFamily: FONT_FAMILY, fontWeight: 600 }}>
-            Confirm Voice Mode Change
+            Confirm Chat Mode Change
           </DialogTitle>
           <DialogContent>
             <Typography variant="body1" sx={{ fontFamily: FONT_FAMILY, color: '#374151' }}>
