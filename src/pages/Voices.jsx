@@ -198,7 +198,7 @@ function Voices() {
                 lineHeight: 1.5
               }}
             >
-              Create text-only conversational agents that do not process audio.
+              Turning it on will activate agent audio and allow users to directly speak.
             </Typography>
 
             {/* Toggling State */}
