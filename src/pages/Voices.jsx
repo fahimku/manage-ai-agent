@@ -141,7 +141,7 @@ function Voices() {
                   fontFamily: FONT_FAMILY
                 }}
               >
-                Voice Mode
+                Chat (text-only) mode
               </Typography>
               
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -198,7 +198,7 @@ function Voices() {
                 lineHeight: 1.5
               }}
             >
-              Turning it on will activate agent audio and allow users to directly speak.
+              Create text-only conversational agents that do not process audio.
             </Typography>
 
             {/* Toggling State */}
