@@ -110,8 +110,8 @@ function Voices() {
     if (pendingToggleValue === null) return '';
     
     return pendingToggleValue 
-      ? 'Are you sure you want to enable text mode?'
-      : 'Are you sure you want to disable text mode?';
+      ? 'Are you sure you want to enable voice mode?'
+      : 'Are you sure you want to disable voice mode?';
   };
 
   return (
@@ -141,7 +141,7 @@ function Voices() {
                   fontFamily: FONT_FAMILY
                 }}
               >
-                Chat (text-only) mode
+                Voice Mode
               </Typography>
               
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -249,7 +249,7 @@ function Voices() {
           fullWidth
         >
           <DialogTitle sx={{ fontFamily: FONT_FAMILY, fontWeight: 600 }}>
-            Confirm Chat Mode Change
+            Confirm Voice Mode Change
           </DialogTitle>
           <DialogContent>
             <Typography variant="body1" sx={{ fontFamily: FONT_FAMILY, color: '#374151' }}>
