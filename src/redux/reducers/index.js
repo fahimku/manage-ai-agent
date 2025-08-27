@@ -5,6 +5,7 @@ import knowledgeBase from './knowledgeBaseReducer';
 import email from './emailReducer';
 import widget from './widgetReducer';
 import conversations from './conversationsReducer';
+import voice from './voiceReducer';
 
 const rootReducer = combineReducers({
   auth,
@@ -13,6 +14,7 @@ const rootReducer = combineReducers({
   email,
   widget,
   conversations,
+  voice,
 });
 
 export default rootReducer;
