@@ -353,7 +353,7 @@ function BillingUsagePlans() {
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
                       <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>Total Cost:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
-                        {totalAmount}
+                        {totalAmount.toFixed(4)}
                       </Typography>
                     </Box>
 
