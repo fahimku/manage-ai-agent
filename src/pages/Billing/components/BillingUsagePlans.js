@@ -20,7 +20,8 @@ import {
   Bolt as BoltIcon,
   Phone as PhoneIcon,
   Chat as ChatIcon,
-  AttachMoney as MoneyIcon
+  AttachMoney as MoneyIcon,
+  Timer
 } from '@mui/icons-material';
 import { getWebhookData } from '../../../redux/actions/billingActions';
 import useCallOnce from '../../../hooks/useCallOnce';
@@ -212,7 +213,7 @@ function BillingUsagePlans() {
           <>
             {/* Summary Cards */}
             <Grid container spacing={3} sx={{ mb: 3 }}>
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid size={{ xs: 12, md: 3 }}>
                 <Paper sx={{ 
                   p: 3,
                   border: '1px solid #e5e7eb',
@@ -226,12 +227,12 @@ function BillingUsagePlans() {
                     {webhookSummary.totalWebhooks}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                    Total Webhooks
+                    Conversations
                   </Typography>
                 </Paper>
               </Grid>
               
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid size={{ xs: 12, md: 3 }}>
                 <Paper sx={{ 
                   p: 3,
                   border: '1px solid #e5e7eb',
@@ -250,7 +251,7 @@ function BillingUsagePlans() {
                 </Paper>
               </Grid>
               
-              <Grid item xs={12} sm={6} md={3}>
+              {/* <Grid size={{ xs: 12, md: 3 }}>
                 <Paper sx={{ 
                   p: 3,
                   border: '1px solid #e5e7eb',
@@ -267,9 +268,9 @@ function BillingUsagePlans() {
                     Text-Only Calls
                   </Typography>
                 </Paper>
-              </Grid>
+              </Grid> */}
               
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid size={{ xs: 12, md: 3 }}>
                 <Paper sx={{ 
                   p: 3,
                   border: '1px solid #e5e7eb',
@@ -278,12 +279,12 @@ function BillingUsagePlans() {
                   backgroundColor: '#ffffff',
                   textAlign: 'center'
                 }}>
-                  <BoltIcon sx={{ fontSize: 40, color: '#8b5cf6', mb: 1 }} />
+                  <Timer sx={{ fontSize: 40, color: '#8b5cf6', mb: 1 }} />
                   <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookSummary.successfulCalls}
+                    {Math.round(webhookSummary.totalDuration / 60)} min
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                    Successful Calls
+                    Total Duration
                   </Typography>
                 </Paper>
               </Grid>
@@ -304,23 +305,21 @@ function BillingUsagePlans() {
                 fontSize: { xs: '1.1rem', sm: '1.25rem' },
                 mb: 3
               }}>
-                Webhook Usage Summary
+                 Cost Summary
               </Typography>
               
-              <Grid container spacing={3}>
-                <Grid item xs={12} md={6}>
+              <Grid container spacing={5}>
+                <Grid size={{ xs: 12, md: 4 }}>
                   <Box sx={{ mb: 2 }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#111827', mb: 1 }}>
-                      Cost Breakdown
-                    </Typography>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    
+                    {/* <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>Paid Webhooks:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.paidWebhooks}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>Free Webhooks:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.freeWebhooks}</Typography>
-                    </Box>
+                    </Box> */}
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>LLM Charges:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>${webhookSummary.totalLLMCharge}</Typography>
@@ -329,10 +328,17 @@ function BillingUsagePlans() {
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>Call Charges:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>${webhookSummary.totalCallCharge}</Typography>
                     </Box>
+
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>Total Cost:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>${webhookSummary.totalCost}</Typography>
+                    </Box>
+
+                    
                   </Box>
                 </Grid>
                 
-                <Grid item xs={12} md={6}>
+                {/* <Grid size={{ xs: 12, md: 4 }}>
                   <Box sx={{ mb: 2 }}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#111827', mb: 1 }}>
                       Usage Statistics
@@ -354,12 +360,12 @@ function BillingUsagePlans() {
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.failedCalls}</Typography>
                     </Box>
                   </Box>
-                </Grid>
+                </Grid> */}
               </Grid>
             </Paper>
 
             {/* Webhook Data Table */}
-            {webhookData && webhookData.length > 0 && (
+            {/* {webhookData && webhookData.length > 0 && (
               <Paper sx={{ 
                 p: { xs: 2, sm: 3 },
                 mb: 3,
@@ -382,7 +388,6 @@ function BillingUsagePlans() {
                     <TableHead>
                       <TableRow>
                         <TableCell sx={{ fontWeight: 600 }}>Date</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Type</TableCell>
                         <TableCell sx={{ fontWeight: 600 }}>Duration</TableCell>
                         <TableCell sx={{ fontWeight: 600 }}>Cost</TableCell>
                         <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
@@ -395,9 +400,7 @@ function BillingUsagePlans() {
                           <TableCell>
                             {new Date(webhook.created_at).toLocaleDateString()}
                           </TableCell>
-                          <TableCell>
-                            {webhook.body?.type?.replace('_', ' ').toUpperCase() || 'N/A'}
-                          </TableCell>
+                         
                           <TableCell>
                             {webhook.body?.data?.metadata?.call_duration_secs || 0}s
                           </TableCell>
@@ -432,13 +435,8 @@ function BillingUsagePlans() {
                   </Table>
                 </TableContainer>
                 
-                {/* {webhookData.length > 10 && (
-                  <Typography variant="body2" sx={{ color: '#6b7280', mt: 2, textAlign: 'center' }}>
-                    Showing 10 of {webhookData.length} webhook events
-                  </Typography>
-                )} */}
               </Paper>
-            )}
+            )} */}
           </>
         )}
       </Box>

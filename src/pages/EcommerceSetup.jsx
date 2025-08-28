@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Layout from '../Components/Layout';
 import { Box, Typography, Grid, Button } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { FONT_FAMILY } from '../Constant';
 import ShopifySetup from './ecommerce/ShopifySetup';
 import { useSelector, useDispatch } from 'react-redux';
@@ -26,6 +27,9 @@ function EcommerceSetup() {
   const agentId = raw?.data?.user?.agentId || 'agent_123232323232323'; // fallback to default if not available
   const domain = raw?.data?.user?.storeUrl || stores?.[0]?.storeUrl || ''; // get storeUrl from user object in Shopify API response, fallback to stores array
   const accessToken = raw?.data?.shopifyStores?.[0]?.accessToken || stores?.[0]?.accessToken || ''; // get accessToken from shopifyStores[0]
+  const themeId = raw?.data?.shopifyStores?.[0]?.themeId || 'themeID';
+  const themeName = raw?.data?.shopifyStores?.[0]?.themeName || 'themeName';
+  const appEmbedId = '76d2239ce16104dce1858d2a700b90a5'; //static appEmbedId
 
   // Load widget color on component mount using useCallOnce
   useCallOnce('ecommerce/getWidgetColor', () => {
@@ -49,6 +53,16 @@ function EcommerceSetup() {
       setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
     } catch (err) {
       console.error('Failed to copy code:', err);
+    }
+  };
+
+  const handleInstallClick = () => {
+    if (domain) {
+      // Extract store name from domain (remove .myshopify.com)
+      const storeName = domain.replace('.myshopify.com', '');
+      const shopifyAdminUrl = `https://admin.shopify.com/store/${storeName}/themes/${themeId}/editor?context=apps&appEmbed=${appEmbedId}/${themeName}`;
+      console.log(shopifyAdminUrl);
+      window.open(shopifyAdminUrl, '_blank');
     }
   };
 
@@ -77,82 +91,160 @@ function EcommerceSetup() {
 
         {/* Installation Method Section - Only show when Shopify is connected */}
         {isConnected && (
-        <Box sx={{ mt: 3, background: '#fafafa', border: '1px solid #e5e7eb', borderRadius: 2, p: { xs: 2, md: 3 } }}>
-          <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+          <>
+          <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, mt: 3, }}>
             Installation Method
           </Typography>
-          
-          <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
-            Add the chat widget to your store by following the instructions below.
-          </Typography>
-
-          <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
-            Manual Installation
-          </Typography>
-          
-          {/* Widget Color Display */}
-          {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-            <Typography variant="body2" sx={{ color: '#6b7280' }}>
-              Widget Color:
-            </Typography>
-            {widgetColorLoading ? (
-              <CircularProgress size={16} sx={{ color: '#6b7280' }} />
-            ) : (
-              <Box sx={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: 1 
-              }}>
-                <Box sx={{ 
-                  width: 20, 
-                  height: 20, 
-                  borderRadius: '50%',
-                  backgroundColor: widgetColor,
-                  border: '1px solid #e5e7eb',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-                }} />
-                <Typography variant="body2" sx={{ 
-                  color: '#6b7280', 
-                  fontFamily: 'monospace',
-                  fontSize: '12px'
-                }}>
-                  {widgetColor}
-                </Typography>
-              </Box>
-            )}
-          </Box> */}
-          
-          <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
-            Follow these steps to install the chat widget on your Shopify store:
-          </Typography>
-
-          <Box component="ol" sx={{ pl: 3, mb: 3 }}>
-            <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
-              Go to your store's admin panel and search for <strong>Themes</strong>
-            </Typography>
-            <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
-              Click the <strong>three-dot menu</strong> next to Customize, then click <strong>Edit code</strong>
-            </Typography>
-            <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
-              Open file <strong>theme.liquid</strong>, scroll down to the bottom and find the <code>&lt;/body&gt;</code> tag
-            </Typography>
-            <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
-              Paste the code below directly above the <code>&lt;/body&gt;</code> tag
-            </Typography>
-          </Box>
-
-          {/* Dynamic Script Display */}
+            
           <Box sx={{ 
-            background: '#f5f5f5', 
-            border: '1px solid #e0e0e0', 
-            borderRadius: 1, 
-            p: 2, 
-            mb: 2,
-            fontFamily: 'monospace',
-            fontSize: '12px',
-            overflow: 'auto'
-          }}>
-            <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
+            background: '#fafafa', 
+            border: '1px solid #e5e7eb', 
+            borderRadius: 2, 
+            p: { xs: 2, md: 3 } }}
+          >
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, lg: 6 }}>
+              <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  gap: { xs: 2, sm: 0 }
+                }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                    <CheckCircleIcon sx={{ 
+                      fontSize: 32, 
+                      color: '#10b981' 
+                    }} />
+                    <Box>
+                      <Typography variant="subtitle1" sx={{ 
+                        fontWeight: 600, 
+                        color: '#111827',
+                        fontSize: { xs: '1rem', sm: '1.125rem' }
+                      }}>
+                        Quick Installation for Shopify
+                      </Typography>
+                      <Typography variant="body2" sx={{ 
+                        color: '#6b7280',
+                        fontSize: { xs: '13px', sm: '14px' }
+                      }}>
+                        To add Chat, click Install then Save in the new Shopify window without editing anything.
+                      </Typography>
+                    </Box>
+                  </Box>
+                  
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={handleInstallClick}
+                    disabled={!domain}
+                    sx={{ 
+                      background: copied ? '#333333' : '#000000',
+                      color: '#ffffff',
+                      border: copied ? 'none' : '1px solid #000000',
+                      borderRadius: 2,
+                      textTransform: 'none',
+                      fontWeight: 500,
+                      minWidth: '100px',
+                      px: 2,
+                      py: 1,
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                      '&:hover': { 
+                        background: copied ? '#000000' : '#333333',
+                        boxShadow: '0 4px 8px rgba(0,0,0,0.15)'
+                      },
+                      '& .MuiButton-startIcon': {
+                        color: '#ffffff'
+                      },
+                      '&.Mui-disabled': {
+                        color: '#ffffff',
+                        backgroundColor: '#333333'
+                      }
+                    }}
+                  >
+                    Install
+                  </Button>
+                </Box>
+              </Grid>
+            </Grid>
+          </Box>
+          
+          <Box sx={{ mt: 3, background: '#fafafa', border: '1px solid #e5e7eb', borderRadius: 2, p: { xs: 2, md: 3 } }}>
+            {/* <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+              Installation Method
+            </Typography>
+            
+            <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
+              Add the chat widget to your store by following the instructions below.
+            </Typography> */}
+
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
+              Manual Installation
+            </Typography>
+            
+            {/* Widget Color Display */}
+            {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+              <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                Widget Color:
+              </Typography>
+              {widgetColorLoading ? (
+                <CircularProgress size={16} sx={{ color: '#6b7280' }} />
+              ) : (
+                <Box sx={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: 1 
+                }}>
+                  <Box sx={{ 
+                    width: 20, 
+                    height: 20, 
+                    borderRadius: '50%',
+                    backgroundColor: widgetColor,
+                    border: '1px solid #e5e7eb',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }} />
+                  <Typography variant="body2" sx={{ 
+                    color: '#6b7280', 
+                    fontFamily: 'monospace',
+                    fontSize: '12px'
+                  }}>
+                    {widgetColor}
+                  </Typography>
+                </Box>
+              )}
+            </Box> */}
+            
+            <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
+              Follow these steps to install the chat widget on your Shopify store:
+            </Typography>
+
+            <Box component="ol" sx={{ pl: 3, mb: 3 }}>
+              <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
+                Go to your store's admin panel and search for <strong>Themes</strong>
+              </Typography>
+              <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
+                Click the <strong>three-dot menu</strong> next to Customize, then click <strong>Edit code</strong>
+              </Typography>
+              <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
+                Open file <strong>theme.liquid</strong>, scroll down to the bottom and find the <code>&lt;/body&gt;</code> tag
+              </Typography>
+              <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
+                Paste the code below directly above the <code>&lt;/body&gt;</code> tag
+              </Typography>
+            </Box>
+
+            {/* Dynamic Script Display */}
+            <Box sx={{ 
+              background: '#f5f5f5', 
+              border: '1px solid #e0e0e0', 
+              borderRadius: 1, 
+              p: 2, 
+              mb: 2,
+              fontFamily: 'monospace',
+              fontSize: '12px',
+              overflow: 'auto'
+            }}>
+              <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
 {`<script src="https://dl1961.ormeagent.ai/chat-widget-bundled.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -164,72 +256,73 @@ function EcommerceSetup() {
         });
     });
 </script>`}
+              </Box>
+            </Box>
+
+            {/* <Box sx={{ 
+              background: '#e8f5e8', 
+              border: '1px solid #4caf50', 
+              borderRadius: 1, 
+              p: 2, 
+              mb: 2 
+            }}>
+              <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '14px', mb: 1 }}>
+                <strong>Current Configuration:</strong>
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '12px', fontFamily: 'monospace' }}>
+                agentId: {agentId}
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '12px', fontFamily: 'monospace' }}>
+                domain: {domain || 'Not set'}
+              </Typography>
+            </Box> */}
+
+            <Button 
+              variant="outlined"
+              startIcon={<ContentCopyIcon />}
+              size="small"
+              sx={{ 
+                background: copied ? '#333333' : '#000000',
+                color: '#ffffff',
+                border: copied ? 'none' : '1px solid #000000',
+                borderRadius: 2,
+                textTransform: 'none',
+                fontWeight: 500,
+                minWidth: '100px',
+                px: 2,
+                py: 1,
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                '&:hover': { 
+                  background: copied ? '#000000' : '#333333',
+                  boxShadow: '0 4px 8px rgba(0,0,0,0.15)'
+                },
+                '& .MuiButton-startIcon': {
+                  color: '#ffffff'
+                },
+                '&.Mui-disabled': {
+                  color: '#ffffff',
+                  backgroundColor: '#333333'
+                }
+              }}
+              onClick={handleCopyCode}
+              disabled={copied}
+            >
+              {copied ? 'Copied!' : 'Copy Code'}
+            </Button>
+
+            <Box sx={{ 
+              mt: 2, 
+              p: 2, 
+              border: '2px solid #ff9800', 
+              borderRadius: 1, 
+              background: '#fff3e0' 
+            }}>
+              <Typography variant="body2" sx={{ color: '#e65100', fontSize: '14px' }}>
+                <strong>Important Note:</strong> Please note that by copying the code to your Shopify <strong>theme.liquid</strong> files, the chat will also be shown on all webpages. Make sure to copy the code to just specific pages if needed.
+              </Typography>
             </Box>
           </Box>
-
-          {/* <Box sx={{ 
-            background: '#e8f5e8', 
-            border: '1px solid #4caf50', 
-            borderRadius: 1, 
-            p: 2, 
-            mb: 2 
-          }}>
-            <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '14px', mb: 1 }}>
-              <strong>Current Configuration:</strong>
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '12px', fontFamily: 'monospace' }}>
-              agentId: {agentId}
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#2e7d32', fontSize: '12px', fontFamily: 'monospace' }}>
-              domain: {domain || 'Not set'}
-            </Typography>
-          </Box> */}
-
-          <Button 
-            variant="outlined"
-            startIcon={<ContentCopyIcon />}
-            size="small"
-            sx={{ 
-              background: copied ? '#333333' : '#000000',
-              color: '#ffffff',
-              border: copied ? 'none' : '1px solid #000000',
-              borderRadius: 2,
-              textTransform: 'none',
-              fontWeight: 500,
-              minWidth: '100px',
-              px: 2,
-              py: 1,
-              boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-              '&:hover': { 
-                background: copied ? '#000000' : '#333333',
-                boxShadow: '0 4px 8px rgba(0,0,0,0.15)'
-              },
-              '& .MuiButton-startIcon': {
-                color: '#ffffff'
-              },
-              '&.Mui-disabled': {
-                color: '#ffffff',
-                backgroundColor: '#333333'
-              }
-            }}
-            onClick={handleCopyCode}
-            disabled={copied}
-          >
-            {copied ? 'Copied!' : 'Copy Code'}
-          </Button>
-
-          <Box sx={{ 
-            mt: 2, 
-            p: 2, 
-            border: '2px solid #ff9800', 
-            borderRadius: 1, 
-            background: '#fff3e0' 
-          }}>
-            <Typography variant="body2" sx={{ color: '#e65100', fontSize: '14px' }}>
-              <strong>Important Note:</strong> Please note that by copying the code to your Shopify <strong>theme.liquid</strong> files, the chat will also be shown on all webpages. Make sure to copy the code to just specific pages if needed.
-            </Typography>
-          </Box>
-        </Box>
+          </>
         )}
       </Box>
     </Layout>

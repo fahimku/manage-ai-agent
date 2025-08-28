@@ -135,8 +135,6 @@ const widgetReducer = (state = initialState, action) => {
       };
 
     case GET_WIDGET_COLOR_SUCCESS:
-      console.log('Reducer received payload:', action.payload);
-      console.log('Extracted color:', action.payload.data?.color || action.payload.color || '#d67900');
       return {
         ...state,
         widgetColorLoading: false,
