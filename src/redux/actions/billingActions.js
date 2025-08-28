@@ -24,9 +24,9 @@ export const getWebhookData = () => async (dispatch) => {
     if (envelope.success) {
       dispatch({
         type: GET_WEBHOOK_DATA_SUCCESS,
-        payload: envelope.data || {}
+        payload: envelope || {}
       });
-      return { success: true, data: envelope.data };
+      return { success: true, data: envelope };
     } else {
       throw new Error(envelope.message || 'Failed to fetch webhook data');
     }

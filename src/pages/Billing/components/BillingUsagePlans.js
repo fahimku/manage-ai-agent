@@ -59,10 +59,12 @@ function BillingUsagePlans() {
   
   // Calculate webhook data summary
   const getWebhookSummary = () => {
-    if (!webhookData || !Array.isArray(webhookData)) return null;
+    if (!webhookData || !webhookData.data || !Array.isArray(webhookData.data)) return null;
+    
+    const webhookArray = webhookData.data;
     
     const summary = {
-      totalWebhooks: webhookData.length,
+      totalWebhooks: webhookArray.length,
       totalCost: 0,
       paidWebhooks: 0,
       freeWebhooks: 0,
@@ -73,10 +75,12 @@ function BillingUsagePlans() {
       textOnlyCount: 0,
       voiceCount: 0,
       successfulCalls: 0,
-      failedCalls: 0
+      failedCalls: 0,
+      percredit: webhookData.percredit || 0,
+      agentZenaPercentage: webhookData.agentZenaPercentage || 0
     };
     
-    webhookData.forEach(webhook => {
+    webhookArray.forEach(webhook => {
       // Cost calculation
       if (webhook.price) {
         summary.totalCost += webhook.price;
@@ -120,6 +124,10 @@ function BillingUsagePlans() {
   
   const { startDate, endDate } = getTrialDates();
   const webhookSummary = getWebhookSummary();
+
+  const totalCreditsCost = webhookSummary?.totalCost * webhookSummary?.percredit;
+  const totalZenaCost = (webhookSummary?.agentZenaPercentage / 100) * totalCreditsCost;
+  const totalAmount = totalCreditsCost + totalZenaCost;
   
   return (
     <Box sx={{ width: '100%', px: { xs: 0, sm: 0 } }}>
@@ -209,7 +217,7 @@ function BillingUsagePlans() {
         )}
 
         {/* Webhook Data Summary */}
-        {webhookSummary && !loading && (
+        {webhookSummary && webhookData && !loading && (
           <>
             {/* Summary Cards */}
             <Grid container spacing={3} sx={{ mb: 3 }}>
@@ -243,10 +251,10 @@ function BillingUsagePlans() {
                 }}>
                   <MoneyIcon sx={{ fontSize: 40, color: '#f59e0b', mb: 1 }} />
                   <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    ${webhookSummary.totalCost}
+                    {webhookSummary.totalCost}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                    Total Cost
+                    Total Credits
                   </Typography>
                 </Paper>
               </Grid>
@@ -299,17 +307,18 @@ function BillingUsagePlans() {
               boxShadow: 'none',
               backgroundColor: '#ffffff'
             }}>
-              <Typography variant="h6" sx={{ 
-                fontWeight: 600,
-                color: '#111827',
-                fontSize: { xs: '1.1rem', sm: '1.25rem' },
-                mb: 3
-              }}>
-                 Cost Summary
-              </Typography>
+             
               
               <Grid container spacing={5}>
                 <Grid size={{ xs: 12, md: 4 }}>
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 600,
+                  color: '#111827',
+                  fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                  mb: 3
+                }}>
+                  Usage Summary
+                </Typography>
                   <Box sx={{ mb: 2 }}>
                     
                     {/* <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
@@ -321,17 +330,48 @@ function BillingUsagePlans() {
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.freeWebhooks}</Typography>
                     </Box> */}
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>LLM Charges:</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>${webhookSummary.totalLLMCharge}</Typography>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>LLM Credits:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.totalLLMCharge}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Call Charges:</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>${webhookSummary.totalCallCharge}</Typography>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Call Credits:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.totalCallCharge}</Typography>
+                    </Box>
+
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>Total Credits:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>{webhookSummary.totalCost}</Typography>
+                    </Box>
+
+                    
+                  </Box>
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 600,
+                  color: '#111827',
+                  fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                  mb: 3
+                }}>
+                  Cost Summary
+                </Typography>
+                  <Box sx={{ mb: 2 }}>
+                    
+                  
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Per Credit Usage ({Math.round(webhookSummary.totalDuration / 60)} min):</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>${webhookSummary.percredit || 0.00}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Zina Service Fee:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.agentZenaPercentage || 0.00}%</Typography>
                     </Box>
 
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
                       <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>Total Cost:</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>${webhookSummary.totalCost}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                        {totalAmount}
+                      </Typography>
                     </Box>
 
                     
@@ -365,7 +405,7 @@ function BillingUsagePlans() {
             </Paper>
 
             {/* Webhook Data Table */}
-            {/* {webhookData && webhookData.length > 0 && (
+            {/* {webhookData && webhookData.data && webhookData.data.length > 0 && (
               <Paper sx={{ 
                 p: { xs: 2, sm: 3 },
                 mb: 3,
@@ -395,7 +435,7 @@ function BillingUsagePlans() {
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                      {webhookData.map((webhook, index) => (
+                      {webhookData.data.map((webhook, index) => (
                         <TableRow key={webhook._id || index}>
                           <TableCell>
                             {new Date(webhook.created_at).toLocaleDateString()}
