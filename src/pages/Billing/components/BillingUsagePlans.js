@@ -234,7 +234,7 @@ function BillingUsagePlans() {
                 }}>
                   <PhoneIcon sx={{ fontSize: 40, color: '#10b981', mb: 1 }} />
                   <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookSummary.totalWebhooks}
+                    {webhookSummary?.totalWebhooks.toLocaleString()}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Conversations
@@ -252,9 +252,9 @@ function BillingUsagePlans() {
                   textAlign: 'center'
                 }}>
                   <Token sx={{ fontSize: 40, color: '#f59e0b', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookSummary.totalCost}
-                  </Typography>
+                                     <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                     {webhookSummary?.totalCost.toLocaleString()}
+                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Total Credits
                   </Typography>
@@ -272,7 +272,7 @@ function BillingUsagePlans() {
                 }}>
                   <Timer sx={{ fontSize: 40, color: '#8b5cf6', mb: 1 }} />
                   <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {Math.round(webhookSummary.totalDuration / 60)} min
+                    {Math.round(webhookSummary?.totalDuration / 60)} min
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Total Duration
@@ -321,10 +321,10 @@ function BillingUsagePlans() {
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.totalCallCharge}</Typography>
                     </Box>
 
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>Total Credits:</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>{webhookSummary.totalCost}</Typography>
-                    </Box>
+                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
+                       <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>Total Credits:</Typography>
+                       <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>{webhookSummary.totalCost.toLocaleString()}</Typography>
+                     </Box>
 
                     
                   </Box>
@@ -342,18 +342,23 @@ function BillingUsagePlans() {
                     
                   
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Per Credit Usage ({Math.round(webhookSummary.totalDuration / 60)} min):</Typography>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Per Credit Cost ({Math.round(webhookSummary.totalDuration / 60)} min):</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>${webhookSummary.percredit || 0.00}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Zina Service Fee:</Typography>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Total Credits Cost:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>${totalCreditsCost.toFixed(4)}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Agent Zena Service Fee:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.agentZenaPercentage || 0.00}%</Typography>
                     </Box>
+                    
 
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
                       <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>Total Cost:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
-                        {totalAmount.toFixed(4)}
+                      ${totalAmount.toFixed(4)}
                       </Typography>
                     </Box>
 
