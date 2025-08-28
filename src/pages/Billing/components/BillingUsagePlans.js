@@ -21,7 +21,9 @@ import {
   Phone as PhoneIcon,
   Chat as ChatIcon,
   AttachMoney as MoneyIcon,
-  Timer
+  Timer,
+  CreditScore,
+  Token
 } from '@mui/icons-material';
 import { getWebhookData } from '../../../redux/actions/billingActions';
 import useCallOnce from '../../../hooks/useCallOnce';
@@ -249,7 +251,7 @@ function BillingUsagePlans() {
                   backgroundColor: '#ffffff',
                   textAlign: 'center'
                 }}>
-                  <MoneyIcon sx={{ fontSize: 40, color: '#f59e0b', mb: 1 }} />
+                  <Token sx={{ fontSize: 40, color: '#f59e0b', mb: 1 }} />
                   <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {webhookSummary.totalCost}
                   </Typography>
@@ -258,25 +260,6 @@ function BillingUsagePlans() {
                   </Typography>
                 </Paper>
               </Grid>
-              
-              {/* <Grid size={{ xs: 12, md: 3 }}>
-                <Paper sx={{ 
-                  p: 3,
-                  border: '1px solid #e5e7eb',
-                  borderRadius: 2,
-                  boxShadow: 'none',
-                  backgroundColor: '#ffffff',
-                  textAlign: 'center'
-                }}>
-                  <ChatIcon sx={{ fontSize: 40, color: '#3b82f6', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookSummary.textOnlyCount}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                    Text-Only Calls
-                  </Typography>
-                </Paper>
-              </Grid> */}
               
               <Grid size={{ xs: 12, md: 3 }}>
                 <Paper sx={{ 
