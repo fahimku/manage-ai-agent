@@ -1,20 +1,39 @@
 import React from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { 
   Box, 
   Typography,
   Button,
   Paper,
   Chip,
-  Grid
+  Grid,
+  CircularProgress,
+  Alert,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow
 } from '@mui/material';
 import {
   Bolt as BoltIcon,
-  Info as InfoIcon
+  Phone as PhoneIcon,
+  Chat as ChatIcon,
+  AttachMoney as MoneyIcon
 } from '@mui/icons-material';
+import { getWebhookData } from '../../../redux/actions/billingActions';
+import useCallOnce from '../../../hooks/useCallOnce';
 
 function BillingUsagePlans() {
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const { webhookData, loading, error } = useSelector((state) => state.billing);
+  
+  // Fetch webhook data using useCallOnce - only once
+  useCallOnce('billing/getWebhookData', () => {
+    dispatch(getWebhookData());
+  });
   
   // Calculate trial dates based on user creation date
   const getTrialDates = () => {
@@ -37,7 +56,69 @@ function BillingUsagePlans() {
     };
   };
   
+  // Calculate webhook data summary
+  const getWebhookSummary = () => {
+    if (!webhookData || !Array.isArray(webhookData)) return null;
+    
+    const summary = {
+      totalWebhooks: webhookData.length,
+      totalCost: 0,
+      paidWebhooks: 0,
+      freeWebhooks: 0,
+      totalDuration: 0,
+      averageDuration: 0,
+      totalLLMCharge: 0,
+      totalCallCharge: 0,
+      textOnlyCount: 0,
+      voiceCount: 0,
+      successfulCalls: 0,
+      failedCalls: 0
+    };
+    
+    webhookData.forEach(webhook => {
+      // Cost calculation
+      if (webhook.price) {
+        summary.totalCost += webhook.price;
+        summary.paidWebhooks++;
+      } else {
+        summary.freeWebhooks++;
+      }
+      
+      // Duration calculation
+      if (webhook.body?.data?.metadata?.call_duration_secs) {
+        summary.totalDuration += webhook.body.data.metadata.call_duration_secs;
+      }
+      
+      // Charging details
+      if (webhook.body?.data?.metadata?.charging) {
+        const charging = webhook.body.data.metadata.charging;
+        if (charging.llm_charge) summary.totalLLMCharge += charging.llm_charge;
+        if (charging.call_charge) summary.totalCallCharge += charging.call_charge;
+      }
+      
+      // Text vs Voice
+      if (webhook.body?.data?.metadata?.text_only) {
+        summary.textOnlyCount++;
+      } else {
+        summary.voiceCount++;
+      }
+      
+      // Call success/failure
+      if (webhook.body?.data?.analysis?.call_successful === 'success') {
+        summary.successfulCalls++;
+      } else {
+        summary.failedCalls++;
+      }
+    });
+    
+    summary.averageDuration = summary.totalWebhooks > 0 ? 
+      Math.round(summary.totalDuration / summary.totalWebhooks) : 0;
+    
+    return summary;
+  };
+  
   const { startDate, endDate } = getTrialDates();
+  const webhookSummary = getWebhookSummary();
   
   return (
     <Box sx={{ width: '100%', px: { xs: 0, sm: 0 } }}>
@@ -59,13 +140,13 @@ function BillingUsagePlans() {
             flexDirection: { xs: 'column', sm: 'row' },
             gap: { xs: 2, sm: 0 }
           }}>
-                         <Typography variant="body1" sx={{ 
-               color: '#111827',
-               fontSize: { xs: '14px', sm: '15px' },
-               fontWeight: 500
-             }}>
-                Your free trial started on <strong>{startDate}</strong> and will expire on <strong>{endDate}</strong>
-             </Typography>
+            <Typography variant="body1" sx={{ 
+              color: '#111827',
+              fontSize: { xs: '14px', sm: '15px' },
+              fontWeight: 500
+            }}>
+              Your free trial started on <strong>{startDate}</strong> and will expire on <strong>{endDate}</strong>
+            </Typography>
             
             <Box sx={{ 
               display: 'flex', 
@@ -105,92 +186,261 @@ function BillingUsagePlans() {
           </Box>
         </Paper>
 
-        {/* Subscription Cards */}
-        <Grid container spacing={3}>
-          
-          {/* AI Agent Card */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-                         <Paper sx={{ 
-               p: { xs: 2, sm: 3 },
-               border: '1px solid #e5e7eb',
-               borderRadius: 2,
-               boxShadow: 'none',
-               backgroundColor: '#ffffff',
-               height: '100%',
-               display: 'flex',
-               flexDirection: 'column'
-             }}>
-              {/* Header */}
-              <Box sx={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'flex-start',
-                mb: 2
-              }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <BoltIcon sx={{ 
-                    fontSize: { xs: 20, sm: 24 }, 
-                  }} />
-                  <Typography variant="h6" sx={{ 
-                    fontWeight: 600,
-                    color: '#111827',
-                    fontSize: { xs: '1.1rem', sm: '1.25rem' }
-                  }}>
-                    AI Agent
-                  </Typography>
-                </Box>
-                
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Chip 
-                    label="ACTIVE" 
-                    size="small"
-                    sx={{
-                      backgroundColor: '#10b981',
-                      color: '#ffffff',
-                      fontWeight: 600,
-                      fontSize: { xs: '10px', sm: '11px' },
-                      height: { xs: 20, sm: 24 }
-                    }}
-                  />
-                  <Typography variant="body2" sx={{ 
-                    color: '#111827',
-                    fontWeight: 600,
-                    fontSize: { xs: '13px', sm: '14px' }
-                  }}>
-                    $40/month
-                  </Typography>
-                </Box>
-              </Box>
+        {/* Loading State */}
+        {loading && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+            <CircularProgress size={40} sx={{ color: '#111827' }} />
+          </Box>
+        )}
 
-                             {/* Usage Information */}
-               <Box sx={{ 
-                 mt: 'auto',
-                 pt: 2,
-                 borderTop: '1px solid #f3f4f6'
-               }}>
-                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                   <Typography variant="body2" sx={{ 
-                     color: '#6b7280',
-                     fontSize: { xs: '12px', sm: '13px' }
-                   }}>
-                     1 of 2,000 tickets used
-                   </Typography>
-                   <InfoIcon sx={{ 
-                     fontSize: { xs: 16, sm: 18 }, 
-                     color: '#9ca3af',
-                     cursor: 'pointer'
-                   }} />
-                 </Box>
-                 <Typography variant="body2" sx={{ 
-                   color: '#6b7280',
-                   fontSize: { xs: '12px', sm: '13px' }
-                 }}>
-                   $0 extra cost
-                 </Typography>
-               </Box>
+        {/* Error State */}
+        {error && (
+          <Alert 
+            severity="error" 
+            sx={{ 
+              mb: 3,
+              '& .MuiAlert-message': { color: '#dc2626' },
+              '& .MuiAlert-icon': { color: '#dc2626' }
+            }}
+          >
+            {error}
+          </Alert>
+        )}
+
+        {/* Webhook Data Summary */}
+        {webhookSummary && !loading && (
+          <>
+            {/* Summary Cards */}
+            <Grid container spacing={3} sx={{ mb: 3 }}>
+              <Grid item xs={12} sm={6} md={3}>
+                <Paper sx={{ 
+                  p: 3,
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 2,
+                  boxShadow: 'none',
+                  backgroundColor: '#ffffff',
+                  textAlign: 'center'
+                }}>
+                  <PhoneIcon sx={{ fontSize: 40, color: '#10b981', mb: 1 }} />
+                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                    {webhookSummary.totalWebhooks}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Total Webhooks
+                  </Typography>
+                </Paper>
+              </Grid>
+              
+              <Grid item xs={12} sm={6} md={3}>
+                <Paper sx={{ 
+                  p: 3,
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 2,
+                  boxShadow: 'none',
+                  backgroundColor: '#ffffff',
+                  textAlign: 'center'
+                }}>
+                  <MoneyIcon sx={{ fontSize: 40, color: '#f59e0b', mb: 1 }} />
+                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                    ${webhookSummary.totalCost}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Total Cost
+                  </Typography>
+                </Paper>
+              </Grid>
+              
+              <Grid item xs={12} sm={6} md={3}>
+                <Paper sx={{ 
+                  p: 3,
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 2,
+                  boxShadow: 'none',
+                  backgroundColor: '#ffffff',
+                  textAlign: 'center'
+                }}>
+                  <ChatIcon sx={{ fontSize: 40, color: '#3b82f6', mb: 1 }} />
+                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                    {webhookSummary.textOnlyCount}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Text-Only Calls
+                  </Typography>
+                </Paper>
+              </Grid>
+              
+              <Grid item xs={12} sm={6} md={3}>
+                <Paper sx={{ 
+                  p: 3,
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 2,
+                  boxShadow: 'none',
+                  backgroundColor: '#ffffff',
+                  textAlign: 'center'
+                }}>
+                  <BoltIcon sx={{ fontSize: 40, color: '#8b5cf6', mb: 1 }} />
+                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                    {webhookSummary.successfulCalls}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Successful Calls
+                  </Typography>
+                </Paper>
+              </Grid>
+            </Grid>
+
+            {/* Detailed Summary */}
+            <Paper sx={{ 
+              p: { xs: 2, sm: 3 },
+              mb: 3,
+              border: '1px solid #e5e7eb',
+              borderRadius: 2,
+              boxShadow: 'none',
+              backgroundColor: '#ffffff'
+            }}>
+              <Typography variant="h6" sx={{ 
+                fontWeight: 600,
+                color: '#111827',
+                fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                mb: 3
+              }}>
+                Webhook Usage Summary
+              </Typography>
+              
+              <Grid container spacing={3}>
+                <Grid item xs={12} md={6}>
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#111827', mb: 1 }}>
+                      Cost Breakdown
+                    </Typography>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Paid Webhooks:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.paidWebhooks}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Free Webhooks:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.freeWebhooks}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>LLM Charges:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>${webhookSummary.totalLLMCharge}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Call Charges:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>${webhookSummary.totalCallCharge}</Typography>
+                    </Box>
+                  </Box>
+                </Grid>
+                
+                <Grid item xs={12} md={6}>
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#111827', mb: 1 }}>
+                      Usage Statistics
+                    </Typography>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Total Duration:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{Math.round(webhookSummary.totalDuration / 60)} min</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Average Duration:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.averageDuration}s</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Voice Calls:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.voiceCount}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>Failed Calls:</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.failedCalls}</Typography>
+                    </Box>
+                  </Box>
+                </Grid>
+              </Grid>
             </Paper>
-          </Grid>
-        </Grid>
+
+            {/* Webhook Data Table */}
+            {webhookData && webhookData.length > 0 && (
+              <Paper sx={{ 
+                p: { xs: 2, sm: 3 },
+                mb: 3,
+                border: '1px solid #e5e7eb',
+                borderRadius: 2,
+                boxShadow: 'none',
+                backgroundColor: '#ffffff'
+              }}>
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 600,
+                  color: '#111827',
+                  fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                  mb: 3
+                }}>
+                  Recent Webhook Events
+                </Typography>
+                
+                <TableContainer>
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell sx={{ fontWeight: 600 }}>Date</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>Type</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>Duration</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>Cost</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>Mode</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {webhookData.map((webhook, index) => (
+                        <TableRow key={webhook._id || index}>
+                          <TableCell>
+                            {new Date(webhook.created_at).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            {webhook.body?.type?.replace('_', ' ').toUpperCase() || 'N/A'}
+                          </TableCell>
+                          <TableCell>
+                            {webhook.body?.data?.metadata?.call_duration_secs || 0}s
+                          </TableCell>
+                          <TableCell>
+                            {webhook.price ? `$${webhook.price}` : '-'}
+                          </TableCell>
+                          <TableCell>
+                            <Chip 
+                              label={webhook.body?.data?.analysis?.call_successful || 'Unknown'} 
+                              size="small"
+                              sx={{
+                                backgroundColor: webhook.body?.data?.analysis?.call_successful === 'success' ? '#10b981' : '#ef4444',
+                                color: '#ffffff',
+                                fontWeight: 500
+                              }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Chip 
+                              label={webhook.body?.data?.metadata?.text_only ? 'Text' : 'Voice'} 
+                              size="small"
+                              sx={{
+                                backgroundColor: webhook.body?.data?.metadata?.text_only ? '#3b82f6' : '#8b5cf6',
+                                color: '#ffffff',
+                                fontWeight: 500
+                              }}
+                            />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+                
+                {/* {webhookData.length > 10 && (
+                  <Typography variant="body2" sx={{ color: '#6b7280', mt: 2, textAlign: 'center' }}>
+                    Showing 10 of {webhookData.length} webhook events
+                  </Typography>
+                )} */}
+              </Paper>
+            )}
+          </>
+        )}
       </Box>
     </Box>
   );
