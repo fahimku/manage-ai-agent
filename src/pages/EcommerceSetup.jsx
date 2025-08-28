@@ -10,7 +10,7 @@ import { getWidgetColor } from '../redux/actions/widgetActions';
 import useCallOnce from '../hooks/useCallOnce';
 // import MagentoSetup from './ecommerce/MagentoSetup';
 // import CustomSetup from './ecommerce/CustomSetup';
-
+const token = localStorage.getItem('token');
 function EcommerceSetup() {
   const [copied, setCopied] = useState(false);
   const dispatch = useDispatch();
@@ -27,8 +27,8 @@ function EcommerceSetup() {
   const agentId = raw?.data?.user?.agentId || 'agent_123232323232323'; // fallback to default if not available
   const domain = raw?.data?.user?.storeUrl || stores?.[0]?.storeUrl || ''; // get storeUrl from user object in Shopify API response, fallback to stores array
   const accessToken = raw?.data?.shopifyStores?.[0]?.accessToken || stores?.[0]?.accessToken || ''; // get accessToken from shopifyStores[0]
-  const themeId = raw?.data?.shopifyStores?.[0]?.themeId || 'themeID';
-  const themeName = raw?.data?.shopifyStores?.[0]?.themeName || 'themeName';
+  const themeId = raw?.data?.themeDetail?.[0]?.theme?.id || 'themeID';
+  // const themeName = raw?.data?.themeDetail?.[0]?.theme?.name  || 'themeName';
   const appEmbedId = '76d2239ce16104dce1858d2a700b90a5'; //static appEmbedId
 
   // Load widget color on component mount using useCallOnce
@@ -60,7 +60,7 @@ function EcommerceSetup() {
     if (domain) {
       // Extract store name from domain (remove .myshopify.com)
       const storeName = domain.replace('.myshopify.com', '');
-      const shopifyAdminUrl = `https://admin.shopify.com/store/${storeName}/themes/${themeId}/editor?context=apps&appEmbed=${appEmbedId}/${themeName}`;
+      const shopifyAdminUrl = `https://admin.shopify.com/store/${storeName}/themes/${themeId}/editor?context=apps&appEmbed=${appEmbedId}&token=${token}`;
       console.log(shopifyAdminUrl);
       window.open(shopifyAdminUrl, '_blank');
     }
