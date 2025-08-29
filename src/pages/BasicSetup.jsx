@@ -23,6 +23,10 @@ function BasicSetup() {
     window.open('/privacy-policy', '_blank');
   };
 
+  const handleTermsAndConditionsClick = () => {
+    window.open('/terms-and-conditions', '_blank');
+  };
+
   return (
     <Layout>
       <Box sx={{ maxWidth: 720, mt: 3, px: 2 }}>
@@ -66,7 +70,8 @@ function BasicSetup() {
             bgcolor: 'white',
             borderRadius: 2,
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-            border: '1px solid #e5e7eb'
+            border: '1px solid #e5e7eb',
+            mb: 3
           }}
         >
           <Typography 
@@ -82,6 +87,49 @@ function BasicSetup() {
           <Button
             variant="contained"
             onClick={handlePrivacyPolicyClick}
+            sx={{
+              bgcolor: '#000',
+              color: 'white',
+              borderRadius: 2,
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              fontWeight: 500,
+              '&:hover': {
+                bgcolor: '#333'
+              }
+            }}
+          >
+            View
+          </Button>
+        </Box>
+
+        {/* Terms and Conditions Box */}
+        <Box 
+          sx={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between',
+            p: 3,
+            bgcolor: 'white',
+            borderRadius: 2,
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+            border: '1px solid #e5e7eb'
+          }}
+        >
+          <Typography 
+            variant="body1" 
+            sx={{ 
+              color: '#374151', 
+              fontWeight: 500 
+            }}
+          >
+            Terms & Conditions
+          </Typography>
+          
+          <Button
+            variant="contained"
+            onClick={handleTermsAndConditionsClick}
             sx={{
               bgcolor: '#000',
               color: 'white',
