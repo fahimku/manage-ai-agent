@@ -24,8 +24,8 @@ function EcommerceSetup() {
   // Extract dynamic values from the getUserDataWithStores API response stored in Shopify state
   // Based on the API response structure: data.user.agentId and data.user.storeUrl
   // Fallback to stores array if raw data is not available
-  const agentId = raw?.data?.user?.agentId || 'agent_123232323232323'; // fallback to default if not available
-  const domain = raw?.data?.user?.storeUrl || stores?.[0]?.storeUrl || ''; // get storeUrl from user object in Shopify API response, fallback to stores array
+  const agentId = raw?.data?.user?.agentId || ''; // fallback to default if not available
+  const domain = stores?.[0]?.storeUrl || ''; // get storeUrl from user object in Shopify API response, fallback to stores array
   const accessToken = raw?.data?.shopifyStores?.[0]?.accessToken || stores?.[0]?.accessToken || ''; // get accessToken from shopifyStores[0]
   const themeId = raw?.data?.themeDetail?.[0]?.theme?.id || 'themeID';
   // const themeName = raw?.data?.themeDetail?.[0]?.theme?.name  || 'themeName';
