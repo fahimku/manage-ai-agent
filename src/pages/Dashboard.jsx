@@ -1,32 +1,31 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import Layout from '../Components/Layout';
 import { 
   Typography, 
   Box,
   Card,
   CardContent,
-  IconButton,
   Grid,
   CircularProgress
 } from '@mui/material';
 import { 
-  Refresh as RefreshIcon,
   BarChart as BarChartIcon,
   Phone as PhoneIcon,
   Token,
   Timer,
-  AttachMoney as MoneyIcon
+  AttachMoney as MoneyIcon,
+  TrendingUp as TrendingUpIcon
 } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
 import { FONT_FAMILY } from '../Constant';
 import { getWebhookData } from '../redux/actions/billingActions';
 import useCallOnce from '../hooks/useCallOnce';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 function Dashboard() {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { webhookData, loading, error } = useSelector((state) => state.billing);
-  
   // Fetch webhook data using useCallOnce - only once
   useCallOnce('billing/getWebhookData', () => {
     dispatch(getWebhookData());
@@ -83,6 +82,57 @@ function Dashboard() {
     return summary;
   };
 
+  // Prepare chart data for last 30 days
+  const chartData = useMemo(() => {
+    if (!webhookData || !webhookData.data || !Array.isArray(webhookData.data)) {
+      return [];
+    }
+
+    const webhookArray = webhookData.data;
+    const dataMap = new Map();
+
+    webhookArray.forEach(webhook => {
+      if (webhook.price) {
+        const date = new Date(webhook.created_at);
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+        if (dataMap.has(key)) {
+          dataMap.set(key, dataMap.get(key) + webhook.price);
+        } else {
+          dataMap.set(key, webhook.price);
+        }
+      }
+    });
+
+    // Generate last 30 days with data or 0
+    const currentDate = new Date();
+    const last30Days = [];
+    
+    // Generate array of last 30 days
+    for (let i = 29; i >= 0; i--) {
+      const date = new Date(currentDate);
+      date.setDate(currentDate.getDate() - i);
+      
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      
+      const dateKey = `${year}-${month}-${day}`;
+      const displayDate = date.toLocaleDateString('en-US', { 
+        day: 'numeric',
+        month: 'short'
+      });
+      
+      last30Days.push({
+        date: displayDate,
+        originalDate: dateKey,
+        price: dataMap.has(dateKey) ? Math.round(dataMap.get(dateKey) * 100) / 100 : 0
+      });
+    }
+
+    return last30Days;
+  }, [webhookData]);
+
   const webhookSummary = getWebhookSummary();
 
   // Calculate total cost in dollars (same as BillingUsagePlans)
@@ -124,6 +174,8 @@ function Dashboard() {
       color: '#ef4444'
     }
   ];
+
+
 
   return (
     <Layout>
@@ -265,17 +317,27 @@ function Dashboard() {
           }}
         >
           <CardContent sx={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            alignItems: 'center', 
-            justifyContent: 'center',
-            py: { xs: 6, sm: 8 },
+            py: { xs: 3, sm: 4 },
             px: { xs: 2, sm: 4 }
           }}>
             {loading ? (
-              <CircularProgress size={40} sx={{ color: '#111827' }} />
+              <Box sx={{ 
+                display: 'flex', 
+                flexDirection: 'column', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                py: { xs: 6, sm: 8 }
+              }}>
+                <CircularProgress size={40} sx={{ color: '#111827' }} />
+              </Box>
             ) : error ? (
-              <>
+              <Box sx={{ 
+                display: 'flex', 
+                flexDirection: 'column', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                py: { xs: 6, sm: 8 }
+              }}>
                 <BarChartIcon sx={{ 
                   fontSize: { xs: 48, sm: 56, md: 64 }, 
                   color: '#ef4444', 
@@ -305,41 +367,114 @@ function Dashboard() {
                 >
                   {error}
                 </Typography>
-              </>
+              </Box>
             ) : webhookSummary.totalWebhooks > 0 ? (
               <>
-                <BarChartIcon sx={{ 
-                  fontSize: { xs: 48, sm: 56, md: 64 }, 
-                  color: '#10b981', 
-                  mb: { xs: 1.5, sm: 2 } 
-                }} />
-                <Typography 
-                  variant="h6" 
-                  sx={{ 
-                    fontWeight: 600,
-                    color: '#111827',
-                    mb: { xs: 0.75, sm: 1 },
-                    fontSize: { xs: '1rem', sm: '1.125rem' },
-                    fontFamily: FONT_FAMILY
-                  }}
-                >
-                  Dashboard Overview
-                </Typography>
-                <Typography 
-                  variant="body2" 
-                  sx={{ 
-                    color: '#9ca3af',
-                    textAlign: 'center',
-                    maxWidth: { xs: 300, sm: 400 },
-                    fontSize: { xs: '12px', sm: '14px' },
-                    fontFamily: FONT_FAMILY
-                  }}
-                >
-                  Your conversation metrics are displayed above. Click on any metric card to view detailed information.
-                </Typography>
+                {/* Chart Header */}
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  mb: 3,
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  gap: { xs: 2, sm: 0 }
+                }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <TrendingUpIcon sx={{ color: '#10b981', fontSize: 24 }} />
+                    <Typography 
+                      variant="h6" 
+                      sx={{ 
+                        fontWeight: 600,
+                        color: '#111827',
+                        fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                        fontFamily: FONT_FAMILY
+                      }}
+                    >
+                                             Last 30 Days Analysis
+                    </Typography>
+                  </Box>
+                  
+                  
+                </Box>
+
+                {/* Chart */}
+                {chartData.length > 0 ? (
+                  <Box sx={{ height: { xs: 250, sm: 300, md: 350 } }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 50 }}>
+                         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                         <XAxis 
+                           dataKey="date" 
+                           stroke="#6b7280"
+                           fontSize={10}
+                           tick={{ fill: '#6b7280' }}
+                           angle={-45}
+                           textAnchor="end"
+                           height={70}
+                           interval={0}
+                         />
+                                                 <YAxis 
+                           stroke="#6b7280"
+                           fontSize={12}
+                           tick={{ fill: '#6b7280' }}
+                           tickFormatter={(value) => `${value}`}
+                         />
+                         <Tooltip 
+                           contentStyle={{
+                             backgroundColor: '#ffffff',
+                             border: '1px solid #e5e7eb',
+                             borderRadius: '8px',
+                             boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                           }}
+                           labelStyle={{ color: '#111827', fontWeight: 600 }}
+                           formatter={(value, name) => [`${value}`, 'Credit']}
+                         />
+                        <Line 
+                          type="monotone" 
+                          dataKey="price" 
+                          stroke="#10b981" 
+                          strokeWidth={3}
+                          dot={{ fill: '#10b981', strokeWidth: 2, r: 4 }}
+                          activeDot={{ r: 6, stroke: '#10b981', strokeWidth: 2 }}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </Box>
+                ) : (
+                  <Box sx={{ 
+                    display: 'flex', 
+                    flexDirection: 'column', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    py: { xs: 4, sm: 6 }
+                  }}>
+                    <BarChartIcon sx={{ 
+                      fontSize: { xs: 48, sm: 56 }, 
+                      color: '#9ca3af', 
+                      mb: { xs: 1.5, sm: 2 } 
+                    }} />
+                    <Typography 
+                      variant="body1" 
+                      sx={{ 
+                        color: '#6b7280',
+                        textAlign: 'center',
+                        fontSize: { xs: '14px', sm: '16px' },
+                        fontFamily: FONT_FAMILY
+                      }}
+                    >
+                      No cost data available for the selected period
+                    </Typography>
+                  </Box>
+                )}
               </>
             ) : (
-              <>
+              <Box sx={{ 
+                display: 'flex', 
+                flexDirection: 'column', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                py: { xs: 6, sm: 8 }
+              }}>
                 <BarChartIcon sx={{ 
                   fontSize: { xs: 48, sm: 56, md: 64 }, 
                   color: '#9ca3af', 
@@ -369,7 +504,7 @@ function Dashboard() {
                 >
                   There are no metrics for the specified period.
                 </Typography>
-              </>
+              </Box>
             )}
           </CardContent>
         </Card>
