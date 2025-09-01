@@ -661,19 +661,7 @@ function Widget() {
           </DialogTitle>
 
           <DialogContent sx={{ pt: 3, pb: 2 }}>
-            <TextField
-              fullWidth
-              label="Question"
-              multiline
-              rows={3}
-              value={questionText}
-              onChange={(e) => setQuestionText(e.target.value)}
-              placeholder="Enter your suggested question here..."
-              variant="outlined"
-              sx={{ mt: 1, mb: 2 }}
-            />
-            
-            <FormControl fullWidth>
+          <FormControl fullWidth sx={{ mt: 2, mb: 2 }}>
               <InputLabel id="question-type-label">Question Type</InputLabel>
               <Select
                 labelId="question-type-label"
@@ -686,6 +674,19 @@ function Widget() {
                
               </Select>
             </FormControl>
+            <TextField
+              fullWidth
+              label="Question"
+              multiline
+              rows={3}
+              value={questionText}
+              onChange={(e) => setQuestionText(e.target.value)}
+              placeholder="Enter your suggested question here..."
+              variant="outlined"
+              
+            />
+            
+            
           </DialogContent>
 
           <DialogActions sx={{ p: 3, borderTop: '1px solid #e5e7eb' }}>
@@ -739,19 +740,7 @@ function Widget() {
           </DialogTitle>
 
           <DialogContent sx={{ pt: 3, pb: 2 }}>
-            <TextField
-              fullWidth
-              label="Question"
-              multiline
-              rows={3}
-              value={questionText}
-              onChange={(e) => setQuestionText(e.target.value)}
-              placeholder="Enter your suggested question here..."
-              variant="outlined"
-              sx={{ mt: 1, mb: 2 }}
-            />
-            
-            <FormControl fullWidth>
+          <FormControl fullWidth  sx={{ mt: 1, mb: 2 }}>
               <InputLabel id="question-type-label">Question Type</InputLabel>
               <Select
                 labelId="question-type-label"
@@ -764,6 +753,19 @@ function Widget() {
                 
               </Select>
             </FormControl>
+            <TextField
+              fullWidth
+              label="Question"
+              multiline
+              rows={3}
+              value={questionText}
+              onChange={(e) => setQuestionText(e.target.value)}
+              placeholder="Enter your suggested question here..."
+              variant="outlined"
+             
+            />
+            
+            
           </DialogContent>
 
           <DialogActions sx={{ p: 3, borderTop: '1px solid #e5e7eb' }}>
