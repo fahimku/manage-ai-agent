@@ -4,7 +4,8 @@ import {
   Typography, 
   Box,
   Card,
-  CardContent
+  CardContent,
+  Button
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import useCallOnce from '../hooks/useCallOnce';
@@ -187,7 +188,22 @@ function TestZone() {
               Test Zone - Experiment with new features and functionality.
             </Typography> */}
             <Typography variant="body2" sx={{ color: '#6b7280', mt: 1 }}>
-              Shopify connection: {isConnected ? 'Connected' : 'Not connected'}
+              Shopify connection: 
+              {/* {isConnected ? 'Connected' : 'Not connected'} */}
+              <Button
+                variant="outlined"
+                disableRipple
+                sx={{
+                  borderColor: isConnected ? 'success.main' : 'error.main',
+                  color: isConnected ? 'success.main' : 'error.main',
+                  fontWeight: 700,
+                  px: 2.5,
+                  pointerEvents: 'none',
+                  ml: 1,
+                }}
+              >
+                {isConnected ? 'CONNECTED' : 'NOT CONNECTED'}
+              </Button>
             </Typography>
             {isConnected && agentId && domain && accessToken && (
             <Box sx={{ mt: 2, p: 2, border: '1px dashed #d1d5db', borderRadius: 1, position: 'relative', minHeight: 500 }}>
