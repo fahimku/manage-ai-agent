@@ -64,7 +64,7 @@ function Dashboard() {
       totalCost: 0,
       totalDuration: 0,
       percredit: webhookData?.getCosting[0]?.percredit || 0,
-      agentZenaPercentage: webhookData?.getCosting[0]?.agentZenaPercentage || 0
+      agentZenaPercentage: webhookData?.getCosting[0]?.agentzenapercent || 0
     };
     
     webhookArray.forEach(webhook => {
