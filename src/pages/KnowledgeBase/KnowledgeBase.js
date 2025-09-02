@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import Layout from '../../Components/Layout';
 import { 
-  Typography, 
   Box,
   Button,
 } from '@mui/material';
@@ -185,107 +183,71 @@ function KnowledgeBase() {
   });
 
   return (
-    <Layout>
+    <Box sx={{ width: '100%' }}>
+      {/* Action Buttons Section */}
       <Box sx={{ 
-        maxWidth: 1200, 
-        mt: { xs: 2, sm: 3 }, 
-        px: { xs: 1, sm: 2 }, 
+        display: 'flex', 
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        mb: 3,
+        gap: 2
       }}>
-                 {/* Header Section with Title and Action Buttons */}
-         <Box sx={{ 
-           display: 'flex', 
-           justifyContent: 'space-between', 
-           alignItems: 'flex-start',
-           mb: 3,
-           flexDirection: { xs: 'column', sm: 'row' },
-           gap: { xs: 2, sm: 0 }
-         }}>
-           {/* Left Side - Title and Description */}
-           <Box sx={{ flex: 1 }}>
-             <Typography variant="h5" sx={{ 
-               fontWeight: 700, 
-               mb: 1,
-               fontSize: { xs: '1.5rem', sm: '2rem' },
-               color: '#111827'
-             }}>
-               Knowledge Base
-             </Typography>
-             <Typography variant="body2" sx={{ 
-               color: '#6b7280',
-               fontSize: { xs: '14px', sm: '16px' },
-               lineHeight: 1.5
-             }}>
-               Manage and organize your knowledge base documents and URLs
-             </Typography>
-           </Box>
-
-           {/* Right Side - Action Buttons */}
-           <Box sx={{ 
-             display: 'flex', 
-             gap: 2, 
-             flexDirection: { xs: 'column', sm: 'row' },
-             flexShrink: 0,
-             width: { xs: '100%', sm: 'auto' }
-           }}>
-             <Button
-               variant="outlined"
-               startIcon={<RefreshIcon />}
-               onClick={() => dispatch(getKnowledgeBase())}
-               disabled={loading}
-               sx={{
-                 backgroundColor: '#ffffff',
-                 borderColor: '#d1d5db',
-                 color: '#374151',
-                 borderRadius: '25px',
-                 px: 3,
-                 py: 1.5,
-                 textTransform: 'none',
-                 fontSize: '14px',
-                 fontWeight: 500,
-                 width: { xs: '100%', sm: 'auto' },
-                 '&:hover': { 
-                   backgroundColor: '#f9fafb',
-                   borderColor: '#9ca3af'
-                 },
-                 '&:disabled': {
-                   backgroundColor: '#f9fafb',
-                   borderColor: '#e5e7eb',
-                   color: '#9ca3af'
-                 }
-               }}
-             >
-               Refresh
-             </Button>
-             <Button
-               variant="contained"
-               startIcon={<LanguageIcon />}
-               onClick={handleOpenDialog}
-               sx={{
-                 backgroundColor: '#374151',
-                 color: '#ffffff',
-                 borderRadius: '25px',
-                 px: 3,
-                 py: 1.5,
-                 textTransform: 'none',
-                 fontSize: '14px',
-                 fontWeight: 600,
-                 border: '1px solid #000000',
-                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                 width: { xs: '100%', sm: 'auto' },
-                 '&:hover': { 
-                   backgroundColor: '#1f2937',
-                   boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
-                 },
-                 '&:active': {
-                   backgroundColor: '#111827',
-                   transform: 'translateY(1px)'
-                 }
-               }}
-             >
-               Add URL
-             </Button>
-           </Box>
-         </Box>
+        <Button
+          variant="outlined"
+          startIcon={<RefreshIcon />}
+          onClick={() => dispatch(getKnowledgeBase())}
+          disabled={loading}
+          sx={{
+            backgroundColor: '#ffffff',
+            borderColor: '#d1d5db',
+            color: '#374151',
+            borderRadius: '20px',
+            px: 2,
+            py: 1,
+            textTransform: 'none',
+            fontSize: '12px',
+            fontWeight: 500,
+            '&:hover': { 
+              backgroundColor: '#f9fafb',
+              borderColor: '#9ca3af'
+            },
+            '&:disabled': {
+              backgroundColor: '#f9fafb',
+              borderColor: '#e5e7eb',
+              color: '#9ca3af'
+            }
+          }}
+        >
+          Refresh
+        </Button>
+        <Button
+          variant="contained"
+          startIcon={<LanguageIcon />}
+          onClick={handleOpenDialog}
+          sx={{
+            backgroundColor: '#374151',
+            color: '#ffffff',
+            borderRadius: '20px',
+            px: 2,
+            py: 1,
+            textTransform: 'none',
+            fontSize: '12px',
+            fontWeight: 600,
+            border: '1px solid #000000',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+            '&:hover': { 
+              backgroundColor: '#1f2937',
+              boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+            },
+            '&:active': {
+              backgroundColor: '#111827',
+              transform: 'translateY(1px)'
+            }
+          }}
+        >
+          Add URL
+        </Button>
+      </Box>
 
         {loading && <LinearLoading show={true} />}
 
@@ -346,8 +308,7 @@ function KnowledgeBase() {
           onClose={() => setDocumentDetailOpen(false)}
         />
       </Box>
-    </Layout>
-  );
+    );
 }
 
 export default KnowledgeBase;

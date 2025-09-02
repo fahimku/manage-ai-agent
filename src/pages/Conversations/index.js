@@ -20,7 +20,6 @@ import {
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getConversations } from '../../redux/actions/conversationsActions';
-import useCallOnce from '../../hooks/useCallOnce';
 import ConversationDetailSidebar from './components/ConversationDetailSidebar';
 
 function Conversation() {
@@ -41,19 +40,12 @@ function Conversation() {
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
-  // Load conversations on component mount using useCallOnce
-  useCallOnce('conversation/getConversations', () => {
-    if (agentId) {
-      dispatch(getConversations(agentId, rowsPerPage));
-    }
-  });
-
-  // Watch for agentId changes and load conversations when it becomes available
+  // Load conversations on component mount and when agentId changes
   useEffect(() => {
-    if (agentId && conversations.length === 0 && !loading) {
+    if (agentId && !loading) {
       dispatch(getConversations(agentId, rowsPerPage));
     }
-  }, [agentId, conversations.length, loading, dispatch, rowsPerPage]);
+  }, [agentId, dispatch, rowsPerPage]); // Removed conversations.length and loading from dependencies
 
   // Handle load more conversations - append mode
   const handleLoadMore = () => {
@@ -224,7 +216,9 @@ function Conversation() {
                         </TableCell>
                         <TableCell>
                           <Chip
-                            label={conversation.call_successful || 'Unknown'}
+                            label={conversation.call_successful === "unknown" ? 
+                              "Ongoing" : conversation.call_successful || "-"
+                            }
                             color={getStatusColor(conversation.call_successful)}
                             size="small"
                             variant="outlined"
@@ -237,7 +231,7 @@ function Conversation() {
                             whiteSpace: 'nowrap',
                             color: '#6b7280'
                           }}>
-                            {conversation.call_summary_title || 'No title'}
+                            {conversation.call_summary_title || '-'}
                           </Typography>
                         </TableCell>
                       </TableRow>
@@ -271,38 +265,38 @@ function Conversation() {
             </Table>
           </TableContainer>
 
-          {/* Load More Button */}
-          {pagination.hasMore && conversations.length > 0 && (
-            <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
-              <Button
-                variant="outlined"
-                onClick={handleLoadMore}
-                disabled={loadingMore}
-                sx={{
-                  borderColor: '#6b7280',
-                  color: '#6b7280',
-                  '&:hover': {
-                    borderColor: '#374151',
-                    backgroundColor: '#f9fafb',
-                  }
-                }}
-              >
-                {loadingMore ? 'Loading...' : 'Load More'}
-              </Button>
-              <Typography variant="body2" sx={{ color: '#9ca3af', mt: 1 }}>
-                Total shown: {conversations.length}
-              </Typography>
-            </Box>
-          )}
+                     {/* Load More Button */}
+           {agentId && pagination.hasMore && conversations.length > 0 && (
+             <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
+               <Button
+                 variant="outlined"
+                 onClick={handleLoadMore}
+                 disabled={loadingMore}
+                 sx={{
+                   borderColor: '#6b7280',
+                   color: '#6b7280',
+                   '&:hover': {
+                     borderColor: '#374151',
+                     backgroundColor: '#f9fafb',
+                   }
+                 }}
+               >
+                 {loadingMore ? 'Loading...' : 'Load More'}
+               </Button>
+               <Typography variant="body2" sx={{ color: '#9ca3af', mt: 1 }}>
+                 Total shown: {conversations.length}
+               </Typography>
+             </Box>
+           )}
 
-          {/* Total count when there is no more data */}
-          {!pagination.hasMore && conversations.length > 0 && (
-            <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
-              <Typography variant="body2" sx={{ color: '#9ca3af' }}>
-                Total shown: {conversations.length}
-              </Typography>
-            </Box>
-          )}
+           {/* Total count when there is no more data */}
+           {agentId && !pagination.hasMore && conversations.length > 0 && (
+             <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
+               <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+                 Total shown: {conversations.length}
+               </Typography>
+             </Box>
+           )}
         </Paper>
       </Box>
 

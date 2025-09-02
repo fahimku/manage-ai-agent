@@ -4,7 +4,7 @@ import { Search as SearchIcon } from '@mui/icons-material';
 
 function SearchBar({ searchTerm, setSearchTerm, filteredCount, totalCount }) {
   return (
-    <Box sx={{ mb: 3 }}>
+    <Box sx={{ mb: 3, mt: -4}}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography variant="body2" sx={{ color: '#6b7280' }}>
           {searchTerm ? `${filteredCount} of ${totalCount} documents` : `${totalCount} documents`}

@@ -176,8 +176,6 @@ export const getWidgetColor = () => async (dispatch) => {
     const response = await api.get('widgetColors/getColour');
     
     if (response.data.success) {
-      console.log('API Response:', response.data);
-      console.log('Dispatching payload:', response.data);
       dispatch({ 
         type: GET_WIDGET_COLOR_SUCCESS, 
         payload: response.data
