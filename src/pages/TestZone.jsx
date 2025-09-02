@@ -10,21 +10,27 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import useCallOnce from '../hooks/useCallOnce';
 import { checkShopifyConnection } from '../redux/actions/shopifyActions';
+import { getWidgetColor } from '../redux/actions/widgetActions';
 
 function TestZone() {
   const dispatch = useDispatch();
   const { isConnected, stores, raw } = useSelector((s) => s.shopify);
-
+  const { widgetColor: reduxWidgetColor } = useSelector((s) => s.widget);
   // Kick off required data loads once
   useCallOnce('shopify/getUserDataWithStores', () => {
     dispatch(checkShopifyConnection());
   }, [dispatch]);
 
+   // Load widget color on component mount using useCallOnce
+   useCallOnce('ecommerce/getWidgetColor', () => {
+    dispatch(getWidgetColor());
+  });
+
   // Derive parameters from state
   const agentId = raw?.data?.user?.agentId || '';
   const domain = stores?.[0]?.storeUrl || '';
   const accessToken = raw?.data?.shopifyStores?.[0]?.accessToken || stores?.[0]?.accessToken || '';
-  const widgetColor = '#d67900';
+  const widgetColor = reduxWidgetColor || '#d67900';
 
   // Build the script text for display
   // const scriptText = useMemo(() => (
@@ -59,7 +65,7 @@ function TestZone() {
             agentId: agentId,
             domain: domain,
             accessToken: accessToken,
-            color: widgetColor
+            themeColor: widgetColor
           });
           container.dataset.widgetInit = '1';
 
