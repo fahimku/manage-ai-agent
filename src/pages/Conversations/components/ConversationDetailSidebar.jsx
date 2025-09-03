@@ -294,9 +294,15 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                       Call status
                     </Typography>
                     <Chip
-                      label={conversationDetails.status || conversationDetails.analysis?.call_successful || 'Unknown'}
+                      label={
+                        conversationDetails?.status === "done" && conversationDetails?.analysis?.call_successful  === "unknown" ?
+                        "Unknown" :
+                        conversationDetails?.status === "done" && conversationDetails?.analysis?.call_successful  === "success" ?
+                        "Success" :
+                        "-"
+                      }
                       color={statusInfo.color}
-                      icon={statusInfo.icon}
+                      // icon={statusInfo.icon}
                       size="small"
                       variant="outlined"
                     />
