@@ -465,7 +465,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                         Connection duration
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
-                        {formatDuration(conversationDetails.metadata?.call_duration_secs)}
+                        {formatDuration(conversationDetails?.metadata?.call_duration_secs)}
                       </Typography>
                     </Box>
 
@@ -474,7 +474,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                         Credits (call)
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
-                        {conversationDetails.metadata?.charging?.call_charge || 0}
+                        {conversationDetails?.metadata?.charging?.call_charge || 0}
                       </Typography>
                     </Box>
 
@@ -483,7 +483,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                         Credits (LLM)
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
-                        {conversationDetails.metadata?.charging?.llm_charge || 0}
+                        {conversationDetails?.metadata?.charging?.llm_charge || 0}
                       </Typography>
                     </Box>
 
@@ -492,10 +492,10 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                         LLM Cost
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
-                        US${conversationDetails.metadata?.charging?.llm_price || 0} / min
+                        US${(conversationDetails?.metadata?.charging?.llm_price || 0).toFixed(3)} / min
                       </Typography>
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                        Total: US${((conversationDetails.metadata?.charging?.llm_price || 0) * (conversationDetails.metadata?.call_duration_secs || 0) / 60).toFixed(3)}
+                        Total: US${((conversationDetails?.metadata?.charging?.llm_price || 0) * (conversationDetails?.metadata?.call_duration_secs || 0) / 60).toFixed(3)}
                       </Typography>
                     </Box>
 
