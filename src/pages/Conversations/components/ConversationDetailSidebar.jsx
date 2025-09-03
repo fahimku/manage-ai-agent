@@ -327,7 +327,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                       maxHeight: '600px', 
                       overflowY: 'auto', 
                       p: 2,
-                      bgcolor: '#f8fafc',
+                      bgcolor: '#ffffff',
                       borderRadius: 2
                     }}>
                       {conversationDetails.transcript.map((message, index) => {
