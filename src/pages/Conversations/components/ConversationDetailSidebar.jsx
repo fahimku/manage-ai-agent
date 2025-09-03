@@ -338,7 +338,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                             </Typography>
                           </Box>
                           <Typography variant="body1" sx={{ color: '#374151' }}>
-                            {message.original_message || message.message}
+                            {message.original_message || message.message || "Agent is thinking..."}
                           </Typography>
                         </Paper>
                       ))}
