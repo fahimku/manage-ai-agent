@@ -208,7 +208,7 @@ function Dashboard() {
     },
     {
       label: 'Total Cost',
-      value: `$${((webhookData?.processedData?.results[0]?.total_cost_cents || 0) / 100).toFixed(2)}`,
+      value: `$${(webhookData?.processedData?.results[0]?.total_cost_cents || 0).toFixed(2)}`,
       perValue: null,
       perLabel: null,
       icon: MoneyIcon,
