@@ -193,7 +193,7 @@ function Dashboard() {
     {
       label: 'Total Message',
       value:  webhookData?.processedData?.results[0]?.total_messages || 0,
-      perValue: `$${(webhookData?.processedData?.results[0]?.avg_cost_per_message_dollars || 0).toFixed(4)}`,
+      perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
       perLabel: 'per message',
       icon: Message,
       color: '#f59e0b'
@@ -208,7 +208,7 @@ function Dashboard() {
     },
     {
       label: 'Total Cost',
-      value: `$${(webhookData?.processedData?.results[0]?.total_cost_cents || 0).toFixed(2)}`,
+      value: `$${(webhookData?.processedData?.total_cost_cents || 0).toFixed(2)}`,
       perValue: null,
       perLabel: null,
       icon: MoneyIcon,

@@ -489,14 +489,14 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
 
                     <Box sx={{ mb: 3 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
-                        LLM Cost
+                        Total Credits Cost
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
-                        US${(conversationDetails?.metadata?.charging?.llm_price || 0).toFixed(3)} / min
+                        US ${(((conversationDetails?.metadata?.charging?.call_charge+conversationDetails?.metadata?.charging?.llm_charge)*0.000165) || 0).toFixed(3)}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                      {/* <Typography variant="body2" sx={{ color: '#6b7280' }}>
                         Total: US${((conversationDetails?.metadata?.charging?.llm_price || 0) * (conversationDetails?.metadata?.call_duration_secs || 0) / 60).toFixed(3)}
-                      </Typography>
+                      </Typography> */}
                     </Box>
 
                     {/* {conversationDetails.metadata?.termination_reason && (
