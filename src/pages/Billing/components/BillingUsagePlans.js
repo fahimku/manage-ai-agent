@@ -302,7 +302,7 @@ function BillingUsagePlans() {
                   <MoneyIcon sx={{ fontSize: 40, color: '#8b5cf6', mb: 1 }} />
                   <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {/* {Math.round(webhookSummary?.totalDuration / 60)} min */}
-                    {`$${((webhookData?.processedData?.results[0]?.total_cost_cents || 0) / 100).toFixed(2)}`}
+                    {`$${((webhookData?.processedData?.results[0]?.total_cost_cents || 0)).toFixed(4)}`}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Total Cost
