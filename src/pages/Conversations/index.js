@@ -147,6 +147,7 @@ function Conversation() {
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px' }}>S.no</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Date</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Agent</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Duration</TableCell>
@@ -158,7 +159,7 @@ function Conversation() {
               <TableBody>
                 {!agentId ? (
                   <TableRow>
-                    <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
+                    <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                                  <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
                          <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
@@ -173,7 +174,7 @@ function Conversation() {
                 ) : loading && conversations.length === 0 ? (
                   // Initial load - centered spinner
                   <TableRow>
-                    <TableCell colSpan={6} sx={{ textAlign: 'center', py: 8 }}>
+                    <TableCell colSpan={7} sx={{ textAlign: 'center', py: 8 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                         <CircularProgress size={40} sx={{ mb: 2 }} />
                         <Typography variant="body1" sx={{ color: '#6b7280' }}>
@@ -194,6 +195,11 @@ function Conversation() {
                           '&:hover': { backgroundColor: '#f8fafc' }
                         }}
                       >
+                        <TableCell sx={{ textAlign: 'center' }}>
+                          <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500 }}>
+                            {index + 1}
+                          </Typography>
+                        </TableCell>
                         <TableCell>
                           <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
                             {formatDate(conversation.start_time_unix_secs)}
@@ -246,7 +252,7 @@ function Conversation() {
                     {/* Bottom loader when loading more */}
                     {loadingMore && (
                       <TableRow>
-                        <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
+                        <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
                           <CircularProgress size={28} />
                         </TableCell>
                       </TableRow>
@@ -254,7 +260,7 @@ function Conversation() {
                   </>
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
+                    <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                                  <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
                          <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
