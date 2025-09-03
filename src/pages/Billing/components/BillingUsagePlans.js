@@ -349,10 +349,10 @@ function BillingUsagePlans() {
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>Total Credits Cost:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>${totalCreditsCost.toFixed(4)}</Typography>
                     </Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    {/* <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>Agent Zena Service Fee:</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.agentZenaPercentage || 0.00}%</Typography>
-                    </Box>
+                    </Box> */}
                     
 
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
