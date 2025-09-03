@@ -27,6 +27,7 @@ import {
   SkipPrevious as RewindIcon,
   SkipNext as FastForwardIcon,
   Speed as SpeedIcon,
+  SupportAgent as SupportAgentIcon,
 } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
 import { getConversationDetails } from '../../../redux/actions/conversationsActions';
@@ -322,26 +323,88 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                 <TabPanel value={tabValue} index={1}>
                   {/* Transcription */}
                   {conversationDetails.transcript && conversationDetails.transcript.length > 0 ? (
-                    <Box>
-                      {conversationDetails.transcript.map((message, index) => (
-                        <Paper key={index} sx={{ p: 3, mb: 2, bgcolor: '#ffffff' }}>
-                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                            <Typography variant="subtitle2" sx={{ 
-                              fontWeight: 600, 
-                              // color: message.role === 'agent' ? '#3b82f6' : '#10b981',
-                              textTransform: 'capitalize'
+                    <Box sx={{ 
+                      maxHeight: '600px', 
+                      overflowY: 'auto', 
+                      p: 2,
+                      bgcolor: '#f8fafc',
+                      borderRadius: 2
+                    }}>
+                      {conversationDetails.transcript.map((message, index) => {
+                        const isAgent = message.role === 'agent';
+                        return (
+                          (message.original_message || message.message) && (
+                          <Box 
+                            key={index} 
+                            sx={{ 
+                              display: 'flex', 
+                              justifyContent: isAgent ? 'flex-start' : 'flex-end',
+                              mb: 2
+                            }}
+                          >
+                           
+                            <Box sx={{ 
+                              display: 'flex',
+                              flexDirection: isAgent ? 'row' : 'row-reverse',
+                              alignItems: 'flex-start',
+                              gap: 1,
+                              maxWidth: '100%'
                             }}>
-                              {message.role}
-                            </Typography>
-                            <Typography variant="caption" sx={{ color: '#6b7280' }}>
-                              {formatDuration(message.time_in_call_secs)}
-                            </Typography>
+                              {/* Icon outside bubble */}
+                              <Box sx={{ flexShrink: 0, mt: '2px' }}>
+                                {isAgent ? (
+                                  <SupportAgentIcon sx={{ fontSize: 24, color: '#6b7280' }} />
+                                ) : (
+                                  <PersonIcon sx={{ fontSize: 24, color: '#6b7280' }} />
+                                )}
+                              </Box>
+
+                              {/* Message column */}
+                             
+                             
+                             <Box sx={{ 
+                                maxWidth: '100%',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: isAgent ? 'flex-start' : 'flex-end'
+                              }}>
+                                {/* Message bubble */}
+                                <Paper sx={{ 
+                                  p: 2, 
+                                  pb: 3, // space for timestamp in corner
+                                  bgcolor: isAgent ? 'rgba(0, 0, 0, 0.02)' : 'rgba(0, 0, 0, 0.06)',
+                                  borderRadius: isAgent ? '18px 18px 18px 4px' : '18px 18px 4px 18px',
+                                  position: 'relative'
+                                }}>
+                                  <Typography variant="body1" sx={{ 
+                                    color: '#374151',
+                                    lineHeight: 1.5,
+                                    fontSize: '14px',
+                                    whiteSpace: 'pre-wrap',
+                                    wordBreak: 'break-word'
+                                  }}>
+                                    {message.original_message || message.message || "Agent is thinking..."}
+                                  </Typography>
+
+                                  {/* Time in bottom corner inside bubble */}
+                                  <Typography variant="caption" sx={{ 
+                                    position: 'absolute', 
+                                    bottom: 6, 
+                                    right:  8,
+                                    left: 'auto',
+                                    color: '#9ca3af'
+                                  }}>
+                                    {formatDuration(message.time_in_call_secs)}
+                                  </Typography>
+                                </Paper>
+                              </Box>
+                            
+                            </Box>
+                            
                           </Box>
-                          <Typography variant="body1" sx={{ color: '#374151' }}>
-                            {message.original_message || message.message || "Agent is thinking..."}
-                          </Typography>
-                        </Paper>
-                      ))}
+                        )
+                        );
+                      })}
                     </Box>
                   ) : (
                     <Paper sx={{ p: 3, bgcolor: '#ffffff' }}>
