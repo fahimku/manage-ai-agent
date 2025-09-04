@@ -72,6 +72,7 @@ function Widget() {
   
   // Return email state
   const [returnEmail, setReturnEmail] = useState(user?.returnEmail || '');
+  const [emailError, setEmailError] = useState('');
 
   // Sync local widget color with Redux state
   useEffect(() => {
@@ -99,6 +100,7 @@ function Widget() {
   useEffect(() => {
     if (user?.returnEmail !== undefined) {
       setReturnEmail(user.returnEmail);
+      setEmailError(''); // Clear any existing error when syncing with user data
     }
   }, [user?.returnEmail]);
 
@@ -272,9 +274,34 @@ function Widget() {
     dispatch(saveTermsAndConditions(termCondition));
   };
 
+  // Email validation function
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  // Handle email change with validation
+  const handleEmailChange = (e) => {
+    const value = e.target.value;
+    setReturnEmail(value);
+    
+    if (value === '') {
+      setEmailError('');
+    } else if (!validateEmail(value)) {
+      setEmailError('Please enter a valid email address');
+    } else {
+      setEmailError('');
+    }
+  };
+
+  // Check if email is valid and not empty
+  const isEmailValid = returnEmail.trim() !== '' && validateEmail(returnEmail) && !emailError;
+
   // Handle save return email
   const handleSaveReturnEmail = () => {
-    dispatch(saveReturnEmail(returnEmail));
+    if (isEmailValid) {
+      dispatch(saveReturnEmail(returnEmail));
+    }
   };
 
   return (
@@ -502,10 +529,12 @@ function Widget() {
                label="Return Email"
                type="email"
                value={returnEmail}
-               onChange={(e) => setReturnEmail(e.target.value)}
+               onChange={handleEmailChange}
                placeholder="Enter return email address"
                variant="outlined"
                size="small"
+               error={!!emailError}
+               helperText={emailError}
                sx={{
                  '& .MuiOutlinedInput-root': {
                    fontSize: '14px'
@@ -516,7 +545,7 @@ function Widget() {
              <Button
                variant="contained"
                onClick={handleSaveReturnEmail}
-               disabled={savingTerms}
+               disabled={savingTerms || !isEmailValid}
                sx={{
                  backgroundColor: '#374151',
                  color: '#ffffff',
@@ -527,10 +556,11 @@ function Widget() {
                  fontSize: '14px',
                  fontWeight: 600,
                  '&:hover': {
-                   backgroundColor: '#1f2937'
+                   backgroundColor: isEmailValid ? '#1f2937' : '#9ca3af'
                  },
                  '&:disabled': {
                    backgroundColor: '#9ca3af',
+                   borderColor: '#9ca3af',
                    cursor: 'not-allowed'
                  }
                }}
