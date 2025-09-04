@@ -202,14 +202,6 @@ function Dashboard() {
       color: '#10b981'
     },
     {
-      label: 'Total Credit',
-      value:  webhookData?.processedData?.results[0]?.totalCharges || 0,
-      perValue: null,
-      perLabel: null,
-      icon: Token,
-      color: '#555'
-    },
-    {
       label: 'Total Message',
       value:  webhookData?.processedData?.results[0]?.total_messages || 0,
       perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
@@ -224,6 +216,14 @@ function Dashboard() {
       perLabel: 'per minute',
       icon: Timer,
       color: '#8b5cf6'
+    },
+    {
+      label: 'Total Credit',
+      value:  webhookData?.processedData?.results[0]?.totalCharges || 0,
+      perValue: null,
+      perLabel: null,
+      icon: Token,
+      color: '#555'
     },
     {
       label: 'Total Cost',

@@ -240,33 +240,14 @@ function BillingUsagePlans() {
                   textAlign: 'center'
                 }}>
                   <PhoneIcon sx={{ fontSize: 40, color: '#10b981', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {webhookData?.processedData?.results[0]?.total_conversation || 0}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Conversations
                   </Typography>
                 </Paper>
-              </Grid>
-
-              <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-                <Paper sx={{ 
-                  p: 3,
-                  border: '1px solid #e5e7eb',
-                  borderRadius: 2,
-                  boxShadow: 'none',
-                  backgroundColor: '#ffffff',
-                  textAlign: 'center'
-                }}>
-                  <Message sx={{ fontSize: 40, color: '#555', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookData?.processedData?.results[0]?.totalCharges || 0}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                    Total Credit
-                  </Typography>
-                </Paper>
-              </Grid>
+              </Grid>    
               
               <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                 <Paper sx={{ 
@@ -278,7 +259,7 @@ function BillingUsagePlans() {
                   textAlign: 'center'
                 }}>
                   <Message sx={{ fontSize: 40, color: '#f59e0b', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {webhookData?.processedData?.results[0]?.total_messages || 0}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
@@ -297,7 +278,7 @@ function BillingUsagePlans() {
                   textAlign: 'center'
                 }}>
                   <Timer sx={{ fontSize: 40, color: '#8b5cf6', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {formatDuration(webhookData?.processedData?.results[0]?.total_call_duration_secs)}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
@@ -315,8 +296,27 @@ function BillingUsagePlans() {
                   backgroundColor: '#ffffff',
                   textAlign: 'center'
                 }}>
+                  <Message sx={{ fontSize: 40, color: '#555', mb: 1 }} />
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                    {webhookData?.processedData?.results[0]?.totalCharges || 0}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Total Credit
+                  </Typography>
+                </Paper>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+                <Paper sx={{ 
+                  p: 3,
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 2,
+                  boxShadow: 'none',
+                  backgroundColor: '#ffffff',
+                  textAlign: 'center'
+                }}>
                   <MoneyIcon sx={{ fontSize: 40, color: '#ef4444', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {`$${((webhookData?.processedData?.total_cost_cents || 0)).toFixed(2)}`}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
