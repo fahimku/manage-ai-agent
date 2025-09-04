@@ -36,7 +36,7 @@ function Conversation() {
   const agentId = user?.agentId;
 
   // Local state
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
@@ -110,7 +110,11 @@ function Conversation() {
 
   return (
     <Layout>
-      <Box sx={{ maxWidth: 1200, mt: 3, px: 2 }}>
+      <Box sx={{ 
+        // maxWidth: 1200, 
+        mt: 3,
+         px: 2 
+         }}>
         {/* Header */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Box>
@@ -143,17 +147,17 @@ function Conversation() {
 
         {/* Conversations Table */}
         <Paper sx={{ width: '100%', overflow: 'hidden' }}>
-          <TableContainer sx={{ maxHeight: 600 }}>
+          <TableContainer sx={{ maxHeight: 500 }}>
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px' }}>S.no</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Date</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Agent</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Duration</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Messages</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc' }}>Title</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px', py: 1 }}>S.no</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Date</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Agent</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Duration</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -195,32 +199,32 @@ function Conversation() {
                           '&:hover': { backgroundColor: '#f8fafc' }
                         }}
                       >
-                        <TableCell sx={{ textAlign: 'center' }}>
+                        <TableCell sx={{ textAlign: 'center', py: 1 }}>
                           <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500 }}>
                             {index + 1}
                           </Typography>
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ py: 1 }}>
                           <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
                             {formatDate(conversation.start_time_unix_secs)}
                           </Typography>
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ py: 1 }}>
                           <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
                             {conversation.agent_name || 'Unknown Agent'}
                           </Typography>
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ py: 1 }}>
                           <Typography variant="body2" sx={{ color: '#6b7280' }}>
                             {formatDuration(conversation.call_duration_secs)}
                           </Typography>
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ py: 1 }}>
                           <Typography variant="body2" sx={{ color: '#6b7280' }}>
                             {conversation.message_count || 0}
                           </Typography>
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ py: 1 }}>
                           <Chip
                             label={
                               conversation?.status === "in-progress" && conversation?.call_successful === "unknown" ? 
@@ -236,7 +240,7 @@ function Conversation() {
                             variant="outlined"
                           />
                         </TableCell>
-                        <TableCell sx={{ maxWidth: 300 }}>
+                        <TableCell sx={{ maxWidth: 300, py: 1 }}>
                           <Typography variant="body2" sx={{ 
                             overflow: 'hidden', 
                             textOverflow: 'ellipsis', 

@@ -300,6 +300,8 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                         "Unknown" :
                         conversationDetails?.status === "done" && conversationDetails?.analysis?.call_successful  === "success" ?
                         "Success" :
+                        conversationDetails?.status === "in-progress" ?
+                        "Ongoing" :
                         "-"
                       }
                       color={statusInfo.color}
