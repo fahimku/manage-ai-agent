@@ -6,6 +6,11 @@ export const GET_CONVERSATIONS_REQUEST = 'GET_CONVERSATIONS_REQUEST';
 export const GET_CONVERSATIONS_SUCCESS = 'GET_CONVERSATIONS_SUCCESS';
 export const GET_CONVERSATIONS_FAILURE = 'GET_CONVERSATIONS_FAILURE';
 
+// New: Conversation list (page/limit) types
+export const GET_CONVERSATION_LIST_REQUEST = 'GET_CONVERSATION_LIST_REQUEST';
+export const GET_CONVERSATION_LIST_SUCCESS = 'GET_CONVERSATION_LIST_SUCCESS';
+export const GET_CONVERSATION_LIST_FAILURE = 'GET_CONVERSATION_LIST_FAILURE';
+
 export const GET_CONVERSATION_DETAILS_REQUEST = 'GET_CONVERSATION_DETAILS_REQUEST';
 export const GET_CONVERSATION_DETAILS_SUCCESS = 'GET_CONVERSATION_DETAILS_SUCCESS';
 export const GET_CONVERSATION_DETAILS_FAILURE = 'GET_CONVERSATION_DETAILS_FAILURE';
@@ -35,6 +40,29 @@ export const getConversations = (agentId, limit = 10, nextCursor = null) => asyn
     console.error('Failed to fetch conversations:', error);
     dispatch({ type: GET_CONVERSATIONS_FAILURE, error: 'Failed to fetch conversations', meta: { append } });
     showError('Failed to fetch conversations');
+  }
+};
+
+// New: Get conversations via page/limit list API
+export const getConversationList = (limit = 50, page = 1) => async (dispatch) => {
+  const append = page > 1;
+  dispatch({ type: GET_CONVERSATION_LIST_REQUEST, meta: { append } });
+  try {
+    const response = await api.get('conversations/getConversationList', {
+      params: { limit, page }
+    });
+    const success = response?.data?.success === undefined ? true : response.data.success;
+    if (success) {
+      dispatch({ type: GET_CONVERSATION_LIST_SUCCESS, payload: response.data, meta: { append, limit, page } });
+    } else {
+      const message = response?.data?.message || 'Failed to fetch conversation list';
+      dispatch({ type: GET_CONVERSATION_LIST_FAILURE, error: message, meta: { append } });
+      showError(message);
+    }
+  } catch (error) {
+    console.error('Failed to fetch conversation list:', error);
+    dispatch({ type: GET_CONVERSATION_LIST_FAILURE, error: 'Failed to fetch conversation list', meta: { append } });
+    // showError('Failed to fetch conversation list');
   }
 };
 

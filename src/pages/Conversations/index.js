@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Layout from '../../Components/Layout';
 import {
   Box,
@@ -13,52 +13,56 @@ import {
   Paper,
   CircularProgress,
   Chip,
+  TablePagination,
 } from '@mui/material';
 import {
   Forum as ForumIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { getConversations } from '../../redux/actions/conversationsActions';
+import { getConversationList } from '../../redux/actions/conversationsActions';
 import ConversationDetailSidebar from './components/ConversationDetailSidebar';
+import useCallOnce from '../../hooks/useCallOnce';
 
 function Conversation() {
   const dispatch = useDispatch();
   const { 
     conversations, 
     loading, 
-    loadingMore,
     pagination 
   } = useSelector((state) => state.conversations);
 
-  // Get agentId from auth state
-  const { user } = useSelector((state) => state.auth);
-  const agentId = user?.agentId;
-
   // Local state
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
-  // Load conversations on component mount and when agentId changes
-  useEffect(() => {
-    if (agentId && !loading) {
-      dispatch(getConversations(agentId, rowsPerPage));
+  // Load conversations on component mount - use useCallOnce to prevent double API calls
+  useCallOnce('conversations-initial-load', () => {
+    if (!loading) {
+      dispatch(getConversationList(rowsPerPage, 1));
     }
-  }, [agentId, dispatch, rowsPerPage]); // Removed conversations.length and loading from dependencies
+  }, [dispatch, rowsPerPage, loading]);
 
-  // Handle load more conversations - append mode
-  const handleLoadMore = () => {
-    if (agentId && pagination.hasMore && pagination.nextCursor && !loadingMore) {
-      dispatch(getConversations(agentId, rowsPerPage, pagination.nextCursor));
-    }
+  // Handle page change
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+    dispatch(getConversationList(rowsPerPage, newPage + 1));
+  };
+
+  // Handle rows per page change
+  const handleChangeRowsPerPage = (event) => {
+    const newRowsPerPage = parseInt(event.target.value, 10);
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+    dispatch(getConversationList(newRowsPerPage, 1));
   };
 
   // Handle refresh button click - reset mode
   const handleRefresh = () => {
-    if (agentId) {
-      dispatch(getConversations(agentId, rowsPerPage));
-    }
+    setPage(0);
+    dispatch(getConversationList(rowsPerPage, 1));
   };
 
   // Handle row click to open sidebar
@@ -73,10 +77,19 @@ function Conversation() {
     setSelectedConversationId(null);
   };
 
-  // Format date from Unix timestamp
-  const formatDate = (unixTimestamp) => {
-    if (!unixTimestamp) return 'N/A';
-    const date = new Date(unixTimestamp * 1000);
+  // Format date from ISO string or Unix timestamp
+  const formatDate = (dateValue) => {
+    if (!dateValue) return 'N/A';
+    
+    let date;
+    if (typeof dateValue === 'string') {
+      // Handle ISO string from created_at
+      date = new Date(dateValue);
+    } else {
+      // Handle Unix timestamp from metadata.start_time_unix_secs
+      date = new Date(dateValue * 1000);
+    }
+    
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -130,7 +143,7 @@ function Conversation() {
               variant="outlined"
               startIcon={<RefreshIcon />}
               onClick={handleRefresh}
-              disabled={loading || !agentId}
+              disabled={loading}
               sx={{
                 borderColor: '#6b7280',
                 color: '#6b7280',
@@ -147,13 +160,13 @@ function Conversation() {
 
         {/* Conversations Table */}
         <Paper sx={{ width: '100%', overflow: 'hidden' }}>
-          <TableContainer sx={{ maxHeight: 500 }}>
+          <TableContainer>
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px', py: 1 }}>S.no</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Date</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Agent</TableCell>
+                  {/* <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Agent</TableCell> */}
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Duration</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
@@ -161,21 +174,7 @@ function Conversation() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {!agentId ? (
-                  <TableRow>
-                    <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
-                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                                                 <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
-                         <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
-                           No Agent ID Available
-                         </Typography>
-                        <Typography variant="body2" sx={{ color: '#9ca3af' }}>
-                          Please sign in to view your conversations
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ) : loading ? (
+                {loading ? (
                   // Initial load - centered spinner
                   <TableRow>
                     <TableCell colSpan={7} sx={{ textAlign: 'center', py: 8, height: 400 }}>
@@ -188,88 +187,78 @@ function Conversation() {
                     </TableCell>
                   </TableRow>
                 ) : conversations.length > 0 ? (
-                  <>
-                    {conversations.map((conversation, index) => (
-                      <TableRow 
-                        key={conversation.conversation_id || `${index}`} 
-                        hover 
-                        onClick={() => handleRowClick(conversation.conversation_id)}
-                        sx={{ 
-                          cursor: 'pointer',
-                          '&:hover': { backgroundColor: '#f8fafc' }
-                        }}
-                      >
-                        <TableCell sx={{ textAlign: 'center', py: 1 }}>
-                          <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500 }}>
-                            {index + 1}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1 }}>
-                          <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                            {formatDate(conversation.start_time_unix_secs)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1 }}>
-                          <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                            {conversation.agent_name || 'Unknown Agent'}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1 }}>
-                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                            {formatDuration(conversation.call_duration_secs)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1 }}>
-                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                            {conversation.message_count || 0}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1 }}>
-                          <Chip
-                            label={
-                              conversation?.status === "in-progress" && conversation?.call_successful === "unknown" ? 
-                              "Ongoing" : 
-                              conversation?.status === "done" && conversation?.call_successful === "unknown" ? 
-                              "Unknown" :
-                              conversation?.status === "done" && conversation?.call_successful === "success" ? 
-                              "Success" :
-                              "-"
-                            }
-                            color={getStatusColor(conversation?.call_successful)}
-                            size="small"
-                            variant="outlined"
-                          />
-                        </TableCell>
-                        <TableCell sx={{ maxWidth: 300, py: 1 }}>
-                          <Typography variant="body2" sx={{ 
-                            overflow: 'hidden', 
-                            textOverflow: 'ellipsis', 
-                            whiteSpace: 'nowrap',
-                            color: '#6b7280'
-                          }}>
-                            {conversation.call_summary_title || '-'}
-                          </Typography>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-
-                    {/* Bottom loader when loading more */}
-                    {loadingMore && (
-                      <TableRow>
-                        <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
-                          <CircularProgress size={28} />
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </>
+                  conversations.map((conversation, index) => (
+                    <TableRow 
+                      key={conversation.conversation_id || `${index}`} 
+                      hover 
+                      onClick={() => handleRowClick(conversation.conversation_id)}
+                      sx={{ 
+                        cursor: 'pointer',
+                        '&:hover': { backgroundColor: '#f8fafc' }
+                      }}
+                    >
+                      <TableCell sx={{ textAlign: 'center', py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500 }}>
+                          {page * rowsPerPage + index + 1}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
+                          {formatDate(conversation.created_at || conversation.metadata?.start_time_unix_secs)}
+                        </Typography>
+                      </TableCell>
+                      {/* <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
+                          {conversation.agentId || 'Unknown Agent'}
+                        </Typography>
+                      </TableCell> */}
+                      <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                          {formatDuration(conversation.call_duration_secs || conversation.metadata?.call_duration_secs)}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                          {conversation.msg || conversation.message_count || 0}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 1 }}>
+                        <Chip
+                          label={
+                            conversation?.analysis?.call_successful
+                            // conversation?.call_successful === false ? 
+                            // "Failed" : 
+                            // conversation?.call_successful === true ? 
+                            // "Success" :
+                            // conversation?.analysis?.call_successful === "success" ?
+                            // "Success" :
+                            // "Unknown"
+                          }
+                          color={getStatusColor(conversation?.analysis?.call_successful)}
+                          size="small"
+                          variant="outlined"
+                        />
+                      </TableCell>
+                      <TableCell sx={{ maxWidth: 300, py: 1 }}>
+                        <Typography variant="body2" sx={{ 
+                          overflow: 'hidden', 
+                          textOverflow: 'ellipsis', 
+                          whiteSpace: 'nowrap',
+                          color: '#6b7280'
+                        }}>
+                          {conversation.call_summary_title || conversation?.analysis?.call_summary_title || '-'}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ))
                 ) : (
                   <TableRow>
                     <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                                                 <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
-                         <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
-                           No conversations found
-                         </Typography>
+                        <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
+                        <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
+                          No conversations found
+                        </Typography>
                         <Typography variant="body2" sx={{ color: '#9ca3af' }}>
                           Conversations will appear here when available
                         </Typography>
@@ -281,38 +270,30 @@ function Conversation() {
             </Table>
           </TableContainer>
 
-                     {/* Load More Button */}
-           {agentId && pagination.hasMore && conversations.length > 0 && (
-             <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
-               <Button
-                 variant="outlined"
-                 onClick={handleLoadMore}
-                 disabled={loadingMore}
-                 sx={{
-                   borderColor: '#6b7280',
-                   color: '#6b7280',
-                   '&:hover': {
-                     borderColor: '#374151',
-                     backgroundColor: '#f9fafb',
-                   }
-                 }}
-               >
-                 {loadingMore ? 'Loading...' : 'Load More'}
-               </Button>
-               <Typography variant="body2" sx={{ color: '#9ca3af', mt: 1 }}>
-                 Total shown: {conversations.length}
-               </Typography>
-             </Box>
-           )}
-
-           {/* Total count when there is no more data */}
-           {agentId && !pagination.hasMore && conversations.length > 0 && (
-             <Box sx={{ p: 3, textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
-               <Typography variant="body2" sx={{ color: '#9ca3af' }}>
-                 Total shown: {conversations.length}
-               </Typography>
-             </Box>
-           )}
+          {/* Material-UI TablePagination */}
+          <TablePagination
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            component="div"
+            count={pagination.totalCount || 0}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+            sx={{
+              borderTop: '1px solid #e5e7eb',
+              '& .MuiTablePagination-toolbar': {
+                paddingLeft: 2,
+                paddingRight: 2,
+              },
+              '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                fontSize: '0.875rem',
+                color: '#6b7280',
+              },
+              '& .MuiTablePagination-select': {
+                fontSize: '0.875rem',
+              }
+            }}
+          />
         </Paper>
       </Box>
 

@@ -5,6 +5,9 @@ import {
   GET_CONVERSATION_DETAILS_REQUEST,
   GET_CONVERSATION_DETAILS_SUCCESS,
   GET_CONVERSATION_DETAILS_FAILURE,
+  GET_CONVERSATION_LIST_REQUEST,
+  GET_CONVERSATION_LIST_SUCCESS,
+  GET_CONVERSATION_LIST_FAILURE,
 } from '../actions/conversationsActions';
 
 const initialState = {
@@ -15,7 +18,9 @@ const initialState = {
   pagination: {
     nextCursor: null,
     hasMore: false,
-    totalConversations: 0
+    totalConversations: 0,
+    page: 1,
+    limit: 50
   },
   conversationDetails: null,
   detailsLoading: false,
@@ -33,6 +38,48 @@ const conversationsReducer = (state = initialState, action) => {
         error: null,
       };
     }
+
+    // Page/limit list API
+    case GET_CONVERSATION_LIST_REQUEST: {
+      const append = action.meta?.append;
+      return {
+        ...state,
+        loading: append ? state.loading : true,
+        loadingMore: append ? true : false,
+        error: null,
+      };
+    }
+
+    case GET_CONVERSATION_LIST_SUCCESS: {
+      const newItems = action.payload?.data?.conversations || [];
+      const paginationData = action.payload?.data?.pagination || {};
+      return {
+        ...state,
+        loading: false,
+        loadingMore: false,
+        conversations: newItems,
+        pagination: {
+          ...state.pagination,
+          page: paginationData.currentPage || 1,
+          limit: paginationData.limit || 10,
+          hasMore: paginationData.hasNextPage || false,
+          totalConversations: paginationData.totalCount || 0,
+          totalCount: paginationData.totalCount || 0,
+          totalPages: paginationData.totalPages || 0,
+          currentPage: paginationData.currentPage || 1,
+          nextCursor: null,
+        },
+        error: null,
+      };
+    }
+
+    case GET_CONVERSATION_LIST_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        loadingMore: false,
+        error: action.error,
+      };
 
     case GET_CONVERSATIONS_SUCCESS: {
       const newItems = action.payload.data?.conversations || [];
