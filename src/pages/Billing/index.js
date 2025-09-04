@@ -42,7 +42,7 @@ function Billing() {
 
   return (
     <Layout>
-      <Box sx={{ maxWidth: 1200, mt: 3, px: { xs: 0, sm: 2 } }}>
+      <Box sx={{mt: 3, px: { xs: 0, sm: 2 } }}>
         {/* Header */}
         <Box sx={{ mb: 3, px: { xs: 2, sm: 0 } }}>
           <Typography variant="h5" sx={{ 

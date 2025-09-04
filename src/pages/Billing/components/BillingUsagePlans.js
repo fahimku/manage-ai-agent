@@ -230,7 +230,7 @@ function BillingUsagePlans() {
         {webhookSummary && webhookData && !loading && (
           <>
             <Grid container spacing={3} sx={{ mb: 3 }}>
-              <Grid size={{ xs: 12, md: 3 }}>
+              <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                 <Paper sx={{ 
                   p: 3,
                   border: '1px solid #e5e7eb',
@@ -240,17 +240,16 @@ function BillingUsagePlans() {
                   textAlign: 'center'
                 }}>
                   <PhoneIcon sx={{ fontSize: 40, color: '#10b981', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {/* {webhookSummary?.totalWebhooks.toLocaleString()} */}
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {webhookData?.processedData?.results[0]?.total_conversation || 0}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Conversations
                   </Typography>
                 </Paper>
-              </Grid>
+              </Grid>    
               
-              <Grid size={{ xs: 12, md: 3 }}>
+              <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                 <Paper sx={{ 
                   p: 3,
                   border: '1px solid #e5e7eb',
@@ -260,17 +259,16 @@ function BillingUsagePlans() {
                   textAlign: 'center'
                 }}>
                   <Message sx={{ fontSize: 40, color: '#f59e0b', mb: 1 }} />
-                                     <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                     {/* {webhookSummary?.totalCost.toLocaleString()} */}
-                     {webhookData?.processedData?.results[0]?.total_messages || 0}
-                   </Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                    {webhookData?.processedData?.results[0]?.total_messages || 0}
+                  </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Total Message
                   </Typography>
                 </Paper>
               </Grid>
               
-              <Grid size={{ xs: 12, md: 3 }}>
+              <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                 <Paper sx={{ 
                   p: 3,
                   border: '1px solid #e5e7eb',
@@ -280,8 +278,7 @@ function BillingUsagePlans() {
                   textAlign: 'center'
                 }}>
                   <Timer sx={{ fontSize: 40, color: '#8b5cf6', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {/* {Math.round(webhookSummary?.totalDuration / 60)} min */}
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {formatDuration(webhookData?.processedData?.results[0]?.total_call_duration_secs)}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
@@ -290,7 +287,7 @@ function BillingUsagePlans() {
                 </Paper>
               </Grid>
 
-              <Grid size={{ xs: 12, md: 3 }}>
+              <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                 <Paper sx={{ 
                   p: 3,
                   border: '1px solid #e5e7eb',
@@ -299,9 +296,27 @@ function BillingUsagePlans() {
                   backgroundColor: '#ffffff',
                   textAlign: 'center'
                 }}>
-                  <MoneyIcon sx={{ fontSize: 40, color: '#8b5cf6', mb: 1 }} />
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {/* {Math.round(webhookSummary?.totalDuration / 60)} min */}
+                  <Message sx={{ fontSize: 40, color: '#555', mb: 1 }} />
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                    {webhookData?.processedData?.results[0]?.totalCharges || 0}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Total Credit
+                  </Typography>
+                </Paper>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+                <Paper sx={{ 
+                  p: 3,
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 2,
+                  boxShadow: 'none',
+                  backgroundColor: '#ffffff',
+                  textAlign: 'center'
+                }}>
+                  <MoneyIcon sx={{ fontSize: 40, color: '#ef4444', mb: 1 }} />
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
                     {`$${((webhookData?.processedData?.total_cost_cents || 0)).toFixed(2)}`}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
