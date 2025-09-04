@@ -34,7 +34,7 @@ import {
   Palette as PaletteIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { getSuggestedQuestions, createSuggestedQuestion, updateSuggestedQuestion, deleteSuggestedQuestion, getWidgetColor, saveWidgetColor } from '../redux/actions/widgetActions';
+import { getSuggestedQuestions, createSuggestedQuestion, updateSuggestedQuestion, deleteSuggestedQuestion, getWidgetColor, saveWidgetColor, saveTermsAndConditions, saveReturnEmail } from '../redux/actions/widgetActions';
 // import LinearLoading from '../Components/reuse/LinearLoading';
 import useCallOnce from '../hooks/useCallOnce';
 
@@ -46,8 +46,10 @@ function Widget() {
     creating, 
     pagination,
     widgetColor: reduxWidgetColor,
-    widgetColorLoading
+    widgetColorLoading,
+    savingTerms
   } = useSelector((state) => state.widget);
+  const user = useSelector((state) => state?.auth?.user);
 
 
 
@@ -64,6 +66,12 @@ function Widget() {
   
   // Color selection state
   const [widgetColor, setWidgetColor] = useState(reduxWidgetColor || '#d67900');
+  
+  // Terms and conditions state
+  const [termCondition, setTermCondition] = useState(user?.termCondition || '');
+  
+  // Return email state
+  const [returnEmail, setReturnEmail] = useState(user?.returnEmail || '');
 
   // Sync local widget color with Redux state
   useEffect(() => {
@@ -79,6 +87,20 @@ function Widget() {
       setWidgetColor(reduxWidgetColor);
     }
   }, []); // Empty dependency array - runs only once on mount
+
+  // Sync termCondition with user data
+  useEffect(() => {
+    if (user?.termCondition !== undefined) {
+      setTermCondition(user.termCondition);
+    }
+  }, [user?.termCondition]);
+
+  // Sync returnEmail with user data
+  useEffect(() => {
+    if (user?.returnEmail !== undefined) {
+      setReturnEmail(user.returnEmail);
+    }
+  }, [user?.returnEmail]);
 
 
 
@@ -245,6 +267,16 @@ function Widget() {
     }
   };
 
+  // Handle save terms and conditions
+  const handleSaveTerms = () => {
+    dispatch(saveTermsAndConditions(termCondition));
+  };
+
+  // Handle save return email
+  const handleSaveReturnEmail = () => {
+    dispatch(saveReturnEmail(returnEmail));
+  };
+
   return (
     <Layout>
       <Box sx={{ maxWidth: 1200, mt: 3, px: 2 }}>
@@ -277,7 +309,7 @@ function Widget() {
            </Box>
          </Box>
 
-                          {/* Color Selection Box */}
+          {/* Color Selection Box */}
          <Paper sx={{ 
            width: '100%', 
            mb: 3, 
@@ -436,6 +468,166 @@ function Widget() {
                   </Button>
                 </Box>
              </Box>
+           </Box>
+         </Paper>
+
+         {/* Return Email Section */}
+         <Paper sx={{ 
+           width: '100%', 
+           mb: 3, 
+           p: 3,
+           borderRadius: 2,
+           boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+         }}>
+           {/* Return Email Heading */}
+           <Typography variant="body2" sx={{ 
+             fontSize: '16px',
+             fontWeight: 600 
+           }}>
+             Return Email
+           </Typography>
+           
+           <Typography variant="body2" sx={{ 
+             color: '#6b7280', 
+             mb: 2, 
+             fontSize: '14px'
+           }}>
+             Set the email address for return communications.
+           </Typography>
+           
+           {/* Email Input and Save Button */}
+           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+             <TextField
+               fullWidth
+               label="Return Email"
+               type="email"
+               value={returnEmail}
+               onChange={(e) => setReturnEmail(e.target.value)}
+               placeholder="Enter return email address"
+               variant="outlined"
+               size="small"
+               sx={{
+                 '& .MuiOutlinedInput-root': {
+                   fontSize: '14px'
+                 }
+               }}
+             />
+             
+             <Button
+               variant="contained"
+               onClick={handleSaveReturnEmail}
+               disabled={savingTerms}
+               sx={{
+                 backgroundColor: '#374151',
+                 color: '#ffffff',
+                 borderRadius: '8px',
+                 px: 3,
+                 py: 0.5,
+                 textTransform: 'none',
+                 fontSize: '14px',
+                 fontWeight: 600,
+                 '&:hover': {
+                   backgroundColor: '#1f2937'
+                 },
+                 '&:disabled': {
+                   backgroundColor: '#9ca3af',
+                   cursor: 'not-allowed'
+                 }
+               }}
+             >
+               {savingTerms ? 'Saving...' : 'Save'}
+             </Button>
+           </Box>
+         </Paper>
+
+         {/* Terms and Conditions Section */}
+         <Paper sx={{ 
+           width: '100%', 
+           mb: 3, 
+           p: 3,
+           borderRadius: 2,
+           boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+         }}>
+           {/* Terms and Conditions Heading */}
+           <Typography variant="body2" sx={{ 
+             fontSize: '16px',
+             fontWeight: 600 
+           }}>
+             Terms and conditions
+           </Typography>
+           
+           <Typography variant="body2" sx={{ 
+             color: '#6b7280', 
+             mb: 2, 
+             fontSize: '14px'
+           }}>
+             Require the caller to accept your terms and conditions before initiating a call.
+           </Typography>
+           
+           {/* Terms Content Box */}
+           <Box sx={{ 
+             backgroundColor: '#ffffff',
+             border: '1px solid #e5e7eb',
+             borderRadius: '8px',
+            //  p: 2,
+             mb: 2
+           }}>
+             {/* <Typography variant="body2" sx={{ 
+               mb: 1, 
+               fontSize: '14px',
+               fontWeight: 500,
+               color: '#374151'
+             }}>
+               Terms content
+             </Typography> */}
+             
+             <TextField
+               fullWidth
+               multiline
+               rows={3}
+               value={termCondition}
+               onChange={(e) => setTermCondition(e.target.value)}
+               placeholder='Example:
+#### Terms and conditions
+By clicking &quot;Accept,&quot; you agree to our [terms](www.example.com/terms).'
+               variant="outlined"
+               sx={{
+                 '& .MuiOutlinedInput-root': {
+                   fontSize: '14px',
+                   '& fieldset': {
+                     border: 'none'
+                   }
+                 }
+               }}
+             />
+           </Box>
+           
+           {/* Save Button */}
+           <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+             <Button
+               variant="contained"
+               onClick={handleSaveTerms}
+               disabled={savingTerms}
+               sx={{
+                 backgroundColor: '#374151',
+                 color: '#ffffff',
+                 borderRadius: '8px',
+                 px: 3,
+                 py: 0.5,
+                 textTransform: 'none',
+                 fontSize: '14px',
+                 fontWeight: 600,
+                 '&:hover': {
+                   backgroundColor: '#1f2937'
+                 },
+                 '&:disabled': {
+                   backgroundColor: '#9ca3af',
+                   cursor: 'not-allowed'
+                 }
+               }}
+             >
+               {savingTerms ? 'Saving...' : 'Save'}
+             </Button>
            </Box>
          </Paper>
 

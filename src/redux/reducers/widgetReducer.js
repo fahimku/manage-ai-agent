@@ -17,6 +17,9 @@ import {
   SAVE_WIDGET_COLOR_REQUEST,
   SAVE_WIDGET_COLOR_SUCCESS,
   SAVE_WIDGET_COLOR_FAILURE,
+  SAVE_TERMS_CONDITIONS_REQUEST,
+  SAVE_TERMS_CONDITIONS_SUCCESS,
+  SAVE_TERMS_CONDITIONS_FAILURE,
 } from '../actions/widgetActions';
 
 const initialState = {
@@ -26,6 +29,7 @@ const initialState = {
   error: null,
   widgetColor: '#d67900', // Default widget color
   widgetColorLoading: false,
+  savingTerms: false,
   pagination: {
     currentPage: 1,
     totalPages: 1,
@@ -168,6 +172,27 @@ const widgetReducer = (state = initialState, action) => {
       return {
         ...state,
         widgetColorLoading: false,
+        error: action.error,
+      };
+
+    case SAVE_TERMS_CONDITIONS_REQUEST:
+      return {
+        ...state,
+        savingTerms: true,
+        error: null,
+      };
+
+    case SAVE_TERMS_CONDITIONS_SUCCESS:
+      return {
+        ...state,
+        savingTerms: false,
+        error: null,
+      };
+
+    case SAVE_TERMS_CONDITIONS_FAILURE:
+      return {
+        ...state,
+        savingTerms: false,
         error: action.error,
       };
 

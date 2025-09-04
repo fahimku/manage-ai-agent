@@ -1,5 +1,6 @@
 import { showError, showSuccess } from '../../Components/reuse/Toast';
 import api from '../../api/axios';
+import { validateToken } from './validateAction';
 
 // Action Types
 export const GET_SUGGESTED_QUESTIONS_REQUEST = 'GET_SUGGESTED_QUESTIONS_REQUEST';
@@ -25,6 +26,10 @@ export const GET_WIDGET_COLOR_FAILURE = 'GET_WIDGET_COLOR_FAILURE';
 export const SAVE_WIDGET_COLOR_REQUEST = 'SAVE_WIDGET_COLOR_REQUEST';
 export const SAVE_WIDGET_COLOR_SUCCESS = 'SAVE_WIDGET_COLOR_SUCCESS';
 export const SAVE_WIDGET_COLOR_FAILURE = 'SAVE_WIDGET_COLOR_FAILURE';
+
+export const SAVE_TERMS_CONDITIONS_REQUEST = 'SAVE_TERMS_CONDITIONS_REQUEST';
+export const SAVE_TERMS_CONDITIONS_SUCCESS = 'SAVE_TERMS_CONDITIONS_SUCCESS';
+export const SAVE_TERMS_CONDITIONS_FAILURE = 'SAVE_TERMS_CONDITIONS_FAILURE';
 
 // Action Creators
 export const getSuggestedQuestions = (page = 1, limit = 25) => async (dispatch) => {
@@ -223,5 +228,69 @@ export const saveWidgetColor = (color) => async (dispatch) => {
       error: 'Failed to save widget color' 
     });
     showError('Failed to save widget color');
+  }
+};
+
+export const saveTermsAndConditions = (termCondition) => async (dispatch) => {
+  dispatch({ type: SAVE_TERMS_CONDITIONS_REQUEST });
+  
+  try {
+    const response = await api.put('widgetColors/updateUserSettings', { termCondition });
+    
+    if (response.data.success) {
+      dispatch({ 
+        type: SAVE_TERMS_CONDITIONS_SUCCESS, 
+        payload: { termCondition }
+      });
+      showSuccess(response?.data?.message || 'Terms and conditions saved successfully!');
+      
+      // Validate token to update auth state with new user data
+      await dispatch(validateToken());
+    } else {
+      dispatch({ 
+        type: SAVE_TERMS_CONDITIONS_FAILURE, 
+        error: response.data.message || 'Failed to save terms and conditions' 
+      });
+      showError(response.data.message || 'Failed to save terms and conditions');
+    }
+  } catch (error) {
+    console.error('Failed to save terms and conditions:', error);
+    dispatch({ 
+      type: SAVE_TERMS_CONDITIONS_FAILURE, 
+      error: 'Failed to save terms and conditions' 
+    });
+    showError('Failed to save terms and conditions');
+  }
+};
+
+export const saveReturnEmail = (returnEmail) => async (dispatch) => {
+  dispatch({ type: SAVE_TERMS_CONDITIONS_REQUEST });
+  
+  try {
+    const response = await api.put('widgetColors/updateUserSettings', { returnEmail });
+    
+    if (response.data.success) {
+      dispatch({ 
+        type: SAVE_TERMS_CONDITIONS_SUCCESS, 
+        payload: { returnEmail }
+      });
+      showSuccess(response?.data?.message || 'Return email saved successfully!');
+      
+      // Validate token to update auth state with new user data
+      await dispatch(validateToken());
+    } else {
+      dispatch({ 
+        type: SAVE_TERMS_CONDITIONS_FAILURE, 
+        error: response.data.message || 'Failed to save return email' 
+      });
+      showError(response.data.message || 'Failed to save return email');
+    }
+  } catch (error) {
+    console.error('Failed to save return email:', error);
+    dispatch({ 
+      type: SAVE_TERMS_CONDITIONS_FAILURE, 
+      error: 'Failed to save return email' 
+    });
+    showError('Failed to save return email');
   }
 };
