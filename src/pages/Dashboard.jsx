@@ -32,6 +32,17 @@ function Dashboard() {
     dispatch(getWebhookData());
   });
   
+  // Function to get formatted date
+  const getFormattedDate = () => {
+    const now = new Date();
+    return now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
   // Function to get greeting based on current time
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -191,6 +202,14 @@ function Dashboard() {
       color: '#10b981'
     },
     {
+      label: 'Total Credit',
+      value:  webhookData?.processedData?.results[0]?.totalCharges || 0,
+      perValue: null,
+      perLabel: null,
+      icon: Token,
+      color: '#555'
+    },
+    {
       label: 'Total Message',
       value:  webhookData?.processedData?.results[0]?.total_messages || 0,
       perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
@@ -220,7 +239,7 @@ function Dashboard() {
 
   return (
     <Layout>
-      <Box sx={{ maxWidth: 1200, mt: { xs: 2, sm: 3 }, px: { xs: 1, sm: 2 } }}>
+      <Box sx={{ mt: { xs: 2, sm: 3 }, px: { xs: 1, sm: 2 } }}>
         {/* Header Section */}
         <Box sx={{ mb: { xs: 3, sm: 4 }, px: { xs: 1, sm: 0 } }}>
           <Typography 
@@ -233,6 +252,18 @@ function Dashboard() {
             }}
           >
             My Workspace
+          </Typography>
+          <Typography 
+            variant="body2" 
+            sx={{ 
+              color: '#111827',
+              fontWeight: 600,
+              fontSize: { xs: '12px', sm: '14px', md: '16px' },
+              mt: { xs: 0.25, sm: 0.5, md: 1 },
+              fontFamily: FONT_FAMILY
+            }}
+          >
+            {getFormattedDate()}
           </Typography>
           <Typography 
             variant="h4" 
@@ -249,134 +280,147 @@ function Dashboard() {
 
         {/* Metric Cards Section */}
         <Box sx={{ mb: { xs: 3, sm: 4 }, px: { xs: 1, sm: 0 } }}>
-          <Box sx={{ 
-            overflowX: 'auto',
-            '&::-webkit-scrollbar': {
-              height: '6px'
-            },
-            '&::-webkit-scrollbar-track': {
-              backgroundColor: '#f3f4f6'
-            },
-            '&::-webkit-scrollbar-thumb': {
-              backgroundColor: '#d1d5db',
-              borderRadius: '3px'
-            }
-          }}>
-            <Grid 
-              container 
-              spacing={{ xs: 1, sm: 2 }} 
-              sx={{ 
-                // minWidth: { xs: '100vw', sm: 'auto' },
-                // px: { xs: 1, sm: 0 },
-                // pb: 1
-              }}
-            >
-              {metrics.map((metric, index) => {
-                const IconComponent = metric.icon;
-                return (
-                  <Grid 
-                    size={{ xs: 12, sm: 6, md: 3 }} 
-                    key={index}
-                    sx={{ 
-                      // minWidth: { xs: 'calc(100vw - 32px)', sm: 'auto' },
-                      // width: { xs: 'calc(100vw - 32px)', sm: 'auto' }
-                    }}
-                  >
-                    <Card 
-                      sx={{ 
-                        height: '100%',
-                        border: '1px solid #e5e7eb',
-                        borderRadius: 2,
-                        boxShadow: 'none',
-                        backgroundColor: '#ffffff',
-                        '&:hover': {
-                          borderColor: '#d1d5db',
-                          boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)'
-                        }
-                      }}
+            <Box sx={{ 
+              overflowX: 'auto',
+              '&::-webkit-scrollbar': {
+                height: '6px'
+              },
+              '&::-webkit-scrollbar-track': {
+                backgroundColor: '#f3f4f6'
+              },
+              '&::-webkit-scrollbar-thumb': {
+                backgroundColor: '#d1d5db',
+                borderRadius: '3px'
+              }
+            }}>
+              <Grid 
+                container 
+                spacing={{ xs: 1, sm: 2 }} 
+              >
+                {metrics.map((metric, index) => {
+                  const IconComponent = metric.icon;
+                  return (
+                    <Grid 
+                      size={{ xs: 12, sm: 6, md: 2.4 }} 
+                      key={index}
                     >
-                      <CardContent sx={{ p: { xs: 1.5, sm: 2 }, position: 'relative' }}>
-                        {/* Icon */}
-                        <Box sx={{ 
-                          display: 'flex', 
-                          justifyContent: 'center', 
-                          mb: 1 
-                        }}>
-                          <IconComponent sx={{ 
-                            fontSize: { xs: 24, sm: 28 }, 
-                            color: metric.color 
-                          }} />
-                        </Box>
-                        
-                        {/* Metric Label */}
-                        <Typography 
-                          variant="body2" 
-                          sx={{ 
-                            color: '#6b7280',
-                            fontSize: { xs: '11px', sm: '12px', md: '13px' },
-                            mb: { xs: 0.75, sm: 1 },
-                            fontWeight: 500,
-                            fontFamily: FONT_FAMILY,
-                            textAlign: 'center'
-                          }}
-                        >
-                          {metric.label}
-                        </Typography>
-                        
-                        {/* Metric Value */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
+                      <Card 
+                        sx={{ 
+                          height: '100%',
+                          border: '1px solid #e5e7eb',
+                          borderRadius: 2,
+                          boxShadow: 'none',
+                          backgroundColor: '#ffffff',
+                          '&:hover': {
+                            borderColor: '#d1d5db',
+                            boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)'
+                          }
+                        }}
+                      >
+                        <CardContent sx={{ p: { xs: 1.5, sm: 2 }, position: 'relative' }}>
+                          {/* Icon */}
+                          <Box sx={{ 
+                            display: 'flex', 
+                            justifyContent: 'center', 
+                            mb: 1 
+                          }}>
+                            <IconComponent sx={{ 
+                              fontSize: { xs: 24, sm: 28 }, 
+                              color: metric.color 
+                            }} />
+                          </Box>
+                          
+                          {/* Metric Label */}
                           <Typography 
-                            variant="h5" 
+                            variant="body2" 
                             sx={{ 
-                              fontWeight: 700,
-                              color: '#111827',
-                              fontSize: { xs: '1.1rem', sm: '1.25rem', md: '1.5rem' },
-                              fontFamily: FONT_FAMILY
+                              color: '#6b7280',
+                              fontSize: { xs: '11px', sm: '12px', md: '13px' },
+                              mb: { xs: 0.75, sm: 1 },
+                              fontWeight: 500,
+                              fontFamily: FONT_FAMILY,
+                              textAlign: 'center'
                             }}
                           >
-                            {metric.value}
+                            {metric.label}
                           </Typography>
                           
-                          {/* Per Value */}
-                          {metric.perValue && (
-                            <Box sx={{ 
-                              display: 'flex', 
-                              flexDirection: 'column', 
-                              alignItems: 'center',
-                              gap: 0.25
-                            }}>
+                          {/* Metric Value */}
+                          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
+                            {loading ? (
+                              <Box sx={{ 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                justifyContent: 'center',
+                                minHeight: { xs: '1.5rem', sm: '1.75rem', md: '2.25rem' }
+                              }}>
+                                <CircularProgress size={20} sx={{ color: metric.color }} />
+                              </Box>
+                            ) : (
                               <Typography 
-                                variant="body2" 
+                                variant="h5" 
                                 sx={{ 
-                                  fontWeight: 600,
-                                  color: metric.color,
-                                  fontSize: { xs: '10px', sm: '11px', md: '12px' },
+                                  fontWeight: 700,
+                                  color: '#111827',
+                                  fontSize: { xs: '1.1rem', sm: '1.25rem', md: '1.5rem' },
                                   fontFamily: FONT_FAMILY
                                 }}
                               >
-                                {metric.perValue}
+                                {metric.value}
                               </Typography>
-                              <Typography 
-                                variant="caption" 
-                                sx={{ 
-                                  color: '#9ca3af',
-                                  fontSize: { xs: '9px', sm: '10px' },
-                                  fontFamily: FONT_FAMILY,
-                                  textAlign: 'center'
-                                }}
-                              >
-                                {metric.perLabel}
-                              </Typography>
-                            </Box>
-                          )}
-                        </Box>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                );
-              })}
-            </Grid>
-          </Box>
+                            )}
+                            
+                            {/* Per Value */}
+                            {metric.perValue && (
+                              <Box sx={{ 
+                                display: 'flex', 
+                                flexDirection: 'column', 
+                                alignItems: 'center',
+                                gap: 0.25
+                              }}>
+                                {loading ? (
+                                  <Box sx={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center', 
+                                    justifyContent: 'center',
+                                    minHeight: '1rem'
+                                  }}>
+                                    <CircularProgress size={12} sx={{ color: metric.color }} />
+                                  </Box>
+                                ) : (
+                                  <Typography 
+                                    variant="body2" 
+                                    sx={{ 
+                                      fontWeight: 600,
+                                      color: metric.color,
+                                      fontSize: { xs: '10px', sm: '11px', md: '12px' },
+                                      fontFamily: FONT_FAMILY
+                                    }}
+                                  >
+                                    {metric.perValue}
+                                  </Typography>
+                                )}
+                                <Typography 
+                                  variant="caption" 
+                                  sx={{ 
+                                    color: '#9ca3af',
+                                    fontSize: { xs: '9px', sm: '10px' },
+                                    fontFamily: FONT_FAMILY,
+                                    textAlign: 'center'
+                                  }}
+                                >
+                                  {metric.perLabel}
+                                </Typography>
+                              </Box>
+                            )}
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  );
+                })}
+              </Grid>
+            </Box>
         </Box>
 
         {/* Main Content Area */}
