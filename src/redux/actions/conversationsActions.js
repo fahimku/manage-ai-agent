@@ -44,12 +44,26 @@ export const getConversations = (agentId, limit = 10, nextCursor = null) => asyn
 };
 
 // New: Get conversations via page/limit list API
-export const getConversationList = (limit = 50, page = 1) => async (dispatch) => {
+export const getConversationList = (limit = 50, page = 1, filters = {}) => async (dispatch) => {
   const append = page > 1;
   dispatch({ type: GET_CONVERSATION_LIST_REQUEST, meta: { append } });
   try {
+    const params = { 
+      limit, 
+      page,
+      ...filters
+    };
+    
+    // Convert date objects to ISO strings if they exist
+    if (filters.fromDate) {
+      params.fromDate = filters.fromDate instanceof Date ? filters.fromDate.toISOString() : filters.fromDate;
+    }
+    if (filters.toDate) {
+      params.toDate = filters.toDate instanceof Date ? filters.toDate.toISOString() : filters.toDate;
+    }
+    
     const response = await api.get('conversations/getConversationList', {
-      params: { limit, page }
+      params
     });
     const success = response?.data?.success === undefined ? true : response.data.success;
     if (success) {
@@ -62,7 +76,7 @@ export const getConversationList = (limit = 50, page = 1) => async (dispatch) =>
   } catch (error) {
     console.error('Failed to fetch conversation list:', error);
     dispatch({ type: GET_CONVERSATION_LIST_FAILURE, error: 'Failed to fetch conversation list', meta: { append } });
-    // showError('Failed to fetch conversation list');
+    showError('Failed to fetch conversation list');
   }
 };
 

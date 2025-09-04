@@ -14,10 +14,18 @@ import {
   CircularProgress,
   Chip,
   TablePagination,
+  TextField,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Grid,
 } from '@mui/material';
 import {
   Forum as ForumIcon,
   Refresh as RefreshIcon,
+  FilterList as FilterIcon,
+  Clear as ClearIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getConversationList } from '../../redux/actions/conversationsActions';
@@ -38,17 +46,25 @@ function Conversation() {
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
+  // Filter state
+  const [filters, setFilters] = useState({
+    fromDate: null,
+    toDate: null,
+    call_summary_title: null,
+    call_successful: ''
+  });
+  
   // Load conversations on component mount - use useCallOnce to prevent double API calls
   useCallOnce('conversations-initial-load', () => {
     if (!loading) {
-      dispatch(getConversationList(rowsPerPage, 1));
+      dispatch(getConversationList(rowsPerPage, 1, filters));
     }
   }, [dispatch, rowsPerPage, loading]);
 
   // Handle page change
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
-    dispatch(getConversationList(rowsPerPage, newPage + 1));
+    dispatch(getConversationList(rowsPerPage, newPage + 1, filters));
   };
 
   // Handle rows per page change
@@ -56,13 +72,40 @@ function Conversation() {
     const newRowsPerPage = parseInt(event.target.value, 10);
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-    dispatch(getConversationList(newRowsPerPage, 1));
+    dispatch(getConversationList(newRowsPerPage, 1, filters));
   };
 
   // Handle refresh button click - reset mode
   const handleRefresh = () => {
     setPage(0);
-    dispatch(getConversationList(rowsPerPage, 1));
+    dispatch(getConversationList(rowsPerPage, 1, filters));
+  };
+
+  // Handle filter change
+  const handleFilterChange = (field, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  // Handle filter search
+  const handleFilterSearch = () => {
+    setPage(0);
+    dispatch(getConversationList(rowsPerPage, 1, filters));
+  };
+
+  // Handle filter reset
+  const handleFilterReset = () => {
+    const resetFilters = {
+      fromDate: null,
+      toDate: null,
+      call_summary_title: null,
+      call_successful: ''
+    };
+    setFilters(resetFilters);
+    setPage(0);
+    dispatch(getConversationList(rowsPerPage, 1, resetFilters));
   };
 
   // Handle row click to open sidebar
@@ -83,19 +126,21 @@ function Conversation() {
     
     let date;
     if (typeof dateValue === 'string') {
-      // Handle ISO string from created_at
+      // Handle ISO string from created_at - ensure it's treated as UTC
       date = new Date(dateValue);
     } else {
       // Handle Unix timestamp from metadata.start_time_unix_secs
       date = new Date(dateValue * 1000);
     }
     
+    // Format as UTC to avoid timezone conversion issues
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: 'UTC'
     });
   };
 
@@ -138,7 +183,7 @@ function Conversation() {
               View your AI agent conversations
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 2 }}>
+          {/* <Box sx={{ display: 'flex', gap: 2 }}>
             <Button
               variant="outlined"
               startIcon={<RefreshIcon />}
@@ -155,8 +200,123 @@ function Conversation() {
             >
               Refresh
             </Button>
-          </Box>
+          </Box> */}
         </Box>
+
+        {/* Filter Section */}
+        <Paper sx={{ p: 2, mb: 3 }}>
+          <Grid container spacing={2} alignItems="center">
+            {/* From Date */}
+            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+              <TextField
+                fullWidth
+                label="From Date"
+                type="date"
+                placeholder="Select Date"
+                value={filters.fromDate || ''}
+                onChange={(e) => handleFilterChange('fromDate', e.target.value || null)}
+                InputLabelProps={{ shrink: true }}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
+                }}
+              />
+            </Grid>
+
+            {/* To Date */}
+            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+              <TextField
+                fullWidth
+                label="To Date"
+                type="date"
+                placeholder="Select Date"
+                value={filters.toDate || ''}
+                onChange={(e) => handleFilterChange('toDate', e.target.value || null)}
+                InputLabelProps={{ shrink: true }}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
+                }}
+              />
+            </Grid>
+
+            {/* Call Summary Title */}
+            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+              <TextField
+                fullWidth
+                label="Title"
+                placeholder="Enter title"
+                value={filters.call_summary_title || ''}
+                onChange={(e) => handleFilterChange('call_summary_title', e.target.value || null)}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
+                }}
+              />
+            </Grid>
+
+            {/* Call Successful Status */}
+            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+              <FormControl fullWidth size="small">
+                <InputLabel sx={{ fontSize: '0.875rem' }}>Status</InputLabel>
+                <Select
+                  value={filters.call_successful || ''}
+                  onChange={(e) => handleFilterChange('call_successful', e.target.value || null)}
+                  label="Status"
+                  sx={{
+                    fontSize: '0.875rem',
+                  }}
+                >
+                  {/* <MenuItem value="">All</MenuItem> */}
+                  <MenuItem value="success">Success</MenuItem>
+                  <MenuItem value="unknown">Unknown</MenuItem>
+                  {/* <MenuItem value="in-progress">In Progress</MenuItem> */}
+                </Select>
+              </FormControl>
+            </Grid>
+
+            {/* Action Buttons */}
+            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                <Button
+                  variant="contained"
+                  startIcon={<FilterIcon />}
+                  onClick={handleFilterSearch}
+                  disabled={loading}
+                  size="small"
+                 
+                >
+                  Filter
+                </Button>
+                <Button
+                  variant="outlined"
+                  startIcon={<ClearIcon />}
+                  onClick={handleFilterReset}
+                  disabled={loading}
+                  size="small"
+                  sx={{
+                    borderColor: '#6b7280',
+                    color: '#6b7280',
+                    '&:hover': {
+                      borderColor: '#374151',
+                      backgroundColor: '#f9fafb',
+                    },
+                    fontSize: '0.875rem',
+                    px: 2
+                  }}
+                >
+                  Reset
+                </Button>
+              </Box>
+            </Grid>
+          </Grid>
+        </Paper>
 
         {/* Conversations Table */}
         <Paper sx={{ width: '100%', overflow: 'hidden' }}>
@@ -204,7 +364,7 @@ function Conversation() {
                       </TableCell>
                       <TableCell sx={{ py: 1 }}>
                         <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                          {formatDate(conversation.created_at || conversation.metadata?.start_time_unix_secs)}
+                          {formatDate(conversation?.created_at)}
                         </Typography>
                       </TableCell>
                       {/* <TableCell sx={{ py: 1 }}>
