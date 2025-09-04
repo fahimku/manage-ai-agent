@@ -45,7 +45,7 @@ function EcommerceSetup() {
             agentId: '${agentId}',
             domain: "${domain}",
             accessToken: "${accessToken}",
-            color: '${widgetColor}'
+            themeColor: '${widgetColor}'
         });
     });
 </script>`);
@@ -252,7 +252,7 @@ function EcommerceSetup() {
             agentId: '${agentId}',
             domain: "${domain}",
             accessToken: "${accessToken}",
-            color: '${widgetColor}'
+            themeColor: '${widgetColor}'
         });
     });
 </script>`}

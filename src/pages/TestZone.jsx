@@ -4,26 +4,33 @@ import {
   Typography, 
   Box,
   Card,
-  CardContent
+  CardContent,
+  Button
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import useCallOnce from '../hooks/useCallOnce';
 import { checkShopifyConnection } from '../redux/actions/shopifyActions';
+import { getWidgetColor } from '../redux/actions/widgetActions';
 
 function TestZone() {
   const dispatch = useDispatch();
   const { isConnected, stores, raw } = useSelector((s) => s.shopify);
-
+  const { widgetColor: reduxWidgetColor } = useSelector((s) => s.widget);
   // Kick off required data loads once
   useCallOnce('shopify/getUserDataWithStores', () => {
     dispatch(checkShopifyConnection());
   }, [dispatch]);
 
+   // Load widget color on component mount using useCallOnce
+   useCallOnce('ecommerce/getWidgetColor', () => {
+    dispatch(getWidgetColor());
+  });
+
   // Derive parameters from state
   const agentId = raw?.data?.user?.agentId || '';
   const domain = stores?.[0]?.storeUrl || '';
   const accessToken = raw?.data?.shopifyStores?.[0]?.accessToken || stores?.[0]?.accessToken || '';
-  const widgetColor = '#d67900';
+  const widgetColor = reduxWidgetColor || '#d67900';
 
   // Build the script text for display
   // const scriptText = useMemo(() => (
@@ -58,7 +65,7 @@ function TestZone() {
             agentId: agentId,
             domain: domain,
             accessToken: accessToken,
-            color: widgetColor
+            themeColor: widgetColor
           });
           container.dataset.widgetInit = '1';
 
@@ -187,7 +194,22 @@ function TestZone() {
               Test Zone - Experiment with new features and functionality.
             </Typography> */}
             <Typography variant="body2" sx={{ color: '#6b7280', mt: 1 }}>
-              Shopify connection: {isConnected ? 'Connected' : 'Not connected'}
+              Shopify connection: 
+              {/* {isConnected ? 'Connected' : 'Not connected'} */}
+              <Button
+                variant="outlined"
+                disableRipple
+                sx={{
+                  borderColor: isConnected ? 'success.main' : 'error.main',
+                  color: isConnected ? 'success.main' : 'error.main',
+                  fontWeight: 700,
+                  px: 2.5,
+                  pointerEvents: 'none',
+                  ml: 1,
+                }}
+              >
+                {isConnected ? 'CONNECTED' : 'NOT CONNECTED'}
+              </Button>
             </Typography>
             {isConnected && agentId && domain && accessToken && (
             <Box sx={{ mt: 2, p: 2, border: '1px dashed #d1d5db', borderRadius: 1, position: 'relative', minHeight: 500 }}>

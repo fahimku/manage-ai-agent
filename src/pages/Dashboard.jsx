@@ -14,7 +14,8 @@ import {
   Token,
   Timer,
   AttachMoney as MoneyIcon,
-  TrendingUp as TrendingUpIcon
+  TrendingUp as TrendingUpIcon,
+  Message
 } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
 import { FONT_FAMILY } from '../Constant';
@@ -63,8 +64,8 @@ function Dashboard() {
       totalWebhooks: webhookArray.length,
       totalCost: 0,
       totalDuration: 0,
-      percredit: webhookData.percredit || 0,
-      agentZenaPercentage: webhookData.agentZenaPercentage || 0
+      percredit: webhookData?.getCosting[0]?.percredit || 0,
+      agentZenaPercentage: webhookData?.getCosting[0]?.agentzenapercent || 0
     };
     
     webhookArray.forEach(webhook => {
@@ -136,9 +137,9 @@ function Dashboard() {
   const webhookSummary = getWebhookSummary();
 
   // Calculate total cost in dollars (same as BillingUsagePlans)
-  const totalCreditsCost = webhookSummary.totalCost * webhookSummary.percredit;
-  const totalZenaCost = (webhookSummary.agentZenaPercentage / 100) * totalCreditsCost;
-  const totalAmount = totalCreditsCost + totalZenaCost;
+  // const totalCreditsCost = webhookSummary.totalCost * webhookSummary.percredit;
+  // const totalZenaCost = (webhookSummary.agentZenaPercentage / 100) * totalCreditsCost;
+  // const totalAmount = totalCreditsCost + totalZenaCost;
 
   // Format duration to rounded minutes with 'min' suffix
   const formatDuration = (seconds) => {
@@ -147,29 +148,69 @@ function Dashboard() {
     return `${minutes} min`;
   };
 
+  console.log(webhookSummary);
+
+  console.log(webhookData,"webhookData");
+  
+
   // Metric cards data with real data from webhook
+  // const metrics = [
+  //   {
+  //     label: 'Conversations',
+  //     value: webhookSummary.totalWebhooks.toLocaleString(),
+  //     icon: PhoneIcon,
+  //     color: '#10b981'
+  //   },
+  //   {
+  //     label: 'Total Credits',
+  //     value: webhookSummary.totalCost.toLocaleString(),
+  //     icon: Token,
+  //     color: '#f59e0b'
+  //   },
+  //   {
+  //     label: 'Total Duration',
+  //     value: formatDuration(webhookSummary.totalDuration),
+  //     icon: Timer,
+  //     color: '#8b5cf6'
+  //   },
+  //   {
+  //     label: 'Total Cost',
+  //     value: `$${totalAmount.toFixed(4)}`,
+  //     icon: MoneyIcon,
+  //     color: '#ef4444'
+  //   }
+  // ];
+
   const metrics = [
     {
       label: 'Conversations',
-      value: webhookSummary.totalWebhooks.toLocaleString(),
+      value: webhookData?.processedData?.results[0]?.total_conversation || 0,
+      perValue: `$${(webhookData?.processedData?.perConversationDollars || 0).toFixed(4)}`,
+      perLabel: 'per conversation',
       icon: PhoneIcon,
       color: '#10b981'
     },
     {
-      label: 'Total Credits',
-      value: webhookSummary.totalCost.toLocaleString(),
-      icon: Token,
+      label: 'Total Message',
+      value:  webhookData?.processedData?.results[0]?.total_messages || 0,
+      perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
+      perLabel: 'per message',
+      icon: Message,
       color: '#f59e0b'
     },
     {
-      label: 'Total Duration',
-      value: formatDuration(webhookSummary.totalDuration),
+      label: 'Total Minutes',
+      value: formatDuration(webhookData?.processedData?.results[0]?.total_call_duration_secs),
+      perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
+      perLabel: 'per minute',
       icon: Timer,
       color: '#8b5cf6'
     },
     {
       label: 'Total Cost',
-      value: `$${totalAmount.toFixed(4)}`,
+      value: `$${(webhookData?.processedData?.total_cost_cents || 0).toFixed(2)}`,
+      perValue: null,
+      perLabel: null,
       icon: MoneyIcon,
       color: '#ef4444'
     }
@@ -283,7 +324,7 @@ function Dashboard() {
                         </Typography>
                         
                         {/* Metric Value */}
-                        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, justifyContent: 'center' }}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
                           <Typography 
                             variant="h5" 
                             sx={{ 
@@ -295,6 +336,39 @@ function Dashboard() {
                           >
                             {metric.value}
                           </Typography>
+                          
+                          {/* Per Value */}
+                          {metric.perValue && (
+                            <Box sx={{ 
+                              display: 'flex', 
+                              flexDirection: 'column', 
+                              alignItems: 'center',
+                              gap: 0.25
+                            }}>
+                              <Typography 
+                                variant="body2" 
+                                sx={{ 
+                                  fontWeight: 600,
+                                  color: metric.color,
+                                  fontSize: { xs: '10px', sm: '11px', md: '12px' },
+                                  fontFamily: FONT_FAMILY
+                                }}
+                              >
+                                {metric.perValue}
+                              </Typography>
+                              <Typography 
+                                variant="caption" 
+                                sx={{ 
+                                  color: '#9ca3af',
+                                  fontSize: { xs: '9px', sm: '10px' },
+                                  fontFamily: FONT_FAMILY,
+                                  textAlign: 'center'
+                                }}
+                              >
+                                {metric.perLabel}
+                              </Typography>
+                            </Box>
+                          )}
                         </Box>
                       </CardContent>
                     </Card>
