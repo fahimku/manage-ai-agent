@@ -167,7 +167,7 @@ function BillingUsagePlans() {
               Your free trial started on <strong>{startDate}</strong> and will expire on <strong>{endDate}</strong>
             </Typography>
             
-            <Box sx={{ 
+            {/* <Box sx={{ 
               display: 'flex', 
               alignItems: 'center', 
               gap: 2,
@@ -201,7 +201,7 @@ function BillingUsagePlans() {
               >
                 Update
               </Button>
-            </Box>
+            </Box> */}
           </Box>
         </Paper>
 

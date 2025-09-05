@@ -1,20 +1,22 @@
-// import React from 'react';
+// import React, { useEffect, useRef } from 'react';
 // import { useDispatch, useSelector } from 'react-redux';
+// import { useLocation } from 'react-router-dom';
 // import { 
 //   Box, 
 //   Typography,
 //   Button,
-//   Paper
+//   Paper,
+//   Alert
 // } from '@mui/material';
 // import { 
 //   CreditCard as CreditCardIcon,
 //   Schedule as ScheduleIcon
 // } from '@mui/icons-material';
 // import { getPaymentMethods, getStripeConnect } from '../../../redux/actions/paymentActions';
-// import useCallOnce from '../../../hooks/useCallOnce';
 
 // function Payment() {
 //   const dispatch = useDispatch();
+//   const location = useLocation();
 //   const { 
 //     paymentMethods, 
 //     stripeConnect, 
@@ -24,18 +26,65 @@
 //     stripeCheckoutUrl 
 //   } = useSelector((state) => state.payment);
 
+//   // Check for Stripe return status
+//   const urlParams = new URLSearchParams(location.search);
+//   const status = urlParams.get('status');
+
+//   // Use refs to track if API calls have been made
+//   const hasFetchedPaymentMethods = useRef(false);
+//   const hasFetchedStripeConnect = useRef(false);
+
 //   // Fetch payment methods on component mount
-//   useCallOnce('getPaymentMethods', async () => {
-//     const result = await dispatch(getPaymentMethods());
-    
-//     // Only fetch Stripe Connect if no payment method exists
-//     if (result && !result.is_payment_method) {
-//       dispatch(getStripeConnect());
+//   useEffect(() => {
+//     if (!hasFetchedPaymentMethods.current) {
+//       hasFetchedPaymentMethods.current = true;
+      
+//       const fetchPaymentData = async () => {
+//         try {
+//           const result = await dispatch(getPaymentMethods());
+          
+//           // Only fetch Stripe Connect if no payment method exists
+//           if (result && !result.is_payment_method && !hasFetchedStripeConnect.current) {
+//             hasFetchedStripeConnect.current = true;
+//             dispatch(getStripeConnect());
+//           }
+//         } catch (error) {
+//           console.error('Error fetching payment data:', error);
+//         }
+//       };
+
+//       fetchPaymentData();
 //     }
 //   }, [dispatch]);
 
+//   // Get status message
+//   const getStatusMessage = () => {
+//     switch (status) {
+//       case 'success':
+//         return { type: 'success', message: 'Payment method added successfully!' };
+//       case 'error':
+//         return { type: 'error', message: 'There was an error adding your payment method. Please try again.' };
+//       case 'return':
+//         return { type: 'info', message: 'You have returned from the payment setup.' };
+//       default:
+//         return null;
+//     }
+//   };
+
+//   const statusMessage = getStatusMessage();
+
 //   return (
 //     <Box sx={{ width: '100%', px: { xs: 0, sm: 0 } }}>
+//       {/* Status Message */}
+//       {statusMessage && (
+//         <Alert 
+//           severity={statusMessage.type} 
+//           sx={{ mb: 3, borderRadius: 2 }}
+//         >
+//           {statusMessage.message}
+//         </Alert>
+//       )}
+
 //       {/* Payment Information Content */}
 //       <Box sx={{ width: '100%' }}>
 //         {/* Payment Method Section */}
@@ -90,10 +139,10 @@
             
 //             <Button
 //               variant="outlined"
-//               disabled={paymentMethodsLoading || stripeConnectLoading}
+//               disabled={paymentMethodsLoading || stripeConnectLoading || !stripeCheckoutUrl}
 //               onClick={() => {
 //                 if (stripeCheckoutUrl) {
-//                   window.open(stripeCheckoutUrl, '_blank');
+//                   window.location.href = stripeCheckoutUrl;
 //                 }
 //               }}
 //               sx={{
@@ -276,24 +325,39 @@
 // export default Payment;
 
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 import { 
   Box, 
   Typography,
   Button,
-  Paper
+  Paper,
+  Alert
 } from '@mui/material';
 import { 
   CreditCard as CreditCardIcon,
   Schedule as ScheduleIcon
 } from '@mui/icons-material';
 import { getPaymentMethods, getStripeConnect } from '../../../redux/actions/paymentActions';
-import useCallOnce from '../../../hooks/useCallOnce';
 
 function Payment() {
+  const dispatch = useDispatch();
+  const location = useLocation();
+  const { 
+    paymentMethods, 
+    stripeConnect, 
+    paymentMethodsLoading, 
+    stripeConnectLoading, 
+    isPaymentMethod, 
+    stripeCheckoutUrl 
+  } = useSelector((state) => state.payment);
+
+
   return (
     <Box sx={{ width: '100%', px: { xs: 0, sm: 0 } }}>
+      
+
       {/* Payment Information Content */}
       <Box sx={{ width: '100%' }}>
         {/* Payment Method Section */}
@@ -345,6 +409,12 @@ function Payment() {
             
             <Button
               variant="outlined"
+              disabled={paymentMethodsLoading || stripeConnectLoading || !stripeCheckoutUrl}
+              onClick={() => {
+                if (stripeCheckoutUrl) {
+                  window.location.href = stripeCheckoutUrl;
+                }
+              }}
               sx={{
                 borderColor: '#111827',
                 color: '#111827',
@@ -367,7 +437,7 @@ function Payment() {
                 }
               }}
             >
-              Add Payment Method
+             Add Payment Method
             </Button>
           </Box>
         </Paper>
