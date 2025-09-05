@@ -127,7 +127,7 @@ function Billing() {
         </TabPanel>
 
         <TabPanel value={tabValue} index={1}>
-          {/* <Payment /> */}
+          <Payment />
         </TabPanel>
       </Box>
     </Layout>

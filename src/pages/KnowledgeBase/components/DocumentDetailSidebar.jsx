@@ -8,6 +8,8 @@ import {
 import { 
   CopyAll as CopyAllIcon,
   OpenInNew as OpenInNewIcon,
+  Language as LanguageIcon,
+  TextFields as TextFieldsIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { resetSelectedKnowledgeBase } from '../../../redux/actions/knowledgeBaseActions';
@@ -17,6 +19,28 @@ import LinearLoading from '../../../Components/reuse/LinearLoading';
 function DocumentDetailSidebar({ open, onClose }) {
   const dispatch = useDispatch();
   const { selectedKnowledgeBase, selectedLoading } = useSelector((state) => state.knowledgeBase);
+
+  const getDocumentIcon = (type) => {
+    switch (type) {
+      case 'url':
+        return <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />;
+      case 'text':
+        return <TextFieldsIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />;
+      default:
+        return <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />;
+    }
+  };
+
+  const getDocumentContent = (item) => {
+    switch (item.type) {
+      case 'url':
+        return item.knowledgeBaseUrl || item.url || 'No URL provided';
+      case 'text':
+        return item.knowledgeBaseText || 'No text content';
+      default:
+        return item.knowledgeBaseUrl || item.url || 'No content provided';
+    }
+  };
 
   const handleClose = () => {
     onClose();
@@ -58,40 +82,44 @@ function DocumentDetailSidebar({ open, onClose }) {
           }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <Box sx={{ flex: 1, pr: 2 }}>
-                <Typography variant="h6" sx={{ 
-                  fontWeight: 600, 
-                  color: '#111827', 
-                  mb: 1,
-                  fontSize: '18px'
-                }}>
-                  {selectedKnowledgeBase.name || 'Document Details'}
-                </Typography>
-                <Box 
-                  component="a"
-                  href={selectedKnowledgeBase.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{ 
-                    color: '#6b7280', 
-                    wordBreak: 'break-all', 
-                    fontSize: '13px',
-                    lineHeight: 1.4,
-                    textDecoration: 'none',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.5,
-                    '&:hover': {
-                      color: '#374151',
-                      textDecoration: 'underline'
-                    }
-                  }}
-                >
-                  <Typography sx={{ fontSize: '13px', lineHeight: 1, display: 'inline' }}>
-                    {selectedKnowledgeBase.url}
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                  {getDocumentIcon(selectedKnowledgeBase.type)}
+                  <Typography variant="h6" sx={{ 
+                    fontWeight: 600, 
+                    color: '#111827', 
+                    fontSize: '18px'
+                  }}>
+                    {selectedKnowledgeBase.name || 'Document Details'}
                   </Typography>
-                  <OpenInNewIcon sx={{ fontSize: '10px', color: '#6b7280', ml: 0.5 }} />
                 </Box>
+                {selectedKnowledgeBase.type === 'url' && getDocumentContent(selectedKnowledgeBase) && (
+                  <Box 
+                    component="a"
+                    href={getDocumentContent(selectedKnowledgeBase)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    sx={{ 
+                      color: '#6b7280', 
+                      wordBreak: 'break-all', 
+                      fontSize: '13px',
+                      lineHeight: 1.4,
+                      textDecoration: 'none',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.5,
+                      '&:hover': {
+                        color: '#374151',
+                        textDecoration: 'underline'
+                      }
+                    }}
+                  >
+                    <Typography sx={{ fontSize: '13px', lineHeight: 1, display: 'inline' }}>
+                      {getDocumentContent(selectedKnowledgeBase)}
+                    </Typography>
+                    <OpenInNewIcon sx={{ fontSize: '10px', color: '#6b7280', ml: 0.5 }} />
+                  </Box>
+                )}
               </Box>
               <IconButton 
                 onClick={handleClose} 
@@ -152,38 +180,65 @@ function DocumentDetailSidebar({ open, onClose }) {
               </Box>
             </Box>
 
-            {/* Extracted Content Section */}
+            {/* Content Section */}
             <Box>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, color: '#111827', fontSize: '16px' }}>
-                URL Content
+                {selectedKnowledgeBase.type === 'url' ? 'URL Content' : 'Text Content'}
               </Typography>
-              <Box 
-                sx={{ 
-                  bgcolor: '#ffffff',
-                  minHeight: '400px',
-                  overflow: 'auto',
-                  px: 2, 
-                  '& h3': {
-                    fontSize: '18px',
-                    fontWeight: 600,
-                    color: '#111827',
-                    mb: 2,
-                    mt: 3
-                  },
-                  '& p': {
-                    fontSize: '14px',
-                    lineHeight: 1.6,
-                    color: '#374151',
-                    mb: 2
-                  },
-                  '& div[data-name]': {
-                    mb: 3
-                  }
-                }}
-                dangerouslySetInnerHTML={{ 
-                  __html: selectedKnowledgeBase.extracted_inner_html || '<p>No content available</p>' 
-                }}
-              />
+              {selectedKnowledgeBase.type === 'url' ? (
+                <Box 
+                  sx={{ 
+                    bgcolor: '#ffffff',
+                    minHeight: '400px',
+                    overflow: 'auto',
+                    px: 2, 
+                    '& h3': {
+                      fontSize: '18px',
+                      fontWeight: 600,
+                      color: '#111827',
+                      mb: 2,
+                      mt: 3
+                    },
+                    '& p': {
+                      fontSize: '14px',
+                      lineHeight: 1.6,
+                      color: '#374151',
+                      mb: 2
+                    },
+                    '& div[data-name]': {
+                      mb: 3
+                    }
+                  }}
+                  dangerouslySetInnerHTML={{ 
+                    __html: selectedKnowledgeBase.extracted_inner_html || '<p>No content available</p>' 
+                  }}
+                />
+              ) : (
+                <Box 
+                  sx={{ 
+                    bgcolor: '#ffffff',
+                    minHeight: '400px',
+                    overflow: 'auto',
+                    px: 2,
+                    py: 2,
+                    border: '1px solid #e5e7eb',
+                    borderRadius: 1
+                  }}
+                >
+                  <Typography 
+                    variant="body1" 
+                    sx={{ 
+                      fontSize: '14px',
+                      lineHeight: 1.6,
+                      color: '#374151',
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word'
+                    }}
+                  >
+                    {getDocumentContent(selectedKnowledgeBase) || 'No text content available'}
+                  </Typography>
+                </Box>
+              )}
             </Box>
           </Box>
         </Box>

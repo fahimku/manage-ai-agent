@@ -1,3 +1,281 @@
+// import React from 'react';
+// import { useDispatch, useSelector } from 'react-redux';
+// import { 
+//   Box, 
+//   Typography,
+//   Button,
+//   Paper
+// } from '@mui/material';
+// import { 
+//   CreditCard as CreditCardIcon,
+//   Schedule as ScheduleIcon
+// } from '@mui/icons-material';
+// import { getPaymentMethods, getStripeConnect } from '../../../redux/actions/paymentActions';
+// import useCallOnce from '../../../hooks/useCallOnce';
+
+// function Payment() {
+//   const dispatch = useDispatch();
+//   const { 
+//     paymentMethods, 
+//     stripeConnect, 
+//     paymentMethodsLoading, 
+//     stripeConnectLoading, 
+//     isPaymentMethod, 
+//     stripeCheckoutUrl 
+//   } = useSelector((state) => state.payment);
+
+//   // Fetch payment methods on component mount
+//   useCallOnce('getPaymentMethods', async () => {
+//     const result = await dispatch(getPaymentMethods());
+    
+//     // Only fetch Stripe Connect if no payment method exists
+//     if (result && !result.is_payment_method) {
+//       dispatch(getStripeConnect());
+//     }
+//   }, [dispatch]);
+
+//   return (
+//     <Box sx={{ width: '100%', px: { xs: 0, sm: 0 } }}>
+//       {/* Payment Information Content */}
+//       <Box sx={{ width: '100%' }}>
+//         {/* Payment Method Section */}
+//         <Paper sx={{ 
+//           p: { xs: 2, sm: 3 }, 
+//           mb: 3,
+//           border: '1px solid #e5e7eb',
+//           borderRadius: 2,
+//           boxShadow: 'none',
+//           backgroundColor: '#ffffff'
+//         }}>
+//           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+//             <CreditCardIcon sx={{ 
+//               fontSize: { xs: 20, sm: 24 }, 
+//               color: '#6b7280', 
+//               mr: 1.5 
+//             }} />
+//             <Typography variant="h6" sx={{ 
+//               fontWeight: 600,
+//               color: '#111827',
+//               fontSize: { xs: '1.1rem', sm: '1.25rem' }
+//             }}>
+//               Payment method
+//             </Typography>
+//           </Box>
+          
+//           <Box sx={{ 
+//             display: 'flex', 
+//             justifyContent: 'space-between', 
+//             alignItems: 'stretch',
+//             flexDirection: { xs: 'column', sm: 'row' },
+//             gap: { xs: 2, sm: 0 }
+//           }}>
+//             <Box sx={{ 
+//               flex: 1,
+//               p: 2,
+//               mr: 2,
+//               backgroundColor: '#f9fafb',
+//               borderRadius: 1,
+//               border: '1px solid #e5e7eb'
+//             }}>
+//               <Typography variant="body2" sx={{ 
+//                 color: '#6b7280',
+//                 fontSize: { xs: '13px', sm: '14px' }
+//               }}>
+//                 {paymentMethodsLoading ? 'Loading payment methods...' : 
+//                  isPaymentMethod && paymentMethods.length > 0 ? 
+//                  `${paymentMethods.length} payment method(s) configured` :
+//                  'No payment method registered on your account'}
+//               </Typography>
+//             </Box>
+            
+//             <Button
+//               variant="outlined"
+//               disabled={paymentMethodsLoading || stripeConnectLoading}
+//               onClick={() => {
+//                 if (stripeCheckoutUrl) {
+//                   window.open(stripeCheckoutUrl, '_blank');
+//                 }
+//               }}
+//               sx={{
+//                 borderColor: '#111827',
+//                 color: '#111827',
+//                 fontWeight: 500,
+//                 textTransform: 'none',
+//                 fontSize: { xs: '13px', sm: '14px' },
+//                 px: { xs: 2, sm: 3 },
+//                 py: { xs: 1, sm: 1.5 },
+//                 borderRadius: 2,
+//                 minWidth: { xs: '100%', sm: 'auto' },
+//                 '&:hover': {
+//                   borderColor: '#374151',
+//                   backgroundColor: '#f9fafb',
+//                   color: '#374151'
+//                 },
+//                 '&:disabled': {
+//                   borderColor: '#d1d5db',
+//                   color: '#9ca3af',
+//                   backgroundColor: '#f9fafb'
+//                 }
+//               }}
+//             >
+//               {paymentMethodsLoading ? 'Loading...' : 
+//                stripeConnectLoading ? 'Preparing checkout...' :
+//                'Add Payment Method'}
+//             </Button>
+//           </Box>
+//         </Paper>
+
+//         {/* Payment Method Details Section */}
+//         {isPaymentMethod && paymentMethods.length > 0 && (
+//           <Paper sx={{ 
+//             p: { xs: 2, sm: 3 }, 
+//             mb: 3,
+//             border: '1px solid #e5e7eb',
+//             borderRadius: 2,
+//             boxShadow: 'none',
+//             backgroundColor: '#ffffff'
+//           }}>
+//             <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+//               <CreditCardIcon sx={{ 
+//                 fontSize: { xs: 20, sm: 24 }, 
+//                 color: '#6b7280', 
+//                 mr: 1.5 
+//               }} />
+//               <Typography variant="h6" sx={{ 
+//                 fontWeight: 600,
+//                 color: '#111827',
+//                 fontSize: { xs: '1.1rem', sm: '1.25rem' }
+//               }}>
+//                 Payment Method Details
+//               </Typography>
+//             </Box>
+            
+//             {paymentMethods.map((method, index) => (
+//               <Box key={method.id || index} sx={{ 
+//                 p: 2,
+//                 backgroundColor: '#f9fafb',
+//                 borderRadius: 1,
+//                 border: '1px solid #e5e7eb',
+//                 mb: index < paymentMethods.length - 1 ? 2 : 0
+//               }}>
+//                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+//                   <Box>
+//                     <Typography variant="body2" sx={{ 
+//                       fontWeight: 600,
+//                       color: '#111827',
+//                       fontSize: { xs: '13px', sm: '14px' }
+//                     }}>
+//                       {method.card?.brand?.toUpperCase()} •••• {method.card?.last4}
+//                     </Typography>
+//                     <Typography variant="body2" sx={{ 
+//                       color: '#6b7280',
+//                       fontSize: { xs: '12px', sm: '13px' }
+//                     }}>
+//                       Expires {method.card?.exp_month}/{method.card?.exp_year}
+//                     </Typography>
+//                     {method.billing_details?.name && (
+//                       <Typography variant="body2" sx={{ 
+//                         color: '#6b7280',
+//                         fontSize: { xs: '12px', sm: '13px' }
+//                       }}>
+//                         {method.billing_details.name}
+//                       </Typography>
+//                     )}
+//                   </Box>
+//                   <Box sx={{ 
+//                     px: 2,
+//                     py: 1,
+//                     backgroundColor: '#10b981',
+//                     borderRadius: 1,
+//                     color: '#ffffff',
+//                     fontSize: { xs: '11px', sm: '12px' },
+//                     fontWeight: 600
+//                   }}>
+//                     ACTIVE
+//                   </Box>
+//                 </Box>
+//               </Box>
+//             ))}
+//           </Paper>
+//         )}
+
+//         {/* Billing Frequency Section */}
+//         {/* <Paper sx={{ 
+//           p: { xs: 2, sm: 3 },
+//           border: '1px solid #e5e7eb',
+//           borderRadius: 2,
+//           boxShadow: 'none',
+//           backgroundColor: '#ffffff'
+//         }}>
+//           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+//             <ScheduleIcon sx={{ 
+//               fontSize: { xs: 20, sm: 24 }, 
+//               color: '#6b7280', 
+//               mr: 1.5 
+//             }} />
+//             <Typography variant="h6" sx={{ 
+//               fontWeight: 600,
+//               color: '#111827',
+//               fontSize: { xs: '1.1rem', sm: '1.25rem' }
+//             }}>
+//               Billing frequency
+//             </Typography>
+//           </Box>
+          
+//           <Box sx={{ 
+//             display: 'flex', 
+//             justifyContent: 'space-between', 
+//             alignItems: 'stretch',
+//             flexDirection: { xs: 'column', sm: 'row' },
+//             gap: { xs: 2, sm: 0 }
+//           }}>
+//             <Box sx={{ 
+//               flex: 1,
+//               p: 2,
+//               mr: 2,
+//               backgroundColor: '#f9fafb',
+//               borderRadius: 1,
+//               border: '1px solid #e5e7eb'
+//             }}>
+//               <Typography variant="body2" sx={{ 
+//                 color: '#6b7280',
+//                 fontSize: { xs: '13px', sm: '14px' }
+//               }}>
+//                 All plans are billed <strong>monthly</strong>
+//               </Typography>
+//             </Box>
+            
+//             <Button
+//               variant="outlined"
+//               sx={{
+//                 borderColor: '#111827',
+//                 color: '#111827',
+//                 fontWeight: 500,
+//                 textTransform: 'none',
+//                 fontSize: { xs: '13px', sm: '14px' },
+//                 px: { xs: 2, sm: 3 },
+//                 py: { xs: 1, sm: 1.5 },
+//                 borderRadius: 2,
+//                 minWidth: { xs: '100%', sm: 'auto' },
+//                 '&:hover': {
+//                   borderColor: '#374151',
+//                   backgroundColor: '#f9fafb',
+//                   color: '#374151'
+//                 }
+//               }}
+//             >
+//               Change Frequency
+//             </Button>
+//           </Box>
+//         </Paper> */}
+//       </Box>
+//     </Box>
+//   );
+// }
+
+// export default Payment;
+
+
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { 
@@ -14,26 +292,6 @@ import { getPaymentMethods, getStripeConnect } from '../../../redux/actions/paym
 import useCallOnce from '../../../hooks/useCallOnce';
 
 function Payment() {
-  const dispatch = useDispatch();
-  const { 
-    paymentMethods, 
-    stripeConnect, 
-    paymentMethodsLoading, 
-    stripeConnectLoading, 
-    isPaymentMethod, 
-    stripeCheckoutUrl 
-  } = useSelector((state) => state.payment);
-
-  // Fetch payment methods on component mount
-  useCallOnce('getPaymentMethods', async () => {
-    const result = await dispatch(getPaymentMethods());
-    
-    // Only fetch Stripe Connect if no payment method exists
-    if (result && !result.is_payment_method) {
-      dispatch(getStripeConnect());
-    }
-  }, [dispatch]);
-
   return (
     <Box sx={{ width: '100%', px: { xs: 0, sm: 0 } }}>
       {/* Payment Information Content */}
@@ -81,21 +339,12 @@ function Payment() {
                 color: '#6b7280',
                 fontSize: { xs: '13px', sm: '14px' }
               }}>
-                {paymentMethodsLoading ? 'Loading payment methods...' : 
-                 isPaymentMethod && paymentMethods.length > 0 ? 
-                 `${paymentMethods.length} payment method(s) configured` :
-                 'No payment method registered on your account'}
+                No payment method registered on your account
               </Typography>
             </Box>
             
             <Button
               variant="outlined"
-              disabled={paymentMethodsLoading || stripeConnectLoading}
-              onClick={() => {
-                if (stripeCheckoutUrl) {
-                  window.open(stripeCheckoutUrl, '_blank');
-                }
-              }}
               sx={{
                 borderColor: '#111827',
                 color: '#111827',
@@ -118,15 +367,13 @@ function Payment() {
                 }
               }}
             >
-              {paymentMethodsLoading ? 'Loading...' : 
-               stripeConnectLoading ? 'Preparing checkout...' :
-               'Add Payment Method'}
+              Add Payment Method
             </Button>
           </Box>
         </Paper>
 
         {/* Payment Method Details Section */}
-        {isPaymentMethod && paymentMethods.length > 0 && (
+        {/* {isPaymentMethod && paymentMethods.length > 0 && (
           <Paper sx={{ 
             p: { xs: 2, sm: 3 }, 
             mb: 3,
@@ -197,7 +444,7 @@ function Payment() {
               </Box>
             ))}
           </Paper>
-        )}
+        )} */}
 
         {/* Billing Frequency Section */}
         {/* <Paper sx={{ 
