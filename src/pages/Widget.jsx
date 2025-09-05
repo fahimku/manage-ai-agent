@@ -65,7 +65,7 @@ function Widget() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   
   // Color selection state
-  const [widgetColor, setWidgetColor] = useState(reduxWidgetColor || '#d67900');
+  const [widgetColor, setWidgetColor] = useState(reduxWidgetColor || '#000000');
   
   // Terms and conditions state
   const [termCondition, setTermCondition] = useState(user?.termCondition || '');
@@ -362,7 +362,7 @@ function Widget() {
                   width: 60, 
                   height: 60, 
                   borderRadius: '50%',
-                  background: widgetColor ? `radial-gradient(circle, ${widgetColor} 0%, ${widgetColor}dd 50%, ${widgetColor}aa 100%)` : '#d67900',
+                  background: widgetColor ? `radial-gradient(circle, ${widgetColor} 0%, ${widgetColor}dd 50%, ${widgetColor}aa 100%)` : '#000000',
                   border: '2px solid #e5e7eb',
                   boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                   display: 'flex',
@@ -432,7 +432,7 @@ function Widget() {
                             setWidgetColor(value);
                           }
                         }}
-                       placeholder="#d67900"
+                       placeholder="#000000"
                        sx={{
                          width: 120,
                          '& .MuiOutlinedInput-root': {

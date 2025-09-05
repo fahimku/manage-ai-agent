@@ -424,7 +424,7 @@ function Dashboard() {
         </Box>
 
         {/* Main Content Area */}
-        <Card 
+        {/* <Card 
           sx={{ 
             border: '1px solid #e5e7eb',
             borderRadius: 2,
@@ -488,7 +488,6 @@ function Dashboard() {
               </Box>
             ) : webhookSummary.totalWebhooks > 0 ? (
               <>
-                {/* Chart Header */}
                 <Box sx={{ 
                   display: 'flex', 
                   justifyContent: 'space-between', 
@@ -515,7 +514,6 @@ function Dashboard() {
                   
                 </Box>
 
-                {/* Chart */}
                 {chartData.length > 0 ? (
                   <Box sx={{ height: { xs: 250, sm: 300, md: 350 } }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -625,7 +623,7 @@ function Dashboard() {
               </Box>
             )}
           </CardContent>
-        </Card>
+        </Card> */}
       </Box>
     </Layout>
   );
