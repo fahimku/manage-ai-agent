@@ -37,13 +37,13 @@ function AddTextDialog({ open, onClose, formData, formErrors, isAdding, onChange
           <TextField
             fullWidth
             label="Text Content"
-            value={formData.content}
-            onChange={onChange('content')}
+            value={formData.text}
+            onChange={onChange('text')}
             placeholder="Enter your text content here..."
             multiline
             rows={6}
-            error={!!formErrors.content}
-            helperText={formErrors.content}
+            error={!!formErrors.text}
+            helperText={formErrors.text}
           />
         </Box>
       </DialogContent>

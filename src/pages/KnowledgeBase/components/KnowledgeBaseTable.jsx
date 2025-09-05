@@ -15,6 +15,7 @@ import {
 import { 
   Language as LanguageIcon,
   MoreVert as MoreVertIcon,
+  TextFields as TextFieldsIcon,
 } from '@mui/icons-material';
 
 function KnowledgeBaseTable({ filteredKnowledgeBases, searchTerm, onDocumentClick, onMenuOpen }) {
@@ -27,6 +28,28 @@ function KnowledgeBaseTable({ filteredKnowledgeBases, searchTerm, onDocumentClic
       hour: '2-digit',
       minute: '2-digit'
     });
+  };
+
+  const getDocumentIcon = (type) => {
+    switch (type) {
+      case 'url':
+        return <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />;
+      case 'text':
+        return <TextFieldsIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />;
+      default:
+        return <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />;
+    }
+  };
+
+  const getDocumentContent = (item) => {
+    switch (item.type) {
+      case 'url':
+        return item.knowledgeBaseUrl || 'No URL provided';
+      case 'text':
+        return null; // Don't show content for text types
+      default:
+        return item.knowledgeBaseUrl || 'No content provided';
+    }
   };
 
   return (
@@ -61,14 +84,16 @@ function KnowledgeBaseTable({ filteredKnowledgeBases, searchTerm, onDocumentClic
                     >
                       <Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                          <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 20 }} />
+                          {getDocumentIcon(item.type)}
                           <Typography variant="body2" sx={{ fontWeight: 500 }}>
                             {item.name || item.knowledgeBaseId || 'Unnamed Document'}
                           </Typography>
                         </Box>
-                        <Typography variant="caption" sx={{ color: '#6b7280', wordBreak: 'break-all' }}>
-                          {item.knowledgeBaseUrl}
-                        </Typography>
+                        {getDocumentContent(item) && (
+                          <Typography variant="caption" sx={{ color: '#6b7280', wordBreak: 'break-all' }}>
+                            {getDocumentContent(item)}
+                          </Typography>
+                        )}
                       </Box>
                     </TableCell>
                   
@@ -120,22 +145,24 @@ function KnowledgeBaseTable({ filteredKnowledgeBases, searchTerm, onDocumentClic
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                   <Box sx={{ flex: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                      <LanguageIcon sx={{ color: '#6b7280', mr: 1, fontSize: 18 }} />
+                      {getDocumentIcon(item.type)}
                       <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '14px' }}>
                         {item.name || item.knowledgeBaseId || 'Unnamed Document'}
                       </Typography>
                     </Box>
-                    <Typography 
-                      variant="caption" 
-                      sx={{ 
-                        color: '#6b7280', 
-                        wordBreak: 'break-all',
-                        fontSize: '12px',
-                        lineHeight: 1.4
-                      }}
-                    >
-                      {item.knowledgeBaseUrl}
-                    </Typography>
+                    {getDocumentContent(item) && (
+                      <Typography 
+                        variant="caption" 
+                        sx={{ 
+                          color: '#6b7280', 
+                          wordBreak: 'break-all',
+                          fontSize: '12px',
+                          lineHeight: 1.4
+                        }}
+                      >
+                        {getDocumentContent(item)}
+                      </Typography>
+                    )}
                   </Box>
                   <IconButton
                     size="small"

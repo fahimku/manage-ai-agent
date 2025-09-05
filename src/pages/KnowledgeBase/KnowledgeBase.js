@@ -32,7 +32,7 @@ function KnowledgeBase() {
   // Text dialog state
   const [isCreatingText, setIsCreatingText] = useState(false);
   const [openTextDialog, setOpenTextDialog] = useState(false);
-  const [textFormData, setTextFormData] = useState({ name: '', content: '', type: 'text' });
+  const [textFormData, setTextFormData] = useState({ name: '', text: '', type: 'text' });
   const [textFormErrors, setTextFormErrors] = useState({});
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -61,13 +61,13 @@ function KnowledgeBase() {
   // Text dialog handlers
   const handleOpenTextDialog = () => {
     setOpenTextDialog(true);
-    setTextFormData({ name: '', content: '', type: 'text' });
+    setTextFormData({ name: '', text: '', type: 'text' });
     setTextFormErrors({});
   };
 
   const handleCloseTextDialog = () => {
     setOpenTextDialog(false);
-    setTextFormData({ name: '', content: '', type: 'text' });
+    setTextFormData({ name: '', text: '', type: 'text' });
     setTextFormErrors({});
   };
 
@@ -98,8 +98,8 @@ function KnowledgeBase() {
       errors.name = 'Text name is required';
     }
     
-    if (!textFormData.content.trim()) {
-      errors.content = 'Text content is required';
+    if (!textFormData.text.trim()) {
+      errors.text = 'Text content is required';
     }
     
     setTextFormErrors(errors);
