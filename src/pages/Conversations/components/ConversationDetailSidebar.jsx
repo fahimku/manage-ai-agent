@@ -464,7 +464,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
 
                     <Box sx={{ mb: 3 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
-                        Connection duration
+                        Duration
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
                         {formatDuration(conversationDetails?.metadata?.call_duration_secs)}
