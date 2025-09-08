@@ -343,8 +343,8 @@ function Conversation() {
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Credit</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Credit</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Price</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Price</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Cost</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Cost</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
                 </TableRow>
@@ -353,7 +353,7 @@ function Conversation() {
                 {loading ? (
                   // Initial load - centered spinner
                   <TableRow>
-                    <TableCell colSpan={7} sx={{ textAlign: 'center', py: 8, height: 400 }}>
+                    <TableCell colSpan={10} sx={{ textAlign: 'center', py: 8, height: 400 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
                         <CircularProgress size={40} sx={{ mb: 2 }} />
                         <Typography variant="body1" sx={{ color: '#6b7280' }}>
