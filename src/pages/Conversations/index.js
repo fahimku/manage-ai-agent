@@ -353,7 +353,7 @@ function Conversation() {
                 {loading ? (
                   // Initial load - centered spinner
                   <TableRow>
-                    <TableCell colSpan={7} sx={{ textAlign: 'center', py: 8, height: 400 }}>
+                    <TableCell colSpan={10} sx={{ textAlign: 'center', py: 8, height: 400 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
                         <CircularProgress size={40} sx={{ mb: 2 }} />
                         <Typography variant="body1" sx={{ color: '#6b7280' }}>
