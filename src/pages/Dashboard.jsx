@@ -213,7 +213,7 @@ function Dashboard() {
         ((webhookData?.processedData?.totalCharges_llm ?? 0) +
           (webhookData?.getCosting?.[0]?.percredit ?? 0) *
             (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
-        webhookData?.processedData?.results[0]?.total_conversation
+        webhookData?.processedData?.results[0]?.total_conversation ?? 0
       ).toFixed(4)}`,
       perLabel: "per conversation",
       icon: PhoneIcon,
@@ -227,7 +227,7 @@ function Dashboard() {
         ((webhookData?.processedData?.totalCharges_llm ?? 0) +
           (webhookData?.getCosting?.[0]?.percredit ?? 0) *
             (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
-        webhookData?.processedData?.results[0]?.total_messages
+        webhookData?.processedData?.results[0]?.total_messages ?? 0
       ).toFixed(4)}`,
       perLabel: "per message",
       icon: Message,
