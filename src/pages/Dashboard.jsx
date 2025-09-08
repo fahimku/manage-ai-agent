@@ -15,7 +15,10 @@ import {
   Timer,
   AttachMoney as MoneyIcon,
   TrendingUp as TrendingUpIcon,
-  Message
+  Message,
+  Call as CallIcon,
+  Chat as ChatIcon,
+  ChatBubble as ChatBubbleIcon
 } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
 import { FONT_FAMILY } from '../Constant';
@@ -159,11 +162,6 @@ function Dashboard() {
     return `${minutes} min`;
   };
 
-  console.log(webhookSummary);
-
-  console.log(webhookData,"webhookData");
-  
-
   // Metric cards data with real data from webhook
   // const metrics = [
   //   {
@@ -202,7 +200,7 @@ function Dashboard() {
       color: '#10b981'
     },
     {
-      label: 'Total Message',
+      label: 'Messages',
       value:  webhookData?.processedData?.results[0]?.total_messages || 0,
       perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
       perLabel: 'per message',
@@ -210,7 +208,7 @@ function Dashboard() {
       color: '#f59e0b'
     },
     {
-      label: 'Total Minutes',
+      label: 'Minutes',
       value: formatDuration(webhookData?.processedData?.results[0]?.total_call_duration_secs),
       perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
       perLabel: 'per minute',
@@ -218,24 +216,55 @@ function Dashboard() {
       color: '#8b5cf6'
     },
     {
-      label: 'Total Credit',
-      value:  webhookData?.processedData?.results[0]?.totalCharges || 0,
+      label: 'Chat Credits',
+      value: webhookData?.processedData?.results[0]?.total_call_credits || 0,
+      // perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
+      perValue: null,
+      perLabel: null,
+      icon: ChatBubbleIcon,
+      color: '#14B789'
+    },
+    {
+      label: 'LLM Credit',
+      value:  webhookData?.processedData?.results[0]?.lmmCredits || 0,
       perValue: null,
       perLabel: null,
       icon: Token,
       color: '#555'
     },
     {
+      label: 'Total Credits',
+      value:  (webhookData?.processedData?.results[0]?.lmmCredits + webhookData?.processedData?.results[0]?.total_call_credits) || 0,
+      perValue: null,
+      perLabel: null,
+      icon: Token,
+      color: '#555'
+    },
+    {
+      label: 'Chat Cost',
+      value: `$${(webhookData?.getCosting?.[0]?.percredit * webhookData?.processedData?.results[0]?.total_call_credits).toFixed(2)}`,
+      perValue: null,
+      perLabel: null,
+      icon: MoneyIcon,
+      color: '#ef4444'
+    },
+    {
+      label: 'LLM Cost',
+      value: `$${(webhookData?.processedData?.totalCharges_llm || 0).toFixed(2)}`,
+      perValue: null,
+      perLabel: null,
+      icon: MoneyIcon,
+      color: '#ef4444'
+    },
+    {
       label: 'Total Cost',
-      value: `$${(webhookData?.processedData?.total_cost_cents || 0).toFixed(2)}`,
+      value: `$${(webhookData?.processedData?.totalCharges_llm + (webhookData?.getCosting?.[0]?.percredit * webhookData?.processedData?.results[0]?.total_call_credits)).toFixed(2)}`,
       perValue: null,
       perLabel: null,
       icon: MoneyIcon,
       color: '#ef4444'
     }
   ];
-
-
 
   return (
     <Layout>
@@ -301,7 +330,7 @@ function Dashboard() {
                   const IconComponent = metric.icon;
                   return (
                     <Grid 
-                      size={{ xs: 12, sm: 6, md: 2.4 }} 
+                      size={{ xs: 12, sm: 6, md: 4 }} 
                       key={index}
                     >
                       <Card 
