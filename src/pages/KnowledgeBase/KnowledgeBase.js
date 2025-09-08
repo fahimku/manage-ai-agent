@@ -6,15 +6,17 @@ import {
 import { 
   Language as LanguageIcon,
   Refresh as RefreshIcon,
+  TextFields as TextFieldsIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { getKnowledgeBase, addKnowledgeBase, deleteKnowledgeBase, getKnowledgeBaseById } from '../../redux/actions/knowledgeBaseActions';
+import { getKnowledgeBase, addKnowledgeBase, createDocument, deleteKnowledgeBase, getKnowledgeBaseById } from '../../redux/actions/knowledgeBaseActions';
 import useCallOnce from '../../hooks/useCallOnce';
 import { showSuccess, showError } from '../../Components/reuse/Toast';
 import LinearLoading from '../../Components/reuse/LinearLoading';
 import SearchBar from './components/SearchBar';
 import KnowledgeBaseTable from './components/KnowledgeBaseTable';
 import AddUrlDialog from './components/AddUrlDialog';
+import AddTextDialog from './components/AddTextDialog';
 import ContextMenu from './components/ContextMenu';
 import DeleteConfirmationDialog from './components/DeleteConfirmationDialog';
 import DocumentDetailSidebar from './components/DocumentDetailSidebar';
@@ -24,8 +26,14 @@ function KnowledgeBase() {
   const { loading, knowledgeBases } = useSelector((state) => state.knowledgeBase);
   const [isAdding, setIsAdding] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
-  const [formData, setFormData] = useState({ name: '', url: '' });
+  const [formData, setFormData] = useState({ name: '', url: '', type: 'url' });
   const [formErrors, setFormErrors] = useState({});
+  
+  // Text dialog state
+  const [isCreatingText, setIsCreatingText] = useState(false);
+  const [openTextDialog, setOpenTextDialog] = useState(false);
+  const [textFormData, setTextFormData] = useState({ name: '', text: '', type: 'text' });
+  const [textFormErrors, setTextFormErrors] = useState({});
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -40,14 +48,27 @@ function KnowledgeBase() {
 
   const handleOpenDialog = () => {
     setOpenDialog(true);
-    setFormData({ name: '', url: '' });
+    setFormData({ name: '', url: '', type: 'url' });
     setFormErrors({});
   };
 
   const handleCloseDialog = () => {
     setOpenDialog(false);
-    setFormData({ name: '', url: '' });
+    setFormData({ name: '', url: '', type: 'url' });
     setFormErrors({});
+  };
+
+  // Text dialog handlers
+  const handleOpenTextDialog = () => {
+    setOpenTextDialog(true);
+    setTextFormData({ name: '', text: '', type: 'text' });
+    setTextFormErrors({});
+  };
+
+  const handleCloseTextDialog = () => {
+    setOpenTextDialog(false);
+    setTextFormData({ name: '', text: '', type: 'text' });
+    setTextFormErrors({});
   };
 
   const validateForm = () => {
@@ -67,6 +88,21 @@ function KnowledgeBase() {
     }
     
     setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const validateTextForm = () => {
+    const errors = {};
+    
+    if (!textFormData.name.trim()) {
+      errors.name = 'Text name is required';
+    }
+    
+    if (!textFormData.text.trim()) {
+      errors.text = 'Text content is required';
+    }
+    
+    setTextFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
@@ -96,6 +132,32 @@ function KnowledgeBase() {
     }
   };
 
+  const handleTextSubmit = async () => {
+    if (!validateTextForm()) return;
+
+    setIsCreatingText(true);
+    try {
+      const response = await dispatch(createDocument(textFormData));
+      
+      if (response?.success) {
+        showSuccess(response.message || 'Text document created successfully!');
+        handleCloseTextDialog();
+        // Refresh the list
+        dispatch(getKnowledgeBase());
+      }
+    } catch (error) {
+      console.error('Failed to create text document:', error);
+      
+      // Show error toast with specific error message
+      const errorMessage = error?.response?.data?.message || 
+                          error?.message || 
+                          'Failed to create text document. Please try again.';
+      showError(errorMessage);
+    } finally {
+      setIsCreatingText(false);
+    }
+  };
+
   const handleChange = (field) => (event) => {
     setFormData(prev => ({
       ...prev,
@@ -105,6 +167,21 @@ function KnowledgeBase() {
     // Clear error when user starts typing
     if (formErrors[field]) {
       setFormErrors(prev => ({
+        ...prev,
+        [field]: ''
+      }));
+    }
+  };
+
+  const handleTextChange = (field) => (event) => {
+    setTextFormData(prev => ({
+      ...prev,
+      [field]: event.target.value
+    }));
+    
+    // Clear error when user starts typing
+    if (textFormErrors[field]) {
+      setTextFormErrors(prev => ({
         ...prev,
         [field]: ''
       }));
@@ -247,6 +324,33 @@ function KnowledgeBase() {
         >
           Add URL
         </Button>
+        <Button
+          variant="contained"
+          startIcon={<TextFieldsIcon />}
+          onClick={handleOpenTextDialog}
+          sx={{
+            backgroundColor: '#374151',
+            color: '#ffffff',
+            borderRadius: '20px',
+            px: 2,
+            py: 1,
+            textTransform: 'none',
+            fontSize: '12px',
+            fontWeight: 600,
+            border: '1px solid #000000',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+            '&:hover': { 
+              backgroundColor: '#1f2937',
+              boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+            },
+            '&:active': {
+              backgroundColor: '#111827',
+              transform: 'translateY(1px)'
+            }
+          }}
+        >
+          Create Text
+        </Button>
       </Box>
 
         {loading && <LinearLoading show={true} />}
@@ -276,6 +380,17 @@ function KnowledgeBase() {
           isAdding={isAdding}
           onChange={handleChange}
           onSubmit={handleSubmit}
+        />
+
+        {/* Add Text Dialog */}
+        <AddTextDialog 
+          open={openTextDialog}
+          onClose={handleCloseTextDialog}
+          formData={textFormData}
+          formErrors={textFormErrors}
+          isAdding={isCreatingText}
+          onChange={handleTextChange}
+          onSubmit={handleTextSubmit}
         />
 
         {/* Context Menu */}

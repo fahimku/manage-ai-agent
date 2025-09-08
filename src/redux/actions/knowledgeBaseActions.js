@@ -9,6 +9,10 @@ export const ADD_KNOWLEDGE_BASE_REQUEST = 'ADD_KNOWLEDGE_BASE_REQUEST';
 export const ADD_KNOWLEDGE_BASE_SUCCESS = 'ADD_KNOWLEDGE_BASE_SUCCESS';
 export const ADD_KNOWLEDGE_BASE_FAILURE = 'ADD_KNOWLEDGE_BASE_FAILURE';
 
+export const CREATE_DOCUMENT_REQUEST = 'CREATE_DOCUMENT_REQUEST';
+export const CREATE_DOCUMENT_SUCCESS = 'CREATE_DOCUMENT_SUCCESS';
+export const CREATE_DOCUMENT_FAILURE = 'CREATE_DOCUMENT_FAILURE';
+
 export const DELETE_KNOWLEDGE_BASE_REQUEST = 'DELETE_KNOWLEDGE_BASE_REQUEST';
 export const DELETE_KNOWLEDGE_BASE_SUCCESS = 'DELETE_KNOWLEDGE_BASE_SUCCESS';
 export const DELETE_KNOWLEDGE_BASE_FAILURE = 'DELETE_KNOWLEDGE_BASE_FAILURE';
@@ -45,6 +49,21 @@ export const addKnowledgeBase = (knowledgeData) => async (dispatch) => {
   } catch (error) {
     const errorMessage = error?.response?.data?.message || 'Failed to add knowledge base';
     dispatch({ type: ADD_KNOWLEDGE_BASE_FAILURE, error: errorMessage });
+    throw error;
+  }
+};
+
+// Create Document Action
+export const createDocument = (documentData) => async (dispatch) => {
+  try {
+    dispatch({ type: CREATE_DOCUMENT_REQUEST });
+    const response = await api.post('knowledge-base/createDocument', documentData);
+    const data = response?.data || {};
+    dispatch({ type: CREATE_DOCUMENT_SUCCESS, payload: data });
+    return data;
+  } catch (error) {
+    const errorMessage = error?.response?.data?.message || 'Failed to create document';
+    dispatch({ type: CREATE_DOCUMENT_FAILURE, error: errorMessage });
     throw error;
   }
 };

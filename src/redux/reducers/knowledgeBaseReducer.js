@@ -5,6 +5,9 @@ import {
   ADD_KNOWLEDGE_BASE_REQUEST,
   ADD_KNOWLEDGE_BASE_SUCCESS,
   ADD_KNOWLEDGE_BASE_FAILURE,
+  CREATE_DOCUMENT_REQUEST,
+  CREATE_DOCUMENT_SUCCESS,
+  CREATE_DOCUMENT_FAILURE,
   DELETE_KNOWLEDGE_BASE_REQUEST,
   DELETE_KNOWLEDGE_BASE_SUCCESS,
   DELETE_KNOWLEDGE_BASE_FAILURE,
@@ -57,6 +60,24 @@ export default function knowledgeBaseReducer(state = initialState, action) {
       };
     
     case ADD_KNOWLEDGE_BASE_FAILURE:
+      return { 
+        ...state, 
+        loading: false, 
+        error: action.error 
+      };
+
+    case CREATE_DOCUMENT_REQUEST:
+      return { ...state, loading: true, error: null };
+    
+    case CREATE_DOCUMENT_SUCCESS:
+      return { 
+        ...state, 
+        loading: false, 
+        knowledgeBases: [...state.knowledgeBases, action.payload.data],
+        error: null 
+      };
+    
+    case CREATE_DOCUMENT_FAILURE:
       return { 
         ...state, 
         loading: false, 

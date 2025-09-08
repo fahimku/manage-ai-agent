@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Layout from '../../Components/Layout';
 import { 
   Box, 
@@ -34,10 +35,28 @@ function TabPanel({ children, value, index, ...other }) {
 }
 
 function Billing() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [tabValue, setTabValue] = useState(0);
+
+  // Handle URL-based tab selection
+  useEffect(() => {
+    if (location.pathname === '/payment-method') {
+      setTabValue(1);
+    } else if (location.pathname === '/billing-usage') {
+      setTabValue(0);
+    }
+  }, [location.pathname]);
 
   const handleTabChange = (event, newValue) => {
     setTabValue(newValue);
+    
+    // Navigate to payment-method page when Payment Information tab is clicked
+    if (newValue === 1) {
+      navigate('/payment-method');
+    } else {
+      navigate('/billing-usage');
+    }
   };
 
   return (

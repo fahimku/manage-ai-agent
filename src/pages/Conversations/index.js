@@ -31,6 +31,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getConversationList } from '../../redux/actions/conversationsActions';
 import ConversationDetailSidebar from './components/ConversationDetailSidebar';
 import useCallOnce from '../../hooks/useCallOnce';
+import { getWebhookData } from '../../redux/actions/billingActions';
 
 function Conversation() {
   const dispatch = useDispatch();
@@ -39,6 +40,7 @@ function Conversation() {
     loading, 
     pagination 
   } = useSelector((state) => state.conversations);
+  const { webhookData } = useSelector((state) => state.billing);
 
   // Local state
   const [page, setPage] = useState(0);
@@ -61,6 +63,13 @@ function Conversation() {
     }
   }, [dispatch, rowsPerPage, loading]);
 
+  useCallOnce('billing/getWebhookData', () => {
+    dispatch(getWebhookData());
+  });
+
+  console.log(webhookData,"webhookData");
+  const webhookPerCredit = webhookData?.getCosting[0]?.percredit || 0
+
   // Handle page change
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -78,6 +87,7 @@ function Conversation() {
   // Handle refresh button click - reset mode
   const handleRefresh = () => {
     setPage(0);
+    dispatch(getWebhookData());
     dispatch(getConversationList(rowsPerPage, 1, filters));
   };
 
@@ -92,6 +102,7 @@ function Conversation() {
   // Handle filter search
   const handleFilterSearch = () => {
     setPage(0);
+    dispatch(getWebhookData());
     dispatch(getConversationList(rowsPerPage, 1, filters));
   };
 
@@ -105,6 +116,7 @@ function Conversation() {
     };
     setFilters(resetFilters);
     setPage(0);
+    dispatch(getWebhookData());
     dispatch(getConversationList(rowsPerPage, 1, resetFilters));
   };
 
@@ -329,6 +341,10 @@ function Conversation() {
                   {/* <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Agent</TableCell> */}
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Duration</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Credit</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Credit</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Price</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Price</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
                 </TableRow>
@@ -380,6 +396,30 @@ function Conversation() {
                       <TableCell sx={{ py: 1 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280' }}>
                           {conversation.msg || conversation.message_count || 0}
+                        </Typography>
+                      </TableCell>
+
+                      <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                          {conversation?.metadata?.charging?.call_charge || 0}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                          {conversation?.metadata?.charging?.llm_charge || 0}
+                        </Typography>
+                      </TableCell>
+
+                      <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                          {/* {conversation?.metadata?.charging?.llm_charge || 0} */}
+                          {(webhookPerCredit * (conversation?.metadata?.charging?.call_charge)).toFixed(3)}
+                        </Typography>
+                      </TableCell>
+
+                      <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                          {(conversation?.metadata?.charging?.llm_price || 0).toFixed(3)}
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ py: 1 }}>

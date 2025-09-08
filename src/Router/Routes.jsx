@@ -44,6 +44,7 @@ function AppRoutes() {
         <Route path="/email-setup" element={<PrivateRoute><EmailSetup /></PrivateRoute>} />
         {/* <Route path="/billing-usage" element={<PrivateRoute><BillingUsage /></PrivateRoute>} /> */}
         <Route path="/billing-usage" element={<PrivateRoute><Billing /></PrivateRoute>} />
+        <Route path="/payment-method" element={<PrivateRoute><Billing /></PrivateRoute>} />
         <Route path="/basic-setup" element={<PrivateRoute><BasicSetup /></PrivateRoute>} />
         {/* <Route path="/knowledge-base" element={<PrivateRoute><Agent /></PrivateRoute>} /> */}
         <Route path="/agent" element={<PrivateRoute><Agent /></PrivateRoute>} />

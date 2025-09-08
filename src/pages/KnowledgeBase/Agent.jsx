@@ -9,10 +9,12 @@ import {
 } from '@mui/material';
 import { 
   Language as LanguageIcon,
-  Storage as StorageIcon
+  Storage as StorageIcon,
+  BatchPrediction as BatchPredictionIcon
 } from '@mui/icons-material';
 import KnowledgeBase from './KnowledgeBase.js';
 import MCPServers from './MCPServers.js';
+import LanguageSettings from './components/LanguageSettings.jsx';
 
 // Tab Panel component
 function TabPanel({ children, value, index, ...other }) {
@@ -91,8 +93,13 @@ function Agent() {
               }}
             >
               <Tab 
-                icon={<LanguageIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
+                icon={<BatchPredictionIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
                 label="Knowledge Base" 
+                iconPosition="start"
+              />
+              <Tab 
+                icon={<LanguageIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
+                label="Language" 
                 iconPosition="start"
               />
               <Tab 
@@ -110,6 +117,10 @@ function Agent() {
         </TabPanel>
 
         <TabPanel value={tabValue} index={1}>
+          <LanguageSettings />
+        </TabPanel>
+
+        <TabPanel value={tabValue} index={2}>
           <MCPServers />
         </TabPanel>
       </Box>

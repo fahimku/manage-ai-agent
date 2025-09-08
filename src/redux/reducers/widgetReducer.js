@@ -27,7 +27,7 @@ const initialState = {
   loading: false,
   creating: false,
   error: null,
-  widgetColor: '#d67900', // Default widget color
+  widgetColor: '#000000', // Default widget color
   widgetColorLoading: false,
   savingTerms: false,
   pagination: {
@@ -142,7 +142,7 @@ const widgetReducer = (state = initialState, action) => {
       return {
         ...state,
         widgetColorLoading: false,
-        widgetColor: action.payload.data?.color || action.payload.color || '#d67900',
+        widgetColor: action.payload.data?.color || action.payload.color || '#000000',
         error: null,
       };
 
