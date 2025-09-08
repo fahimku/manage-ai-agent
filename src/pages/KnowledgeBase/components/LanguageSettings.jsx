@@ -272,7 +272,7 @@ function LanguageSettings() {
       </Paper>
 
       {/* Save Button */}
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
+      {/* <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
         <Button
           variant="contained"
           onClick={handleSave}
@@ -288,7 +288,7 @@ function LanguageSettings() {
         >
           Save
         </Button>
-      </Box>
+      </Box> */}
     </Box>
   );
 }
