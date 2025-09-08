@@ -1,14 +1,14 @@
-import React, { useMemo } from 'react';
-import Layout from '../Components/Layout';
-import { 
-  Typography, 
+import React, { useMemo } from "react";
+import Layout from "../Components/Layout";
+import {
+  Typography,
   Box,
   Card,
   CardContent,
   Grid,
-  CircularProgress
-} from '@mui/material';
-import { 
+  CircularProgress,
+} from "@mui/material";
+import {
   BarChart as BarChartIcon,
   Phone as PhoneIcon,
   Token,
@@ -20,31 +20,39 @@ import {
   Chat as ChatIcon,
   ChatBubble as ChatBubbleIcon,
   ChatBubbleRounded as ChatBubbleRoundedIcon,
-  ChatSharp as ChatSharpIcon
-} from '@mui/icons-material';
-import { useSelector, useDispatch } from 'react-redux';
-import { FONT_FAMILY } from '../Constant';
-import { getWebhookData } from '../redux/actions/billingActions';
-import useCallOnce from '../hooks/useCallOnce';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+  ChatSharp as ChatSharpIcon,
+} from "@mui/icons-material";
+import { useSelector, useDispatch } from "react-redux";
+import { FONT_FAMILY } from "../Constant";
+import { getWebhookData } from "../redux/actions/billingActions";
+import useCallOnce from "../hooks/useCallOnce";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
 function Dashboard() {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { webhookData, loading, error } = useSelector((state) => state.billing);
   // Fetch webhook data using useCallOnce - only once
-  useCallOnce('billing/getWebhookData', () => {
+  useCallOnce("billing/getWebhookData", () => {
     dispatch(getWebhookData());
   });
-  
+
   // Function to get formatted date
   const getFormattedDate = () => {
     const now = new Date();
-    return now.toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+    return now.toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
   };
 
@@ -52,13 +60,13 @@ function Dashboard() {
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 12) {
-      return 'Good morning';
+      return "Good morning";
     } else if (hour >= 12 && hour < 17) {
-      return 'Good afternoon';
+      return "Good afternoon";
     } else if (hour >= 17 && hour < 21) {
-      return 'Good evening';
+      return "Good evening";
     } else {
-      return 'Good night';
+      return "Good night";
     }
   };
 
@@ -70,32 +78,32 @@ function Dashboard() {
         totalCost: 0,
         totalDuration: 0,
         percredit: 0,
-        agentZenaPercentage: 0
+        agentZenaPercentage: 0,
       };
     }
-    
+
     const webhookArray = webhookData.data;
-    
+
     const summary = {
       totalWebhooks: webhookArray.length,
       totalCost: 0,
       totalDuration: 0,
       percredit: webhookData?.getCosting[0]?.percredit || 0,
-      agentZenaPercentage: webhookData?.getCosting[0]?.agentzenapercent || 0
+      agentZenaPercentage: webhookData?.getCosting[0]?.agentzenapercent || 0,
     };
-    
-    webhookArray.forEach(webhook => {
+
+    webhookArray.forEach((webhook) => {
       // Cost calculation
       if (webhook.price) {
         summary.totalCost += webhook.price;
       }
-      
+
       // Duration calculation
       if (webhook.body?.data?.metadata?.call_duration_secs) {
         summary.totalDuration += webhook.body.data.metadata.call_duration_secs;
       }
     });
-    
+
     return summary;
   };
 
@@ -108,10 +116,12 @@ function Dashboard() {
     const webhookArray = webhookData.data;
     const dataMap = new Map();
 
-    webhookArray.forEach(webhook => {
+    webhookArray.forEach((webhook) => {
       if (webhook.price) {
         const date = new Date(webhook.created_at);
-        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        const key = `${date.getFullYear()}-${String(
+          date.getMonth() + 1
+        ).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
         if (dataMap.has(key)) {
           dataMap.set(key, dataMap.get(key) + webhook.price);
@@ -124,26 +134,28 @@ function Dashboard() {
     // Generate last 30 days with data or 0
     const currentDate = new Date();
     const last30Days = [];
-    
+
     // Generate array of last 30 days
     for (let i = 29; i >= 0; i--) {
       const date = new Date(currentDate);
       date.setDate(currentDate.getDate() - i);
-      
+
       const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
       const dateKey = `${year}-${month}-${day}`;
-      const displayDate = date.toLocaleDateString('en-US', { 
-        day: 'numeric',
-        month: 'short'
+      const displayDate = date.toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "short",
       });
-      
+
       last30Days.push({
         date: displayDate,
         originalDate: dateKey,
-        price: dataMap.has(dateKey) ? Math.round(dataMap.get(dateKey) * 100) / 100 : 0
+        price: dataMap.has(dateKey)
+          ? Math.round(dataMap.get(dateKey) * 100) / 100
+          : 0,
       });
     }
 
@@ -159,7 +171,7 @@ function Dashboard() {
 
   // Format duration to rounded minutes with 'min' suffix
   const formatDuration = (seconds) => {
-    if (!seconds) return '0 min';
+    if (!seconds) return "0 min";
     const minutes = Math.round(seconds / 60);
     return `${minutes} min`;
   };
@@ -194,78 +206,114 @@ function Dashboard() {
 
   const metrics = [
     {
-      label: 'Conversations',
+      label: "Conversations",
       value: webhookData?.processedData?.results[0]?.total_conversation || 0,
-      perValue: `$${(webhookData?.processedData?.perConversationDollars || 0).toFixed(4)}`,
-      perLabel: 'per conversation',
+      // perValue: `$${(webhookData?.processedData?.results[0]?.total_conversation / webhookData?.processedData?.totalCharges_llm + (webhookData?.getCosting?.[0]?.percredit * webhookData?.processedData?.results[0]?.total_call_credits) ).toFixed(4)}`,
+      perValue: `$${(
+        ((webhookData?.processedData?.totalCharges_llm ?? 0) +
+          (webhookData?.getCosting?.[0]?.percredit ?? 0) *
+            (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
+        webhookData?.processedData?.results[0]?.total_conversation
+      ).toFixed(4)}`,
+      perLabel: "per conversation",
       icon: PhoneIcon,
-      color: '#10b981'
+      color: "#10b981",
     },
     {
-      label: 'Messages',
-      value:  webhookData?.processedData?.results[0]?.total_messages || 0,
-      perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
-      perLabel: 'per message',
+      label: "Messages",
+      value: webhookData?.processedData?.results[0]?.total_messages || 0,
+      // perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
+      perValue: `$${(
+        ((webhookData?.processedData?.totalCharges_llm ?? 0) +
+          (webhookData?.getCosting?.[0]?.percredit ?? 0) *
+            (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
+        webhookData?.processedData?.results[0]?.total_messages
+      ).toFixed(4)}`,
+      perLabel: "per message",
       icon: Message,
-      color: '#10b981'
+      color: "#10b981",
     },
     {
-      label: 'Minutes',
-      value: formatDuration(webhookData?.processedData?.results[0]?.total_call_duration_secs),
-      perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
-      perLabel: 'per minute',
+      label: "Minutes",
+      value: formatDuration(
+        webhookData?.processedData?.results[0]?.total_call_duration_secs
+      ),
+      // perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(
+      //   4
+      // )}`,
+      perValue: `$${(
+        ((webhookData?.processedData?.totalCharges_llm ?? 0) +
+          (webhookData?.getCosting?.[0]?.percredit ?? 0) *
+            (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
+        ((webhookData?.processedData?.results[0]?.total_call_duration_secs ??
+          1) /
+          60)
+      ) // convert secs → mins
+        .toFixed(4)}`,
+      perLabel: "per minute",
       icon: Timer,
-      color: '#10b981'
+      color: "#10b981",
     },
     {
-      label: 'Chat Credits',
+      label: "Chat Credits",
       value: webhookData?.processedData?.results[0]?.total_call_credits || 0,
       // perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
       perValue: null,
       perLabel: null,
       icon: ChatSharpIcon,
-      color: '#555'
+      color: "#555",
     },
     {
-      label: 'LLM Credit',
-      value:  webhookData?.processedData?.results[0]?.lmmCredits || 0,
+      label: "LLM Credit",
+      value: webhookData?.processedData?.results[0]?.lmmCredits || 0,
       perValue: null,
       perLabel: null,
       icon: Token,
-      color: '#555'
+      color: "#555",
     },
     {
-      label: 'Total Credits',
-      value:  (webhookData?.processedData?.results[0]?.lmmCredits + webhookData?.processedData?.results[0]?.total_call_credits) || 0,
+      label: "Total Credits",
+      value:
+        webhookData?.processedData?.results[0]?.lmmCredits +
+          webhookData?.processedData?.results[0]?.total_call_credits || 0,
       perValue: null,
       perLabel: null,
       icon: Token,
-      color: '#555'
+      color: "#555",
     },
     {
-      label: 'Chat Cost',
-      value: `$${(webhookData?.getCosting?.[0]?.percredit * webhookData?.processedData?.results[0]?.total_call_credits).toFixed(2)}`,
+      label: "Chat Cost",
+      value: `$${(
+        webhookData?.getCosting?.[0]?.percredit *
+        webhookData?.processedData?.results[0]?.total_call_credits
+      ).toFixed(2)}`,
       perValue: null,
       perLabel: null,
       icon: MoneyIcon,
-      color: '#ef4444'
+      color: "#ef4444",
     },
     {
-      label: 'LLM Cost',
-      value: `$${(webhookData?.processedData?.totalCharges_llm || 0).toFixed(2)}`,
+      label: "LLM Cost",
+      value: `$${(webhookData?.processedData?.totalCharges_llm || 0).toFixed(
+        2
+      )}`,
       perValue: null,
       perLabel: null,
       icon: MoneyIcon,
-      color: '#ef4444'
+      color: "#ef4444",
     },
     {
-      label: 'Total Cost',
-      value: `$${(webhookData?.processedData?.totalCharges_llm + (webhookData?.getCosting?.[0]?.percredit * webhookData?.processedData?.results[0]?.total_call_credits)).toFixed(2)}`,
+      label: "Total Cost",
+      value: `$${(
+        webhookData?.processedData?.totalCharges_llm +
+        webhookData?.getCosting?.[0]?.percredit *
+          webhookData?.processedData?.results[0]?.total_call_credits
+      ).toFixed(2)}`,
       perValue: null,
       perLabel: null,
       icon: MoneyIcon,
-      color: '#ef4444'
-    }
+      color: "#ef4444",
+    },
   ];
 
   return (
@@ -273,185 +321,218 @@ function Dashboard() {
       <Box sx={{ mt: { xs: 2, sm: 3 }, px: { xs: 1, sm: 2 } }}>
         {/* Header Section */}
         <Box sx={{ mb: { xs: 3, sm: 4 }, px: { xs: 1, sm: 0 } }}>
-          <Typography 
-            variant="body2" 
-            sx={{ 
-              color: '#9ca3af',
-              fontSize: { xs: '12px', sm: '14px' },
+          <Typography
+            variant="body2"
+            sx={{
+              color: "#9ca3af",
+              fontSize: { xs: "12px", sm: "14px" },
               mb: { xs: 0.25, sm: 0.5 },
-              fontFamily: FONT_FAMILY
+              fontFamily: FONT_FAMILY,
             }}
           >
             My Workspace
           </Typography>
-          <Typography 
-            variant="body2" 
-            sx={{ 
-              color: '#111827',
+          <Typography
+            variant="body2"
+            sx={{
+              color: "#111827",
               fontWeight: 600,
-              fontSize: { xs: '12px', sm: '14px', md: '16px' },
+              fontSize: { xs: "12px", sm: "14px", md: "16px" },
               mt: { xs: 0.25, sm: 0.5, md: 1 },
-              fontFamily: FONT_FAMILY
+              fontFamily: FONT_FAMILY,
             }}
           >
             {getFormattedDate()}
           </Typography>
-          <Typography 
-            variant="h4" 
-            sx={{ 
+          <Typography
+            variant="h4"
+            sx={{
               fontWeight: 700,
-              color: '#111827',
-              fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2.25rem' },
-              fontFamily: FONT_FAMILY
+              color: "#111827",
+              fontSize: { xs: "1.5rem", sm: "1.75rem", md: "2.25rem" },
+              fontFamily: FONT_FAMILY,
             }}
           >
-            {getGreeting()}, {user?.company || 'User'}
+            {getGreeting()}, {user?.company || "User"}
           </Typography>
         </Box>
 
         {/* Metric Cards Section */}
         <Box sx={{ mb: { xs: 3, sm: 4 }, px: { xs: 1, sm: 0 } }}>
-            <Box sx={{ 
-              overflowX: 'auto',
-              '&::-webkit-scrollbar': {
-                height: '6px'
+          <Box
+            sx={{
+              overflowX: "auto",
+              "&::-webkit-scrollbar": {
+                height: "6px",
               },
-              '&::-webkit-scrollbar-track': {
-                backgroundColor: '#f3f4f6'
+              "&::-webkit-scrollbar-track": {
+                backgroundColor: "#f3f4f6",
               },
-              '&::-webkit-scrollbar-thumb': {
-                backgroundColor: '#d1d5db',
-                borderRadius: '3px'
-              }
-            }}>
-              <Grid 
-                container 
-                spacing={{ xs: 1, sm: 2 }} 
-              >
-                {metrics.map((metric, index) => {
-                  const IconComponent = metric.icon;
-                  return (
-                    <Grid 
-                      size={{ xs: 12, sm: 6, md: 4 }} 
-                      key={index}
+              "&::-webkit-scrollbar-thumb": {
+                backgroundColor: "#d1d5db",
+                borderRadius: "3px",
+              },
+            }}
+          >
+            <Grid container spacing={{ xs: 1, sm: 2 }}>
+              {metrics.map((metric, index) => {
+                const IconComponent = metric.icon;
+                return (
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
+                    <Card
+                      sx={{
+                        height: "100%",
+                        border: "1px solid #e5e7eb",
+                        borderRadius: 2,
+                        boxShadow: "none",
+                        backgroundColor: "#ffffff",
+                        "&:hover": {
+                          borderColor: "#d1d5db",
+                          boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)",
+                        },
+                      }}
                     >
-                      <Card 
-                        sx={{ 
-                          height: '100%',
-                          border: '1px solid #e5e7eb',
-                          borderRadius: 2,
-                          boxShadow: 'none',
-                          backgroundColor: '#ffffff',
-                          '&:hover': {
-                            borderColor: '#d1d5db',
-                            boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)'
-                          }
-                        }}
+                      <CardContent
+                        sx={{ p: { xs: 1.5, sm: 2 }, position: "relative" }}
                       >
-                        <CardContent sx={{ p: { xs: 1.5, sm: 2 }, position: 'relative' }}>
-                          {/* Icon */}
-                          <Box sx={{ 
-                            display: 'flex', 
-                            justifyContent: 'center', 
-                            mb: 1 
-                          }}>
-                            <IconComponent sx={{ 
-                              fontSize: { xs: 24, sm: 28 }, 
-                              color: metric.color 
-                            }} />
-                          </Box>
-                          
-                          {/* Metric Label */}
-                          <Typography 
-                            variant="body2" 
-                            sx={{ 
-                              color: '#6b7280',
-                              fontSize: { xs: '11px', sm: '12px', md: '13px' },
-                              mb: { xs: 0.75, sm: 1 },
-                              fontWeight: 500,
-                              fontFamily: FONT_FAMILY,
-                              textAlign: 'center'
+                        {/* Icon */}
+                        <Box
+                          sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            mb: 1,
+                          }}
+                        >
+                          <IconComponent
+                            sx={{
+                              fontSize: { xs: 24, sm: 28 },
+                              color: metric.color,
                             }}
-                          >
-                            {metric.label}
-                          </Typography>
-                          
-                          {/* Metric Value */}
-                          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
-                            {loading ? (
-                              <Box sx={{ 
-                                display: 'flex', 
-                                alignItems: 'center', 
-                                justifyContent: 'center',
-                                minHeight: { xs: '1.5rem', sm: '1.75rem', md: '2.25rem' }
-                              }}>
-                                <CircularProgress size={20} sx={{ color: metric.color }} />
-                              </Box>
-                            ) : (
-                              <Typography 
-                                variant="h5" 
-                                sx={{ 
-                                  fontWeight: 700,
-                                  color: '#111827',
-                                  fontSize: { xs: '1.1rem', sm: '1.25rem', md: '1.5rem' },
-                                  fontFamily: FONT_FAMILY
-                                }}
-                              >
-                                {metric.value}
-                              </Typography>
-                            )}
-                            
-                            {/* Per Value */}
-                            {metric.perValue && (
-                              <Box sx={{ 
-                                display: 'flex', 
-                                flexDirection: 'column', 
-                                alignItems: 'center',
-                                gap: 0.25
-                              }}>
-                                {loading ? (
-                                  <Box sx={{ 
-                                    display: 'flex', 
-                                    alignItems: 'center', 
-                                    justifyContent: 'center',
-                                    minHeight: '1rem'
-                                  }}>
-                                    <CircularProgress size={12} sx={{ color: metric.color }} />
-                                  </Box>
-                                ) : (
-                                  <Typography 
-                                    variant="body2" 
-                                    sx={{ 
-                                      fontWeight: 600,
-                                      color: metric.color,
-                                      fontSize: { xs: '10px', sm: '11px', md: '12px' },
-                                      fontFamily: FONT_FAMILY
-                                    }}
-                                  >
-                                    {metric.perValue}
-                                  </Typography>
-                                )}
-                                <Typography 
-                                  variant="caption" 
-                                  sx={{ 
-                                    color: '#9ca3af',
-                                    fontSize: { xs: '9px', sm: '10px' },
-                                    fontFamily: FONT_FAMILY,
-                                    textAlign: 'center'
+                          />
+                        </Box>
+
+                        {/* Metric Label */}
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: "#6b7280",
+                            fontSize: { xs: "11px", sm: "12px", md: "13px" },
+                            mb: { xs: 0.75, sm: 1 },
+                            fontWeight: 500,
+                            fontFamily: FONT_FAMILY,
+                            textAlign: "center",
+                          }}
+                        >
+                          {metric.label}
+                        </Typography>
+
+                        {/* Metric Value */}
+                        <Box
+                          sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: 0.5,
+                          }}
+                        >
+                          {loading ? (
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                minHeight: {
+                                  xs: "1.5rem",
+                                  sm: "1.75rem",
+                                  md: "2.25rem",
+                                },
+                              }}
+                            >
+                              <CircularProgress
+                                size={20}
+                                sx={{ color: metric.color }}
+                              />
+                            </Box>
+                          ) : (
+                            <Typography
+                              variant="h5"
+                              sx={{
+                                fontWeight: 700,
+                                color: "#111827",
+                                fontSize: {
+                                  xs: "1.1rem",
+                                  sm: "1.25rem",
+                                  md: "1.5rem",
+                                },
+                                fontFamily: FONT_FAMILY,
+                              }}
+                            >
+                              {metric.value}
+                            </Typography>
+                          )}
+
+                          {/* Per Value */}
+                          {metric.perValue && (
+                            <Box
+                              sx={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                                gap: 0.25,
+                              }}
+                            >
+                              {loading ? (
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    minHeight: "1rem",
                                   }}
                                 >
-                                  {metric.perLabel}
+                                  <CircularProgress
+                                    size={12}
+                                    sx={{ color: metric.color }}
+                                  />
+                                </Box>
+                              ) : (
+                                <Typography
+                                  variant="body2"
+                                  sx={{
+                                    fontWeight: 600,
+                                    color: metric.color,
+                                    fontSize: {
+                                      xs: "10px",
+                                      sm: "11px",
+                                      md: "12px",
+                                    },
+                                    fontFamily: FONT_FAMILY,
+                                  }}
+                                >
+                                  {metric.perValue}
                                 </Typography>
-                              </Box>
-                            )}
-                          </Box>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  );
-                })}
-              </Grid>
-            </Box>
+                              )}
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  color: "#9ca3af",
+                                  fontSize: { xs: "9px", sm: "10px" },
+                                  fontFamily: FONT_FAMILY,
+                                  textAlign: "center",
+                                }}
+                              >
+                                {metric.perLabel}
+                              </Typography>
+                            </Box>
+                          )}
+                        </Box>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                );
+              })}
+            </Grid>
+          </Box>
         </Box>
 
         {/* Main Content Area */}
