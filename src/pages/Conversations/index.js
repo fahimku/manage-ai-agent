@@ -343,8 +343,8 @@ function Conversation() {
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Credit</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Credit</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Price</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Price</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Cost</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Cost</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
                 </TableRow>

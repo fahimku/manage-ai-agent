@@ -18,7 +18,9 @@ import {
   Message,
   Call as CallIcon,
   Chat as ChatIcon,
-  ChatBubble as ChatBubbleIcon
+  ChatBubble as ChatBubbleIcon,
+  ChatBubbleRounded as ChatBubbleRoundedIcon,
+  ChatSharp as ChatSharpIcon
 } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
 import { FONT_FAMILY } from '../Constant';
@@ -205,7 +207,7 @@ function Dashboard() {
       perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
       perLabel: 'per message',
       icon: Message,
-      color: '#f59e0b'
+      color: '#10b981'
     },
     {
       label: 'Minutes',
@@ -213,7 +215,7 @@ function Dashboard() {
       perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
       perLabel: 'per minute',
       icon: Timer,
-      color: '#8b5cf6'
+      color: '#10b981'
     },
     {
       label: 'Chat Credits',
@@ -221,8 +223,8 @@ function Dashboard() {
       // perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
       perValue: null,
       perLabel: null,
-      icon: ChatBubbleIcon,
-      color: '#14B789'
+      icon: ChatSharpIcon,
+      color: '#555'
     },
     {
       label: 'LLM Credit',
