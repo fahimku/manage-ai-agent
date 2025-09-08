@@ -87,6 +87,7 @@ function Conversation() {
   // Handle refresh button click - reset mode
   const handleRefresh = () => {
     setPage(0);
+    dispatch(getWebhookData());
     dispatch(getConversationList(rowsPerPage, 1, filters));
   };
 
@@ -101,6 +102,7 @@ function Conversation() {
   // Handle filter search
   const handleFilterSearch = () => {
     setPage(0);
+    dispatch(getWebhookData());
     dispatch(getConversationList(rowsPerPage, 1, filters));
   };
 
@@ -114,6 +116,7 @@ function Conversation() {
     };
     setFilters(resetFilters);
     setPage(0);
+    dispatch(getWebhookData());
     dispatch(getConversationList(rowsPerPage, 1, resetFilters));
   };
 
