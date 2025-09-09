@@ -14,48 +14,49 @@ import {
 import { Link as LinkIcon } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
 import { changeLanguage } from '../../../redux/actions/languageActions';
+import { FlagIcon } from 'react-flag-kit';
 
-// Language options with country flags (similar to ElevenLabs)
+// Language options with country codes for flag images
 const languageOptions = [
-  { code: 'EN', name: 'English', flag: '🇺🇸' },
-  { code: 'AR', name: 'Arabic', flag: '🇸🇦' },
-  { code: 'BG', name: 'Bulgarian', flag: '🇧🇬' },
-  { code: 'ZH', name: 'Chinese', flag: '🇨🇳' },
-  { code: 'HR', name: 'Croatian', flag: '🇭🇷' },
-  { code: 'CS', name: 'Czech', flag: '🇨🇿' },
-  { code: 'DA', name: 'Danish', flag: '🇩🇰' },
-  { code: 'NL', name: 'Dutch', flag: '🇳🇱' },
-  { code: 'FIL', name: 'Filipino', flag: '🇵🇭' },
-  { code: 'FI', name: 'Finnish', flag: '🇫🇮' },
-  { code: 'FR', name: 'French', flag: '🇫🇷' },
-  { code: 'DE', name: 'German', flag: '🇩🇪' },
-  { code: 'EL', name: 'Greek', flag: '🇬🇷' },
-  { code: 'HI', name: 'Hindi', flag: '🇮🇳' },
-  { code: 'HU', name: 'Hungarian', flag: '🇭🇺' },
-  { code: 'ID', name: 'Indonesian', flag: '🇮🇩' },
-  { code: 'IT', name: 'Italian', flag: '🇮🇹' },
-  { code: 'JA', name: 'Japanese', flag: '🇯🇵' },
-  { code: 'KO', name: 'Korean', flag: '🇰🇷' },
-  { code: 'MS', name: 'Malay', flag: '🇲🇾' },
-  { code: 'NO', name: 'Norwegian', flag: '🇳🇴' },
-  { code: 'PL', name: 'Polish', flag: '🇵🇱' },
-  { code: 'PT', name: 'Portuguese', flag: '🇵🇹' },
-  { code: 'RO', name: 'Romanian', flag: '🇷🇴' },
-  { code: 'RU', name: 'Russian', flag: '🇷🇺' },
-  { code: 'SK', name: 'Slovak', flag: '🇸🇰' },
-  { code: 'ES', name: 'Spanish', flag: '🇪🇸' },
-  { code: 'SV', name: 'Swedish', flag: '🇸🇪' },
-  { code: 'TH', name: 'Thai', flag: '🇹🇭' },
-  { code: 'TR', name: 'Turkish', flag: '🇹🇷' },
-  { code: 'UK', name: 'Ukrainian', flag: '🇺🇦' },
-  { code: 'UR', name: 'Urdu', flag: '🇵🇰' },
-  { code: 'VI', name: 'Vietnamese', flag: '🇻🇳' }
+  { code: 'EN', name: 'English', countryCode: 'US' },
+  { code: 'AR', name: 'Arabic', countryCode: 'SA' },
+  { code: 'BG', name: 'Bulgarian', countryCode: 'BG' },
+  { code: 'ZH', name: 'Chinese', countryCode: 'CN' },
+  { code: 'HR', name: 'Croatian', countryCode: 'HR' },
+  { code: 'CS', name: 'Czech', countryCode: 'CZ' },
+  { code: 'DA', name: 'Danish', countryCode: 'DK' },
+  { code: 'NL', name: 'Dutch', countryCode: 'NL' },
+  { code: 'FIL', name: 'Filipino', countryCode: 'PH' },
+  { code: 'FI', name: 'Finnish', countryCode: 'FI' },
+  { code: 'FR', name: 'French', countryCode: 'FR' },
+  { code: 'DE', name: 'German', countryCode: 'DE' },
+  { code: 'EL', name: 'Greek', countryCode: 'GR' },
+  { code: 'HI', name: 'Hindi', countryCode: 'IN' },
+  { code: 'HU', name: 'Hungarian', countryCode: 'HU' },
+  { code: 'ID', name: 'Indonesian', countryCode: 'ID' },
+  { code: 'IT', name: 'Italian', countryCode: 'IT' },
+  { code: 'JA', name: 'Japanese', countryCode: 'JP' },
+  { code: 'KO', name: 'Korean', countryCode: 'KR' },
+  { code: 'MS', name: 'Malay', countryCode: 'MY' },
+  { code: 'NO', name: 'Norwegian', countryCode: 'NO' },
+  { code: 'PL', name: 'Polish', countryCode: 'PL' },
+  { code: 'PT', name: 'Portuguese', countryCode: 'PT' },
+  { code: 'RO', name: 'Romanian', countryCode: 'RO' },
+  { code: 'RU', name: 'Russian', countryCode: 'RU' },
+  { code: 'SK', name: 'Slovak', countryCode: 'SK' },
+  { code: 'ES', name: 'Spanish', countryCode: 'ES' },
+  { code: 'SV', name: 'Swedish', countryCode: 'SE' },
+  { code: 'TH', name: 'Thai', countryCode: 'TH' },
+  { code: 'TR', name: 'Turkish', countryCode: 'TR' },
+  { code: 'UK', name: 'Ukrainian', countryCode: 'UA' },
+  { code: 'UR', name: 'Urdu', countryCode: 'PK' },
+  { code: 'VI', name: 'Vietnamese', countryCode: 'VN' }
 ];
 
 // Special options for Additional Languages
 const specialOptions = [
-  { code: 'all', name: 'All', flag: '', isSpecial: true },
-  { code: 'none', name: 'None', flag: '', isSpecial: true }
+  { code: 'all', name: 'All', isSpecial: true },
+  { code: 'none', name: 'None', isSpecial: true }
 ];
 
 // Combined options for Additional Languages dropdown (excluding selected agent language)
@@ -88,8 +89,6 @@ function LanguageSettings() {
       prev.filter(lang => lang.code !== agentLanguage)
     );
   }, [agentLanguage]);
-
-  console.log(user,"user");
 
   const handleAgentLanguageChange = (event) => {
     setAgentLanguage(event.target.value);
@@ -162,20 +161,51 @@ function LanguageSettings() {
                   py: 1
                 }
               }}
+              renderValue={(value) => {
+                const selectedLang = languageOptions.find(lang => lang.code === value);
+                return (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ 
+                      width: '1.5rem', 
+                      height: '1.5rem', 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center',
+                      borderRadius: '50%',
+                      overflow: 'hidden',
+                      border: '1px solid #e5e7eb',
+                      backgroundColor: '#f9fafb'
+                    }}>
+                      <FlagIcon 
+                        code={selectedLang?.countryCode} 
+                        size={20}
+                        style={{ borderRadius: '50%' }}
+                      />
+                    </Box>
+                    <Typography sx={{ fontSize: '0.875rem', fontWeight: 400 }}>{selectedLang?.name}</Typography>
+                  </Box>
+                );
+              }}
             >
               {languageOptions.map((language) => (
                 <MenuItem key={language.code} value={language.code}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5 }}>
                     <Box sx={{ 
-                      width: '1.2rem', 
-                      height: '1.2rem', 
+                      width: '1.5rem', 
+                      height: '1.5rem', 
                       display: 'flex', 
                       alignItems: 'center', 
                       justifyContent: 'center',
                       borderRadius: '50%',
-                      overflow: 'hidden'
+                      overflow: 'hidden',
+                      border: '1px solid #e5e7eb',
+                      backgroundColor: '#f9fafb'
                     }}>
-                      <Typography sx={{ fontSize: '0.9rem', lineHeight: 1 }}>{language.flag}</Typography>
+                      <FlagIcon 
+                        code={language.countryCode} 
+                        size={20}
+                        style={{ borderRadius: '50%' }}
+                      />
                     </Box>
                     <Typography sx={{ fontSize: '0.875rem', fontWeight: 400 }}>{language.name}</Typography>
                   </Box>
@@ -222,18 +252,24 @@ function LanguageSettings() {
                     position: 'relative'
                   }}>
                     {option.isSpecial ? (
-                      <Box sx={{ width: '1.2rem', height: '1.2rem' }}></Box>
+                      <Box sx={{ width: '1.5rem', height: '1.5rem' }}></Box>
                     ) : (
                       <Box sx={{ 
-                        width: '1.2rem', 
-                        height: '1.2rem', 
+                        width: '1.5rem', 
+                        height: '1.5rem', 
                         display: 'flex', 
                         alignItems: 'center', 
                         justifyContent: 'center',
                         borderRadius: '50%',
-                        overflow: 'hidden'
+                        overflow: 'hidden',
+                        border: '1px solid #e5e7eb',
+                        backgroundColor: '#f9fafb'
                       }}>
-                        <Typography sx={{ fontSize: '0.9rem', lineHeight: 1 }}>{option.flag}</Typography>
+                        <FlagIcon 
+                          code={option.countryCode} 
+                          size={20}
+                          style={{ borderRadius: '50%' }}
+                        />
                       </Box>
                     )}
                     <Typography sx={{ fontSize: '0.875rem', fontWeight: 400, flex: 1 }}>{option.name}</Typography>
@@ -259,8 +295,24 @@ function LanguageSettings() {
                   size="small"
                   label={
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      {option.flag && (
-                        <Typography sx={{ fontSize: '0.8rem' }}>{option.flag}</Typography>
+                      {option.countryCode && (
+                        <Box sx={{ 
+                          width: '1rem', 
+                          height: '1rem', 
+                          display: 'flex', 
+                          alignItems: 'center', 
+                          justifyContent: 'center',
+                          borderRadius: '50%',
+                          overflow: 'hidden',
+                          border: '1px solid #e5e7eb',
+                          backgroundColor: '#f9fafb'
+                        }}>
+                          <FlagIcon 
+                            code={option.countryCode} 
+                            size={12}
+                            style={{ borderRadius: '50%' }}
+                          />
+                        </Box>
                       )}
                       <Typography variant="caption">{option.name}</Typography>
                     </Box>

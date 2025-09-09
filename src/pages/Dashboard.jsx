@@ -206,30 +206,20 @@ function Dashboard() {
 
   const metrics = [
     {
-      label: "Conversations",
-      value: webhookData?.processedData?.results[0]?.total_conversation || 0,
-      // perValue: `$${(webhookData?.processedData?.results[0]?.total_conversation / webhookData?.processedData?.totalCharges_llm + (webhookData?.getCosting?.[0]?.percredit * webhookData?.processedData?.results[0]?.total_call_credits) ).toFixed(4)}`,
-      perValue: `$${(
-        ((webhookData?.processedData?.totalCharges_llm ?? 0) +
-          (webhookData?.getCosting?.[0]?.percredit ?? 0) *
-            (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
-        webhookData?.processedData?.results[0]?.total_conversation ?? 0
-      ).toFixed(4)}`,
-      perLabel: "per conversation",
-      icon: PhoneIcon,
-      color: "#10b981",
-    },
-    {
       label: "Messages",
-      value: webhookData?.processedData?.results[0]?.total_messages || 0,
+      value: (webhookData?.processedData?.results[0]?.total_messages || 0).toLocaleString(),
       // perValue: `$${(webhookData?.processedData?.perMessage || 0).toFixed(4)}`,
-      perValue: `$${(
-        ((webhookData?.processedData?.totalCharges_llm ?? 0) +
-          (webhookData?.getCosting?.[0]?.percredit ?? 0) *
-            (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
-        webhookData?.processedData?.results[0]?.total_messages ?? 0
-      ).toFixed(4)}`,
-      perLabel: "per message",
+      // perValue: `$${(
+      //   ((webhookData?.processedData?.totalCharges_llm ?? 0) +
+      //     (webhookData?.getCosting?.[0]?.percredit ?? 0) *
+      //       (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
+      //   webhookData?.processedData?.results[0]?.total_messages ?? 0
+      // ).toFixed(4)}`,
+      perValue: `$${((
+        webhookData?.getCosting?.[0]?.percredit *
+        webhookData?.processedData?.results[0]?.total_call_credits
+      ) / (webhookData?.processedData?.results[0]?.total_messages || 0)).toFixed(4)}`,
+      perLabel: "Average cost per message",
       icon: Message,
       color: "#10b981",
     },
@@ -241,22 +231,37 @@ function Dashboard() {
       // perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(
       //   4
       // )}`,
-      perValue: `$${(
-        ((webhookData?.processedData?.totalCharges_llm ?? 0) +
-          (webhookData?.getCosting?.[0]?.percredit ?? 0) *
-            (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
-        ((webhookData?.processedData?.results[0]?.total_call_duration_secs ??
-          1) /
-          60)
-      ) // convert secs → mins
-        .toFixed(4)}`,
-      perLabel: "per minute",
+      // perValue: `$${(
+      //   ((webhookData?.processedData?.totalCharges_llm ?? 0) +
+      //     (webhookData?.getCosting?.[0]?.percredit ?? 0) *
+      //       (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
+      //   ((webhookData?.processedData?.results[0]?.total_call_duration_secs ??
+      //     1) /
+      //     60)
+      // ) // convert secs → mins
+      //   .toFixed(4)}`,
+      perValue: `$${((webhookData?.processedData?.totalCharges_llm) / (webhookData?.processedData?.results[0]?.total_call_duration_secs / 60 || 0)).toFixed(3)}`,
+      perLabel: "Average cost per minute",
       icon: Timer,
       color: "#10b981",
     },
     {
+      label: "Conversations",
+      value: (webhookData?.processedData?.results[0]?.total_conversation || 0).toLocaleString(),
+      // perValue: `$${(webhookData?.processedData?.results[0]?.total_conversation / webhookData?.processedData?.totalCharges_llm + (webhookData?.getCosting?.[0]?.percredit * webhookData?.processedData?.results[0]?.total_call_credits) ).toFixed(4)}`,
+      perValue: `$${(
+        ((webhookData?.processedData?.totalCharges_llm ?? 0) +
+          (webhookData?.getCosting?.[0]?.percredit ?? 0) *
+            (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
+        webhookData?.processedData?.results[0]?.total_conversation ?? 0
+      ).toFixed(4)}`,
+      perLabel: "Average cost per conversation",
+      icon: PhoneIcon,
+      color: "#10b981",
+    },
+    {
       label: "Chat Credits",
-      value: webhookData?.processedData?.results[0]?.total_call_credits || 0,
+      value: (webhookData?.processedData?.results[0]?.total_call_credits || 0).toLocaleString(),
       // perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
       perValue: null,
       perLabel: null,
@@ -265,7 +270,7 @@ function Dashboard() {
     },
     {
       label: "LLM Credit",
-      value: webhookData?.processedData?.results[0]?.lmmCredits || 0,
+      value: (webhookData?.processedData?.results[0]?.lmmCredits || 0).toLocaleString(),
       perValue: null,
       perLabel: null,
       icon: Token,
@@ -273,13 +278,18 @@ function Dashboard() {
     },
     {
       label: "Total Credits",
-      value:
-        webhookData?.processedData?.results[0]?.lmmCredits +
-          webhookData?.processedData?.results[0]?.total_call_credits || 0,
-      perValue: null,
-      perLabel: null,
+      value: (
+        (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
+        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+      ).toLocaleString(),
+      perValue: Math.round(((
+        (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
+        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+      ) / webhookData?.processedData?.results[0]?.total_conversation),
+      4) + " Credits/Conversation",
+      perLabel: "Average Cost",
       icon: Token,
-      color: "#555",
+      color: "#10b981",
     },
     {
       label: "Chat Cost",

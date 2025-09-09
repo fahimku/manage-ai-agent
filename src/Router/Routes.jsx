@@ -17,6 +17,7 @@ import Conversation from '../pages/Conversations/index';
 import Voices from '../pages/Voices';
 import TestZone from '../pages/TestZone';
 import EmailSetup from '../pages/EmailSetup';
+import Integration from '../pages/Integration';
 import TokenLogin from '../pages/TokenLogin';
 import Agent from '../pages/KnowledgeBase/Agent';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
@@ -52,6 +53,7 @@ function AppRoutes() {
         <Route path="/conversations" element={<PrivateRoute><Conversation /></PrivateRoute>} />
         <Route path="/voices" element={<PrivateRoute><Voices /></PrivateRoute>} />
         <Route path="/test-zone" element={<PrivateRoute><TestZone /></PrivateRoute>} />
+        <Route path="/integration" element={<PrivateRoute><Integration /></PrivateRoute>} />
         <Route path="/insights" element={<PrivateRoute><Insights /></PrivateRoute>} />
         <Route path="/" element={<TokenLogin />} />
         <Route path="*" element={<Navigate to="/login" replace />} />

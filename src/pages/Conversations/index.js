@@ -67,7 +67,6 @@ function Conversation() {
     dispatch(getWebhookData());
   });
 
-  console.log(webhookData,"webhookData");
   const webhookPerCredit = webhookData?.getCosting[0]?.percredit || 0
 
   // Handle page change
@@ -336,7 +335,7 @@ function Conversation() {
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px', py: 1 }}>S.no</TableCell>
+                  {/* <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px', py: 1 }}>S.no</TableCell> */}
                   {/* <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px', py: 1 }}>C.Id</TableCell> */}
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Conversation ID</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Date</TableCell>
@@ -345,8 +344,9 @@ function Conversation() {
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (Call)</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (LLM)</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Call Cost</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>LLM Cost</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (Call)</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (LLM)</TableCell>
+                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Total Cost</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
                   <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
                 </TableRow>
@@ -375,19 +375,15 @@ function Conversation() {
                         '&:hover': { backgroundColor: '#f8fafc' }
                       }}
                     >
-                      <TableCell sx={{ textAlign: 'center', py: 1 }}>
-                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500 }}>
-                          {page * rowsPerPage + index + 1}
-                        </Typography>
-                      </TableCell>
                       {/* <TableCell sx={{ textAlign: 'center', py: 1 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500 }}>
-                          {conversation?.webhookID ? conversation?.webhookID : "-"}
+                          {pagination?.totalCount ? pagination.totalCount - (page * rowsPerPage + index) : page * rowsPerPage + index + 1}
                         </Typography>
                       </TableCell> */}
+                      
                       <TableCell sx={{ py: 1 }}>
                         <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                          {conversation?.webhookID || "-"}
+                          {conversation?.convoId || "-"}
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ py: 1 }}>
@@ -434,6 +430,13 @@ function Conversation() {
                           {(conversation?.metadata?.charging?.llm_price || 0).toFixed(3)}
                         </Typography>
                       </TableCell>
+                      
+                      <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                          { `$${((webhookPerCredit * (conversation?.metadata?.charging?.call_charge))+ (conversation?.metadata?.charging?.llm_price)).toFixed(3)}`}
+                        </Typography>
+                      </TableCell>
+
                       <TableCell sx={{ py: 1 }}>
                         <Chip
                           label={

@@ -4,6 +4,7 @@ import ForumIcon from '@mui/icons-material/Forum';
 import ScienceIcon from '@mui/icons-material/Science';
 import VoiceChatIcon from '@mui/icons-material/VoiceChat';
 import WidgetsIcon from '@mui/icons-material/Widgets';
+import IntegrationIcon from '@mui/icons-material/Extension';
 // import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 // import StorefrontIcon from '@mui/icons-material/Storefront';
 // import PeopleIcon from '@mui/icons-material/People';
@@ -21,6 +22,7 @@ const menuItems = [
   { text: 'Conversations', icon: <ForumIcon fontSize="small" />, path: '/conversations' },
   { text: 'Voices', icon: <VoiceChatIcon fontSize="small" />, path: '/voices' },
   { text: 'Test Zone', icon: <ScienceIcon fontSize="small" />, path: '/test-zone' },
+  { text: 'Integration', icon: <IntegrationIcon fontSize="small" />, path: '/integration' },
 //   { text: 'Orders', icon: <ShoppingCartIcon fontSize="small" />, path: '/orders', badge: 17 },
 //   { text: 'Products', icon: <StorefrontIcon fontSize="small" />, path: '/products' },
 //   { text: 'Customers', icon: <PeopleIcon fontSize="small" />, path: '/customers' },
