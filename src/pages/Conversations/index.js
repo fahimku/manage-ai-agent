@@ -67,7 +67,6 @@ function Conversation() {
     dispatch(getWebhookData());
   });
 
-  console.log(webhookData,"webhookData");
   const webhookPerCredit = webhookData?.getCosting[0]?.percredit || 0
 
   // Handle page change
