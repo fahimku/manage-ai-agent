@@ -481,6 +481,87 @@ function Conversation() {
                     </TableCell>
                   </TableRow>
                 )}
+                
+                {/* Summary Row */}
+                {conversations.length > 0 && (
+                  <TableRow sx={{ 
+                    backgroundColor: '#f8fafc',
+                    borderTop: '2px solid #e5e7eb',
+                    '&:hover': { backgroundColor: '#f8fafc' }
+                  }}>
+                    <TableCell sx={{ py: 2, fontWeight: 600, color: '#111827' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                        Total
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                        
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                        {/* {formatDuration(
+                          conversations.reduce((sum, conv) => 
+                            sum + (conv.call_duration_secs || conv.metadata?.call_duration_secs || 0), 0
+                          )
+                        )} */}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {conversations.reduce((sum, conv) => 
+                          sum + (conv.msg || conv.message_count || 0), 0
+                        ).toLocaleString()}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {conversations.reduce((sum, conv) => 
+                          sum + (conv?.metadata?.charging?.call_charge || 0), 0
+                        ).toLocaleString()}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {conversations.reduce((sum, conv) => 
+                          sum + (conv?.metadata?.charging?.llm_charge || 0), 0
+                        ).toLocaleString()}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {conversations.reduce((sum, conv) => 
+                          sum + (webhookPerCredit * (conv?.metadata?.charging?.call_charge || 0)), 0
+                        ).toFixed(3)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {conversations.reduce((sum, conv) => 
+                          sum + (conv?.metadata?.charging?.llm_price || 0), 0
+                        ).toFixed(3)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {`$${conversations.reduce((sum, conv) => 
+                          sum + ((webhookPerCredit * (conv?.metadata?.charging?.call_charge || 0)) + (conv?.metadata?.charging?.llm_price || 0)), 0
+                        ).toFixed(3)}`}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                        
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                        
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </TableContainer>
