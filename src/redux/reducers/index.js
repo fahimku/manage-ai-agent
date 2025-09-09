@@ -8,6 +8,7 @@ import conversations from './conversationsReducer';
 import voice from './voiceReducer';
 import billing from './billingReducer';
 import payment from './paymentReducer';
+import language from './languageReducer';
 
 const rootReducer = combineReducers({
   auth,
@@ -19,6 +20,7 @@ const rootReducer = combineReducers({
   voice,
   billing,
   payment,
+  language,
 });
 
 export default rootReducer;
