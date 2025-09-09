@@ -376,7 +376,7 @@ function Conversation() {
                     >
                       <TableCell sx={{ textAlign: 'center', py: 1 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500 }}>
-                          {page * rowsPerPage + index + 1}
+                          {pagination?.totalCount ? pagination.totalCount - (page * rowsPerPage + index) : page * rowsPerPage + index + 1}
                         </Typography>
                       </TableCell>
                       {/* <TableCell sx={{ textAlign: 'center', py: 1 }}>
