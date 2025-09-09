@@ -286,7 +286,7 @@ function Dashboard() {
         (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
         (webhookData?.processedData?.results[0]?.total_call_credits || 0)
       ) / webhookData?.processedData?.results[0]?.total_conversation),
-      4) + " Credits/Call",
+      4) + " Credits/Conversation",
       perLabel: "Average Cost",
       icon: Token,
       color: "#10b981",
