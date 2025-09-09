@@ -50,7 +50,7 @@ function TabPanel({ children, value, index, ...other }) {
 const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
   const dispatch = useDispatch();
   const { conversationDetails, detailsLoading, detailsError } = useSelector((state) => state.conversations);
-  
+  const { webhookData } = useSelector((state) => state.billing);
   const [isLoading, setIsLoading] = useState(false);
   const [tabValue, setTabValue] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -142,6 +142,8 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
   const handleFastForward = () => {
     setCurrentTime(Math.min(duration, currentTime + 10));
   };
+
+  const webhookPerCredit = webhookData?.getCosting[0]?.percredit || 0
 
   return (
     <Drawer
@@ -473,7 +475,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
 
                     <Box sx={{ mb: 3 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
-                        Credits (call)
+                        Credits (Call)
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
                         {conversationDetails?.metadata?.charging?.call_charge || 0}
@@ -491,10 +493,31 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
 
                     <Box sx={{ mb: 3 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
+                        Cost (Call)
+                      </Typography>
+                      <Typography variant="body1" sx={{ color: '#374151' }}>
+                        {/* {(conversationDetails?.metadata?.charging?.llm_price || 0).toFixed(3)} */}
+                        {(webhookPerCredit * (conversationDetails?.metadata?.charging?.call_charge)).toFixed(3)}
+                      </Typography>
+                    </Box>
+
+                    <Box sx={{ mb: 3 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
+                        Cost (LLM)
+                      </Typography>
+                      <Typography variant="body1" sx={{ color: '#374151' }}>
+                        {(conversationDetails?.metadata?.charging?.llm_price || 0).toFixed(3)}
+                        
+                      </Typography>
+                    </Box>
+
+                    <Box sx={{ mb: 3 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
                         Total Credits Cost
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
-                        US ${(((conversationDetails?.metadata?.charging?.call_charge+conversationDetails?.metadata?.charging?.llm_charge)*0.000165) || 0).toFixed(3)}
+                      US { `$${((webhookPerCredit * (conversationDetails?.metadata?.charging?.call_charge))+ (conversationDetails?.metadata?.charging?.llm_price)).toFixed(3)}`}
+                        {/* US ${(((conversationDetails?.metadata?.charging?.call_charge+conversationDetails?.metadata?.charging?.llm_charge)* webhookPerCredit) || 0).toFixed(3)} */}
                       </Typography>
                       {/* <Typography variant="body2" sx={{ color: '#6b7280' }}>
                         Total: US${((conversationDetails?.metadata?.charging?.llm_price || 0) * (conversationDetails?.metadata?.call_duration_secs || 0) / 60).toFixed(3)}
