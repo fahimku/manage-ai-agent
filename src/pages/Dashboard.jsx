@@ -219,7 +219,7 @@ function Dashboard() {
         webhookData?.getCosting?.[0]?.percredit *
         webhookData?.processedData?.results[0]?.total_call_credits
       ) / (webhookData?.processedData?.results[0]?.total_messages || 0)).toFixed(4)}`,
-      perLabel: "Average per message",
+      perLabel: "Average cost per message",
       icon: Message,
       color: "#10b981",
     },
@@ -241,7 +241,7 @@ function Dashboard() {
       // ) // convert secs → mins
       //   .toFixed(4)}`,
       perValue: `$${((webhookData?.processedData?.totalCharges_llm) / (webhookData?.processedData?.results[0]?.total_call_duration_secs / 60 || 0)).toFixed(3)}`,
-      perLabel: "Average per minute",
+      perLabel: "Average cost per minute",
       icon: Timer,
       color: "#10b981",
     },
@@ -255,7 +255,7 @@ function Dashboard() {
             (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
         webhookData?.processedData?.results[0]?.total_conversation ?? 0
       ).toFixed(4)}`,
-      perLabel: "Average per conversation",
+      perLabel: "Average cost per conversation",
       icon: PhoneIcon,
       color: "#10b981",
     },
