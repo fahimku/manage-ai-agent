@@ -22,6 +22,7 @@ const initialState = {
     page: 1,
     limit: 50
   },
+  summary: null,
   conversationDetails: null,
   detailsLoading: false,
   detailsError: null
@@ -53,11 +54,13 @@ const conversationsReducer = (state = initialState, action) => {
     case GET_CONVERSATION_LIST_SUCCESS: {
       const newItems = action.payload?.data?.conversations || [];
       const paginationData = action.payload?.data?.pagination || {};
+      const summaryData = action.payload?.data?.summary || null;
       return {
         ...state,
         loading: false,
         loadingMore: false,
         conversations: newItems,
+        summary: summaryData,
         pagination: {
           ...state.pagination,
           page: paginationData.currentPage || 1,

@@ -38,7 +38,8 @@ function Conversation() {
   const { 
     conversations, 
     loading, 
-    pagination 
+    pagination,
+    summary 
   } = useSelector((state) => state.conversations);
   const { webhookData } = useSelector((state) => state.billing);
 
@@ -421,13 +422,13 @@ function Conversation() {
                       <TableCell sx={{ py: 1 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280' }}>
                           {/* {conversation?.metadata?.charging?.llm_charge || 0} */}
-                          {(webhookPerCredit * (conversation?.metadata?.charging?.call_charge)).toFixed(3)}
+                          {`$${(webhookPerCredit * (conversation?.metadata?.charging?.call_charge)).toFixed(3)}`}
                         </Typography>
                       </TableCell>
 
                       <TableCell sx={{ py: 1 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {(conversation?.metadata?.charging?.llm_price || 0).toFixed(3)}
+                          {`$${(conversation?.metadata?.charging?.llm_price || 0).toFixed(3)}`}
                         </Typography>
                       </TableCell>
                       
@@ -481,6 +482,87 @@ function Conversation() {
                     </TableCell>
                   </TableRow>
                 )}
+                
+                {/* Summary Row */}
+                {conversations.length > 0 && (
+                  <TableRow sx={{ 
+                    backgroundColor: '#f8fafc',
+                    borderTop: '2px solid #e5e7eb',
+                    '&:hover': { backgroundColor: '#f8fafc' }
+                  }}>
+                    <TableCell sx={{ py: 2, fontWeight: 600, color: '#111827' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                        Total
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                        
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                        {/* {formatDuration(
+                          conversations.reduce((sum, conv) => 
+                            sum + (conv.call_duration_secs || conv.metadata?.call_duration_secs || 0), 0
+                          )
+                        )} */}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {conversations.reduce((sum, conv) => 
+                          sum + (conv.msg || conv.message_count || 0), 0
+                        ).toLocaleString()}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {conversations.reduce((sum, conv) => 
+                          sum + (conv?.metadata?.charging?.call_charge || 0), 0
+                        ).toLocaleString()}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {conversations.reduce((sum, conv) => 
+                          sum + (conv?.metadata?.charging?.llm_charge || 0), 0
+                        ).toLocaleString()}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {`$${conversations.reduce((sum, conv) => 
+                          sum + (webhookPerCredit * (conv?.metadata?.charging?.call_charge || 0)), 0
+                        ).toFixed(3)}`}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {`$${conversations.reduce((sum, conv) => 
+                          sum + (conv?.metadata?.charging?.llm_price || 0), 0
+                        ).toFixed(3)}`}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                        {`$${conversations.reduce((sum, conv) => 
+                          sum + ((webhookPerCredit * (conv?.metadata?.charging?.call_charge || 0)) + (conv?.metadata?.charging?.llm_price || 0)), 0
+                        ).toFixed(3)}`}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                        
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                        
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -510,6 +592,172 @@ function Conversation() {
             }}
           />
         </Paper>
+
+        {/* Summary Section */}
+        {summary && (
+          <Paper sx={{ 
+            mt: 3, 
+            p: 3, 
+            maxWidth: 500,
+            // margin: '0 auto',
+            border: '1px solid #e5e7eb',
+            borderRadius: 2,
+            boxShadow: 'none',
+            backgroundColor: '#ffffff'
+          }}>
+            <Typography variant="h6" sx={{ 
+              fontWeight: 600, 
+              color: '#111827', 
+              mb: 2,
+              borderBottom: '1px solid #e5e7eb',
+              pb: 1
+            }}>
+              Summary
+            </Typography>
+            
+            <Box>
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Conversations
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {summary.total_conversation?.toLocaleString() || 0}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Duration (min)
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {summary.total_call_duration_secs ? Math.round(summary.total_call_duration_secs / 60) : 0}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Messages
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {summary.total_messages?.toLocaleString() || 0}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Call Credits
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {summary.totalCharges_call?.toLocaleString() || 0}
+                  </Typography>
+                </Box>
+              
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    LLM Credits
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {summary.lmmCredits?.toLocaleString() || 0}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Call Cost
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {`$${(webhookPerCredit * summary.totalCharges_call || 0).toFixed(2)}`}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    LLM Cost
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {`$${(summary?.totalCharges_llm || 0).toFixed(2)}`}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Total Credit
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {
+                      (summary.totalCharges_call + summary.lmmCredits).toLocaleString()
+                    }
+                  </Typography>
+                </Box>
+
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  py: 1,
+                  borderBottom: '1px solid #f3f4f6'
+                }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Total Cost
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                    {
+                      `$${((webhookPerCredit * summary.totalCharges_call) + (summary?.totalCharges_llm)).toFixed(2)}`
+                    }
+                  </Typography>
+                </Box>
+              
+            </Box>
+          </Paper>
+        )}
       </Box>
 
       {/* Conversation Detail Sidebar */}
