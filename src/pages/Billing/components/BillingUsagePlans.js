@@ -230,24 +230,7 @@ function BillingUsagePlans() {
         {webhookSummary && webhookData && !loading && (
           <>
             <Grid container spacing={3} sx={{ mb: 3 }}>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <Paper sx={{ 
-                  p: 3,
-                  border: '1px solid #e5e7eb',
-                  borderRadius: 2,
-                  boxShadow: 'none',
-                  backgroundColor: '#ffffff',
-                  textAlign: 'center'
-                }}>
-                  <PhoneIcon sx={{ fontSize: 40, color: '#10b981', mb: 1 }} />
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookData?.processedData?.results[0]?.total_conversation || 0}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                    Conversations
-                  </Typography>
-                </Paper>
-              </Grid>    
+               
               
               <Grid size={{ xs: 12, md: 4 }}>
                 <Paper sx={{ 
@@ -260,7 +243,7 @@ function BillingUsagePlans() {
                 }}>
                   <Message sx={{ fontSize: 40, color: '#f59e0b', mb: 1 }} />
                   <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookData?.processedData?.results[0]?.total_messages || 0}
+                    {(webhookData?.processedData?.results[0]?.total_messages || 0).toLocaleString()}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Messages
@@ -286,6 +269,25 @@ function BillingUsagePlans() {
                   </Typography>
                 </Paper>
               </Grid>
+
+              <Grid size={{ xs: 12, md: 4 }}>
+                <Paper sx={{ 
+                  p: 3,
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 2,
+                  boxShadow: 'none',
+                  backgroundColor: '#ffffff',
+                  textAlign: 'center'
+                }}>
+                  <PhoneIcon sx={{ fontSize: 40, color: '#10b981', mb: 1 }} />
+                  <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
+                    {(webhookData?.processedData?.results[0]?.total_conversation || 0).toLocaleString()}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                    Conversations
+                  </Typography>
+                </Paper>
+              </Grid>  
             </Grid>
 
             <Grid container spacing={3} sx={{ mb: 3 }}>
@@ -300,7 +302,7 @@ function BillingUsagePlans() {
                 }}>
                   <ChatIcon sx={{ fontSize: 40, color: '#14B789', mb: 1 }} />
                   <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookData?.processedData?.results[0]?.total_call_credits || 0}
+                    {(webhookData?.processedData?.results[0]?.total_call_credits || 0).toLocaleString()}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Chat Credits
@@ -319,7 +321,7 @@ function BillingUsagePlans() {
                 }}>
                   <Token sx={{ fontSize: 40, color: '#555', mb: 1 }} />
                   <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {webhookData?.processedData?.results[0]?.lmmCredits || 0}
+                    {(webhookData?.processedData?.results[0]?.lmmCredits || 0).toLocaleString()}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     LLM Credit
@@ -338,7 +340,7 @@ function BillingUsagePlans() {
                 }}>
                   <Token sx={{ fontSize: 40, color: '#555', mb: 1 }} />
                   <Typography variant="h5" sx={{ fontWeight: 700, color: '#111827', mb: 1 }}>
-                    {(webhookData?.processedData?.results[0]?.lmmCredits + webhookData?.processedData?.results[0]?.total_call_credits) || 0}
+                    {((webhookData?.processedData?.results[0]?.lmmCredits || 0) + (webhookData?.processedData?.results[0]?.total_call_credits || 0)).toLocaleString()}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
                     Total Credits
@@ -431,11 +433,11 @@ function BillingUsagePlans() {
                    
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>LLM Credits:</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.totalLLMCharge}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.totalLLMCharge.toLocaleString()}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280' }}>Call Credits:</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.totalCallCharge}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>{webhookSummary.totalCallCharge.toLocaleString()}</Typography>
                     </Box>
 
                                          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, borderTop: '1px solid #e5e7eb', pt: 2 }}>
