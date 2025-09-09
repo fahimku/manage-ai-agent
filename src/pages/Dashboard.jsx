@@ -240,7 +240,7 @@ function Dashboard() {
       //     60)
       // ) // convert secs → mins
       //   .toFixed(4)}`,
-      perValue: `$${((webhookData?.processedData?.totalCharges_llm) / (webhookData?.processedData?.results[0]?.total_call_duration_secs / 60 || 0)).toFixed(4)}`,
+      perValue: `$${((webhookData?.processedData?.totalCharges_llm) / (webhookData?.processedData?.results[0]?.total_call_duration_secs / 60 || 0)).toFixed(3)}`,
       perLabel: "Average per minute",
       icon: Timer,
       color: "#10b981",
@@ -282,8 +282,12 @@ function Dashboard() {
         (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
         (webhookData?.processedData?.results[0]?.total_call_credits || 0)
       ).toLocaleString(),
-      perValue: null,
-      perLabel: null,
+      perValue: Math.round(((
+        (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
+        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+      ) / webhookData?.processedData?.results[0]?.total_conversation),
+      4) + " Credits/Call",
+      perLabel: "Average Cost",
       icon: Token,
       color: "#555",
     },
