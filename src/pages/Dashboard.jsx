@@ -289,7 +289,7 @@ function Dashboard() {
       4) + " Credits/Call",
       perLabel: "Average Cost",
       icon: Token,
-      color: "#555",
+      color: "#10b981",
     },
     {
       label: "Chat Cost",
