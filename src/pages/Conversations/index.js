@@ -484,7 +484,8 @@ function Conversation() {
                 )}
                 
                 {/* Summary Row */}
-                {conversations.length > 0 && (
+                {loading ? null : 
+                conversations.length > 0 && (
                   <TableRow sx={{ 
                     backgroundColor: '#f8fafc',
                     borderTop: '2px solid #e5e7eb',
@@ -594,7 +595,8 @@ function Conversation() {
         </Paper>
 
         {/* Summary Section */}
-        {summary && (
+        {loading ? null : (
+        summary && (
           <Paper sx={{ 
             mt: 3, 
             p: 3, 
@@ -757,6 +759,7 @@ function Conversation() {
               
             </Box>
           </Paper>
+        )
         )}
       </Box>
 
