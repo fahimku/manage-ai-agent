@@ -284,7 +284,7 @@ function BillingUsagePlans() {
                     {(webhookData?.processedData?.results[0]?.total_conversation || 0).toLocaleString()}
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                    Conversations
+                    Calls
                   </Typography>
                 </Paper>
               </Grid>  
