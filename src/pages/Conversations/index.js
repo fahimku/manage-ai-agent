@@ -20,12 +20,21 @@ import {
   FormControl,
   InputLabel,
   Grid,
+  Card,
+  CardContent,
+  useMediaQuery,
+  useTheme,
+  Collapse,
+  IconButton,
+  Stack,
 } from '@mui/material';
 import {
   Forum as ForumIcon,
   Refresh as RefreshIcon,
   FilterList as FilterIcon,
   Clear as ClearIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getConversationList } from '../../redux/actions/conversationsActions';
@@ -35,6 +44,8 @@ import { getWebhookData } from '../../redux/actions/billingActions';
 
 function Conversation() {
   const dispatch = useDispatch();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { 
     conversations, 
     loading, 
@@ -48,6 +59,7 @@ function Conversation() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expandedCards, setExpandedCards] = useState({});
   
   // Filter state
   const [filters, setFilters] = useState({
@@ -132,6 +144,14 @@ function Conversation() {
     setSelectedConversationId(null);
   };
 
+  // Handle card expansion for mobile
+  const handleCardExpand = (conversationId) => {
+    setExpandedCards(prev => ({
+      ...prev,
+      [conversationId]: !prev[conversationId]
+    }));
+  };
+
   // Format date from ISO string or Unix timestamp
   const formatDate = (dateValue) => {
     if (!dateValue) return 'N/A';
@@ -178,6 +198,123 @@ function Conversation() {
     }
   };
 
+  // Mobile Card Component
+  const MobileConversationCard = ({ conversation, index }) => {
+    const isExpanded = expandedCards[conversation.conversation_id];
+    
+    return (
+      <Card 
+        sx={{ 
+          mb: 2, 
+          cursor: 'pointer',
+          '&:hover': { 
+            boxShadow: 2 
+          }
+        }}
+        onClick={() => handleRowClick(conversation.conversation_id)}
+      >
+        <CardContent sx={{ p: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, color: '#111827', mb: 0.5 }}>
+                {conversation?.convoId || "-"}
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#6b7280', mb: 1 }}>
+                {formatDate(conversation?.created_at)}
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Chip
+                label={conversation?.analysis?.call_successful}
+                color={getStatusColor(conversation?.analysis?.call_successful)}
+                size="small"
+                variant="outlined"
+              />
+              <IconButton 
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleCardExpand(conversation.conversation_id);
+                }}
+              >
+                {isExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+              </IconButton>
+            </Box>
+          </Box>
+
+          <Stack direction="row" spacing={2} sx={{ mb: 1 }}>
+            <Box>
+              <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>
+                Duration
+              </Typography>
+              <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                {formatDuration(conversation.call_duration_secs || conversation.metadata?.call_duration_secs)}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>
+                Messages
+              </Typography>
+              <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                {conversation.msg || conversation.message_count || 0}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>
+                Total Cost
+              </Typography>
+              <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                {`$${((webhookPerCredit * (conversation?.metadata?.charging?.call_charge))+ (conversation?.metadata?.charging?.llm_price)).toFixed(3)}`}
+              </Typography>
+            </Box>
+          </Stack>
+
+          <Collapse in={isExpanded}>
+            <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid #e5e7eb' }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, color: '#111827' }}>
+                Details
+              </Typography>
+              <Stack spacing={1}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>Call Credits:</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                    {conversation?.metadata?.charging?.call_charge || 0}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>LLM Credits:</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                    {conversation?.metadata?.charging?.llm_charge || 0}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>Call Cost:</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                    {`$${(webhookPerCredit * (conversation?.metadata?.charging?.call_charge)).toFixed(3)}`}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Typography variant="body2" sx={{ color: '#6b7280' }}>LLM Cost:</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                    {`$${(conversation?.metadata?.charging?.llm_price || 0).toFixed(3)}`}
+                  </Typography>
+                </Box>
+                {conversation.call_summary_title && (
+                  <Box>
+                    <Typography variant="body2" sx={{ color: '#6b7280', mb: 0.5 }}>Title:</Typography>
+                    <Typography variant="body2" sx={{ color: '#374151' }}>
+                      {conversation.call_summary_title || conversation?.analysis?.call_summary_title || '-'}
+                    </Typography>
+                  </Box>
+                )}
+              </Stack>
+            </Box>
+          </Collapse>
+        </CardContent>
+      </Card>
+    );
+  };
+
   return (
     <Layout>
       <Box sx={{ 
@@ -219,7 +356,7 @@ function Conversation() {
         <Paper sx={{ p: 2, mb: 3 }}>
           <Grid container spacing={2} alignItems="center">
             {/* From Date */}
-            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
               <TextField
                 fullWidth
                 label="From Date"
@@ -238,7 +375,7 @@ function Conversation() {
             </Grid>
 
             {/* To Date */}
-            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
               <TextField
                 fullWidth
                 label="To Date"
@@ -257,7 +394,7 @@ function Conversation() {
             </Grid>
 
             {/* Call Summary Title */}
-            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
               <TextField
                 fullWidth
                 label="Title"
@@ -274,7 +411,7 @@ function Conversation() {
             </Grid>
 
             {/* Call Successful Status */}
-            <Grid size={{ xs: 12, sm:6, md:2.4}}>
+            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
               <FormControl fullWidth size="small">
                 <InputLabel sx={{ fontSize: '0.875rem' }}>Status</InputLabel>
                 <Select
@@ -294,15 +431,22 @@ function Conversation() {
             </Grid>
 
             {/* Action Buttons */}
-            <Grid size={{ xs: 12, sm:6, md:2.4}}>
-              <Box sx={{ display: 'flex', gap: 1 }}>
+            <Grid size={{ xs: 12, sm: 12, md: 2.4 }}>
+              <Box sx={{ 
+                display: 'flex', 
+                gap: 1,
+                flexDirection: isMobile ? 'column' : 'row',
+                '& > *': {
+                  flex: isMobile ? 1 : 'none'
+                }
+              }}>
                 <Button
                   variant="contained"
                   startIcon={<FilterIcon />}
                   onClick={handleFilterSearch}
                   disabled={loading}
                   size="small"
-                 
+                  fullWidth={isMobile}
                 >
                   Filter
                 </Button>
@@ -312,6 +456,7 @@ function Conversation() {
                   onClick={handleFilterReset}
                   disabled={loading}
                   size="small"
+                  fullWidth={isMobile}
                   sx={{
                     borderColor: '#6b7280',
                     color: '#6b7280',
@@ -330,284 +475,314 @@ function Conversation() {
           </Grid>
         </Paper>
 
-        {/* Conversations Table */}
-        <Paper sx={{ width: '100%', overflow: 'hidden' }}>
-          <TableContainer>
-            <Table stickyHeader>
-              <TableHead>
-                <TableRow>
-                  {/* <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px', py: 1 }}>S.no</TableCell> */}
-                  {/* <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', width: '60px', py: 1 }}>C.Id</TableCell> */}
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Conv. ID</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Date</TableCell>
-                  {/* <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Agent</TableCell> */}
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Duration</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (Call)</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (LLM)</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (Call)</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (LLM)</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Total Cost</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {loading ? (
-                  // Initial load - centered spinner
+        {/* Conversations Display - Mobile Cards or Desktop Table */}
+        {isMobile ? (
+          // Mobile Card Layout
+          <Box>
+            {loading ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8 }}>
+                <CircularProgress size={40} sx={{ mb: 2 }} />
+                <Typography variant="body1" sx={{ color: '#6b7280' }}>
+                  Loading conversations...
+                </Typography>
+              </Box>
+            ) : conversations.length > 0 ? (
+              conversations.map((conversation, index) => (
+                <MobileConversationCard 
+                  key={conversation.conversation_id || `${index}`} 
+                  conversation={conversation} 
+                  index={index} 
+                />
+              ))
+            ) : (
+              <Paper sx={{ p: 4, textAlign: 'center' }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
+                  <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
+                    No conversations found
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+                    Conversations will appear here when available
+                  </Typography>
+                </Box>
+              </Paper>
+            )}
+
+            {/* Mobile Pagination */}
+            {conversations.length > 0 && (
+              <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
+                <TablePagination
+                  rowsPerPageOptions={[5, 10, 25, 50]}
+                  component="div"
+                  count={pagination.totalCount || 0}
+                  rowsPerPage={rowsPerPage}
+                  page={page}
+                  onPageChange={handleChangePage}
+                  onRowsPerPageChange={handleChangeRowsPerPage}
+                  sx={{
+                    '& .MuiTablePagination-toolbar': {
+                      paddingLeft: 1,
+                      paddingRight: 1,
+                      flexWrap: 'wrap',
+                    },
+                    '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                      fontSize: '0.75rem',
+                      color: '#6b7280',
+                    },
+                    '& .MuiTablePagination-select': {
+                      fontSize: '0.75rem',
+                    }
+                  }}
+                />
+              </Box>
+            )}
+          </Box>
+        ) : (
+          // Desktop Table Layout
+          <Paper sx={{ width: '100%', overflow: 'hidden' }}>
+            <TableContainer>
+              <Table stickyHeader>
+                <TableHead>
                   <TableRow>
-                    <TableCell colSpan={10} sx={{ textAlign: 'center', py: 8, height: 400 }}>
-                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-                        <CircularProgress size={40} sx={{ mb: 2 }} />
-                        <Typography variant="body1" sx={{ color: '#6b7280' }}>
-                          Loading conversations...
-                        </Typography>
-                      </Box>
-                    </TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Conv. ID</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Date</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Duration</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (Call)</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (LLM)</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (Call)</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (LLM)</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Total Cost</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
                   </TableRow>
-                ) : conversations.length > 0 ? (
-                  conversations.map((conversation, index) => (
-                    <TableRow 
-                      key={conversation.conversation_id || `${index}`} 
-                      hover 
-                      onClick={() => handleRowClick(conversation.conversation_id)}
-                      sx={{ 
-                        cursor: 'pointer',
-                        '&:hover': { backgroundColor: '#f8fafc' }
-                      }}
-                    >
-                      {/* <TableCell sx={{ textAlign: 'center', py: 1 }}>
-                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500 }}>
-                          {pagination?.totalCount ? pagination.totalCount - (page * rowsPerPage + index) : page * rowsPerPage + index + 1}
-                        </Typography>
-                      </TableCell> */}
-                      
-                      <TableCell sx={{ py: 1 }}>
-                        <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                          {conversation?.convoId || "-"}
+                </TableHead>
+                <TableBody>
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={11} sx={{ textAlign: 'center', py: 8, height: 400 }}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+                          <CircularProgress size={40} sx={{ mb: 2 }} />
+                          <Typography variant="body1" sx={{ color: '#6b7280' }}>
+                            Loading conversations...
+                          </Typography>
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  ) : conversations.length > 0 ? (
+                    conversations.map((conversation, index) => (
+                      <TableRow 
+                        key={conversation.conversation_id || `${index}`} 
+                        hover 
+                        onClick={() => handleRowClick(conversation.conversation_id)}
+                        sx={{ 
+                          cursor: 'pointer',
+                          '&:hover': { backgroundColor: '#f8fafc' }
+                        }}
+                      >
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
+                            {conversation?.convoId || "-"}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
+                            {formatDate(conversation?.created_at)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            {formatDuration(conversation.call_duration_secs || conversation.metadata?.call_duration_secs)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            {conversation.msg || conversation.message_count || 0}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            {conversation?.metadata?.charging?.call_charge || 0}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            {conversation?.metadata?.charging?.llm_charge || 0}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            {`$${(webhookPerCredit * (conversation?.metadata?.charging?.call_charge)).toFixed(3)}`}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            {`$${(conversation?.metadata?.charging?.llm_price || 0).toFixed(3)}`}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                            { `$${((webhookPerCredit * (conversation?.metadata?.charging?.call_charge))+ (conversation?.metadata?.charging?.llm_price)).toFixed(3)}`}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ py: 1 }}>
+                          <Chip
+                            label={conversation?.analysis?.call_successful}
+                            color={getStatusColor(conversation?.analysis?.call_successful)}
+                            size="small"
+                            variant="outlined"
+                          />
+                        </TableCell>
+                        <TableCell sx={{ maxWidth: 300, py: 1 }}>
+                          <Typography variant="body2" sx={{ 
+                            overflow: 'hidden', 
+                            textOverflow: 'ellipsis', 
+                            whiteSpace: 'nowrap',
+                            color: '#6b7280'
+                          }}>
+                            {conversation.call_summary_title || conversation?.analysis?.call_summary_title || '-'}
+                          </Typography>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={11} sx={{ textAlign: 'center', py: 4 }}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                          <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
+                          <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
+                            No conversations found
+                          </Typography>
+                          <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+                            Conversations will appear here when available
+                          </Typography>
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  
+                  {/* Summary Row */}
+                  {loading ? null : 
+                  conversations.length > 0 && (
+                    <TableRow sx={{ 
+                      backgroundColor: '#f8fafc',
+                      borderTop: '2px solid #e5e7eb',
+                      '&:hover': { backgroundColor: '#f8fafc' }
+                    }}>
+                      <TableCell sx={{ py: 2, fontWeight: 600, color: '#111827' }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
+                          Total
                         </Typography>
                       </TableCell>
-                      <TableCell sx={{ py: 1 }}>
-                        <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                          {formatDate(conversation?.created_at)}
-                        </Typography>
-                      </TableCell>
-                      {/* <TableCell sx={{ py: 1 }}>
-                        <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
-                          {conversation.agentId || 'Unknown Agent'}
-                        </Typography>
-                      </TableCell> */}
-                      <TableCell sx={{ py: 1 }}>
+                      <TableCell sx={{ py: 2 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {formatDuration(conversation.call_duration_secs || conversation.metadata?.call_duration_secs)}
+                          
                         </Typography>
                       </TableCell>
-                      <TableCell sx={{ py: 1 }}>
+                      <TableCell sx={{ py: 2 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {conversation.msg || conversation.message_count || 0}
+                          
                         </Typography>
                       </TableCell>
-
-                      <TableCell sx={{ py: 1 }}>
+                      <TableCell sx={{ py: 2 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                          {conversations.reduce((sum, conv) => 
+                            sum + (conv.msg || conv.message_count || 0), 0
+                          ).toLocaleString()}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 2 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                          {conversations.reduce((sum, conv) => 
+                            sum + (conv?.metadata?.charging?.call_charge || 0), 0
+                          ).toLocaleString()}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 2 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                          {conversations.reduce((sum, conv) => 
+                            sum + (conv?.metadata?.charging?.llm_charge || 0), 0
+                          ).toLocaleString()}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 2 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                          {`$${conversations.reduce((sum, conv) => 
+                            sum + (webhookPerCredit * (conv?.metadata?.charging?.call_charge || 0)), 0
+                          ).toFixed(3)}`}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 2 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                          {`$${conversations.reduce((sum, conv) => 
+                            sum + (conv?.metadata?.charging?.llm_price || 0), 0
+                          ).toFixed(3)}`}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 2 }}>
+                        <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+                          {`$${conversations.reduce((sum, conv) => 
+                            sum + ((webhookPerCredit * (conv?.metadata?.charging?.call_charge || 0)) + (conv?.metadata?.charging?.llm_price || 0)), 0
+                          ).toFixed(3)}`}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ py: 2 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {conversation?.metadata?.charging?.call_charge || 0}
+                          
                         </Typography>
                       </TableCell>
-                      <TableCell sx={{ py: 1 }}>
+                      <TableCell sx={{ py: 2 }}>
                         <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {conversation?.metadata?.charging?.llm_charge || 0}
-                        </Typography>
-                      </TableCell>
-
-                      <TableCell sx={{ py: 1 }}>
-                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {/* {conversation?.metadata?.charging?.llm_charge || 0} */}
-                          {`$${(webhookPerCredit * (conversation?.metadata?.charging?.call_charge)).toFixed(3)}`}
-                        </Typography>
-                      </TableCell>
-
-                      <TableCell sx={{ py: 1 }}>
-                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          {`$${(conversation?.metadata?.charging?.llm_price || 0).toFixed(3)}`}
-                        </Typography>
-                      </TableCell>
-                      
-                      <TableCell sx={{ py: 1 }}>
-                        <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                          { `$${((webhookPerCredit * (conversation?.metadata?.charging?.call_charge))+ (conversation?.metadata?.charging?.llm_price)).toFixed(3)}`}
-                        </Typography>
-                      </TableCell>
-
-                      <TableCell sx={{ py: 1 }}>
-                        <Chip
-                          label={
-                            conversation?.analysis?.call_successful
-                            // conversation?.call_successful === false ? 
-                            // "Failed" : 
-                            // conversation?.call_successful === true ? 
-                            // "Success" :
-                            // conversation?.analysis?.call_successful === "success" ?
-                            // "Success" :
-                            // "Unknown"
-                          }
-                          color={getStatusColor(conversation?.analysis?.call_successful)}
-                          size="small"
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell sx={{ maxWidth: 300, py: 1 }}>
-                        <Typography variant="body2" sx={{ 
-                          overflow: 'hidden', 
-                          textOverflow: 'ellipsis', 
-                          whiteSpace: 'nowrap',
-                          color: '#6b7280'
-                        }}>
-                          {conversation.call_summary_title || conversation?.analysis?.call_summary_title || '-'}
+                          
                         </Typography>
                       </TableCell>
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
-                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <ForumIcon sx={{ fontSize: 48, color: '#9ca3af', mb: 2 }} />
-                        <Typography variant="body1" sx={{ color: '#6b7280', mb: 1 }}>
-                          No conversations found
-                        </Typography>
-                        <Typography variant="body2" sx={{ color: '#9ca3af' }}>
-                          Conversations will appear here when available
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                )}
-                
-                {/* Summary Row */}
-                {loading ? null : 
-                conversations.length > 0 && (
-                  <TableRow sx={{ 
-                    backgroundColor: '#f8fafc',
-                    borderTop: '2px solid #e5e7eb',
-                    '&:hover': { backgroundColor: '#f8fafc' }
-                  }}>
-                    <TableCell sx={{ py: 2, fontWeight: 600, color: '#111827' }}>
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827' }}>
-                        Total
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                        
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                        {/* {formatDuration(
-                          conversations.reduce((sum, conv) => 
-                            sum + (conv.call_duration_secs || conv.metadata?.call_duration_secs || 0), 0
-                          )
-                        )} */}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
-                        {conversations.reduce((sum, conv) => 
-                          sum + (conv.msg || conv.message_count || 0), 0
-                        ).toLocaleString()}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
-                        {conversations.reduce((sum, conv) => 
-                          sum + (conv?.metadata?.charging?.call_charge || 0), 0
-                        ).toLocaleString()}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
-                        {conversations.reduce((sum, conv) => 
-                          sum + (conv?.metadata?.charging?.llm_charge || 0), 0
-                        ).toLocaleString()}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
-                        {`$${conversations.reduce((sum, conv) => 
-                          sum + (webhookPerCredit * (conv?.metadata?.charging?.call_charge || 0)), 0
-                        ).toFixed(3)}`}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
-                        {`$${conversations.reduce((sum, conv) => 
-                          sum + (conv?.metadata?.charging?.llm_price || 0), 0
-                        ).toFixed(3)}`}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
-                        {`$${conversations.reduce((sum, conv) => 
-                          sum + ((webhookPerCredit * (conv?.metadata?.charging?.call_charge || 0)) + (conv?.metadata?.charging?.llm_price || 0)), 0
-                        ).toFixed(3)}`}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                        
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ py: 2 }}>
-                      <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                        
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
 
-          {/* Material-UI TablePagination */}
-          <TablePagination
-            rowsPerPageOptions={[5, 10, 25, 50]}
-            component="div"
-            count={pagination.totalCount || 0}
-            rowsPerPage={rowsPerPage}
-            page={page}
-            onPageChange={handleChangePage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
-            sx={{
-              borderTop: '1px solid #e5e7eb',
-              '& .MuiTablePagination-toolbar': {
-                paddingLeft: 2,
-                paddingRight: 2,
-              },
-              '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                fontSize: '0.875rem',
-                color: '#6b7280',
-              },
-              '& .MuiTablePagination-select': {
-                fontSize: '0.875rem',
-              }
-            }}
-          />
-        </Paper>
+            {/* Desktop Pagination */}
+            <TablePagination
+              rowsPerPageOptions={[5, 10, 25, 50]}
+              component="div"
+              count={pagination.totalCount || 0}
+              rowsPerPage={rowsPerPage}
+              page={page}
+              onPageChange={handleChangePage}
+              onRowsPerPageChange={handleChangeRowsPerPage}
+              sx={{
+                borderTop: '1px solid #e5e7eb',
+                '& .MuiTablePagination-toolbar': {
+                  paddingLeft: 2,
+                  paddingRight: 2,
+                },
+                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                  fontSize: '0.875rem',
+                  color: '#6b7280',
+                },
+                '& .MuiTablePagination-select': {
+                  fontSize: '0.875rem',
+                }
+              }}
+            />
+          </Paper>
+        )}
 
         {/* Summary Section */}
         {loading ? null : (
         summary && (
           <Paper sx={{ 
             mt: 3, 
-            p: 3, 
-            maxWidth: 500,
+            p: isMobile ? 2 : 3, 
+            maxWidth: isMobile ? '100%' : 500,
             // margin: '0 auto',
             border: '1px solid #e5e7eb',
             borderRadius: 2,
             boxShadow: 'none',
             backgroundColor: '#ffffff'
           }}>
-            <Typography variant="h6" sx={{ 
+            <Typography variant={isMobile ? "subtitle1" : "h6"} sx={{ 
               fontWeight: 600, 
               color: '#111827', 
               mb: 2,
