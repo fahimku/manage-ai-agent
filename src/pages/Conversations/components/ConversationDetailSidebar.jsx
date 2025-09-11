@@ -73,33 +73,19 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
     setTabValue(newValue);
   };
 
-  // Format date from Unix timestamp
+  // Format date from Unix timestamp in America/New_York (EST/EDT), no tz suffix
   const formatDate = (unixTimestamp) => {
     if (!unixTimestamp) return 'N/A';
     const date = new Date(unixTimestamp * 1000);
-    const now = new Date();
-    const diffTime = Math.abs(now - date);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    if (diffDays === 1) {
-      return `Today, ${date.toLocaleTimeString('en-US', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
-      })}`;
-    } else if (diffDays === 2) {
-      return `Yesterday, ${date.toLocaleTimeString('en-US', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
-      })}`;
-    } else {
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
+    return new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'America/New_York'
+    }).format(date);
   };
 
   // Format duration from seconds
