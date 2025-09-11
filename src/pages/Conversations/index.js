@@ -634,7 +634,7 @@ function Conversation() {
                         </TableCell>
                         <TableCell sx={{ py: 1 }}>
                           <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500, width: 200 }}>
-                            {formatDate(conversation?.created_at)}
+                            {formatDate(conversation?.metadata?.start_time_unix_secs)}
                           </Typography>
                         </TableCell>
                         <TableCell sx={{ py: 1 }}>

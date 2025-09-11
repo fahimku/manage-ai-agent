@@ -441,14 +441,14 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                   </Typography>
 
                   <Box sx={{ space: 2 }}>
-                    {/* <Box sx={{ mb: 3 }}>
+                    <Box sx={{ mb: 3 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
                         Date
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
                         {formatDate(conversationDetails.metadata?.start_time_unix_secs)}
                       </Typography>
-                    </Box> */}
+                    </Box>
 
                     <Box sx={{ mb: 3 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
