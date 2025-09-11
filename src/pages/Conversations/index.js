@@ -152,28 +152,27 @@ function Conversation() {
     }));
   };
 
-  // Format date from ISO string or Unix timestamp
+  // Format date from ISO string or Unix timestamp in America/New_York (EST/EDT)
   const formatDate = (dateValue) => {
     if (!dateValue) return 'N/A';
     
     let date;
     if (typeof dateValue === 'string') {
-      // Handle ISO string from created_at - ensure it's treated as UTC
       date = new Date(dateValue);
     } else {
-      // Handle Unix timestamp from metadata.start_time_unix_secs
       date = new Date(dateValue * 1000);
     }
     
-    // Format as UTC to avoid timezone conversion issues
-    return date.toLocaleDateString('en-US', {
+    // Always present in US Eastern time (shows EST/EDT automatically)
+    return new Intl.DateTimeFormat('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: 'UTC'
-    });
+      hour12: true,
+      timeZone: 'America/New_York'
+    }).format(date);
   };
 
   // Format duration from seconds
@@ -586,7 +585,7 @@ function Conversation() {
                           </Typography>
                         </TableCell>
                         <TableCell sx={{ py: 1 }}>
-                          <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
+                          <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500, width: 200 }}>
                             {formatDate(conversation?.created_at)}
                           </Typography>
                         </TableCell>
