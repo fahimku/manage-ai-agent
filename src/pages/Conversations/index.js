@@ -197,6 +197,72 @@ function Conversation() {
     }
   };
 
+  // Helpers to render date as MM/DD/YYYY in TextField while storing ISO (YYYY-MM-DD)
+  const formatDateForUi = (isoDateString) => {
+    if (!isoDateString) return '';
+    const [year, month, day] = isoDateString.split('-');
+    if (!year || !month || !day) return '';
+    return `${month}/${day}/${year}`;
+  };
+
+  // UI Date Field: shows MM/DD/YYYY when blurred, switches to native picker on focus
+  const UiDateField = ({ label, value, onChange, min, max }) => {
+    const hiddenDateRef = React.useRef(null);
+
+    const openPicker = () => {
+      const el = hiddenDateRef.current;
+      if (!el) return;
+      try { el.focus(); } catch (_) {}
+      if (typeof el.showPicker === 'function') {
+        try { el.showPicker(); } catch (_) {}
+      } else {
+        try { el.click(); } catch (_) {}
+      }
+    };
+
+    return (
+      <Box 
+        sx={{ position: 'relative' }}
+        onMouseDown={(e) => { e.preventDefault(); openPicker(); }}
+      >
+        {/* Visible text field showing MM/DD/YYYY */}
+        <TextField
+          fullWidth
+          label={label}
+          type="text"
+          placeholder={'MM/DD/YYYY'}
+          value={formatDateForUi(value || '')}
+          onFocus={openPicker}
+          InputLabelProps={{ shrink: true }}
+          size="small"
+          sx={{ '& .MuiOutlinedInput-root': { fontSize: '0.875rem' } }}
+          // Do not allow typing; picker controls the value
+          inputProps={{ readOnly: true }}
+        />
+
+        {/* Hidden native date input used to invoke the picker */}
+        <input
+          ref={hiddenDateRef}
+          type="date"
+          value={value || ''}
+          min={min}
+          max={max}
+          onChange={(e) => onChange(e.target.value || null)}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            opacity: 0,
+            width: '100%',
+            height: '100%',
+            cursor: 'pointer',
+            zIndex: 10,
+            pointerEvents: 'auto',
+          }}
+        />
+      </Box>
+    );
+  };
+
   // Mobile Card Component
   const MobileConversationCard = ({ conversation, index }) => {
     const isExpanded = expandedCards[conversation.conversation_id];
@@ -356,39 +422,21 @@ function Conversation() {
           <Grid container spacing={2} alignItems="center">
             {/* From Date */}
             <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-              <TextField
-                fullWidth
+              <UiDateField
                 label="From Date"
-                type="date"
-                placeholder="Select Date"
                 value={filters.fromDate || ''}
-                onChange={(e) => handleFilterChange('fromDate', e.target.value || null)}
-                InputLabelProps={{ shrink: true }}
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    fontSize: '0.875rem',
-                  }
-                }}
+                onChange={(val) => handleFilterChange('fromDate', val)}
+                max={filters.toDate || undefined}
               />
             </Grid>
 
             {/* To Date */}
             <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-              <TextField
-                fullWidth
+              <UiDateField
                 label="To Date"
-                type="date"
-                placeholder="Select Date"
                 value={filters.toDate || ''}
-                onChange={(e) => handleFilterChange('toDate', e.target.value || null)}
-                InputLabelProps={{ shrink: true }}
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    fontSize: '0.875rem',
-                  }
-                }}
+                onChange={(val) => handleFilterChange('toDate', val)}
+                min={filters.fromDate || undefined}
               />
             </Grid>
 
