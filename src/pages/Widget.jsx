@@ -637,7 +637,7 @@ By clicking &quot;Accept,&quot; you agree to our [terms](www.example.com/terms).
              <Button
                variant="contained"
                onClick={handleSaveTerms}
-               disabled={savingTerms}
+               disabled={savingTerms || !termCondition.trim()}
                sx={{
                  backgroundColor: '#374151',
                  color: '#ffffff',
@@ -648,10 +648,11 @@ By clicking &quot;Accept,&quot; you agree to our [terms](www.example.com/terms).
                  fontSize: '14px',
                  fontWeight: 600,
                  '&:hover': {
-                   backgroundColor: '#1f2937'
+                   backgroundColor: termCondition.trim() ? '#1f2937' : '#9ca3af'
                  },
                  '&:disabled': {
                    backgroundColor: '#9ca3af',
+                   borderColor: '#9ca3af',
                    cursor: 'not-allowed'
                  }
                }}
