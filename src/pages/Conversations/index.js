@@ -190,7 +190,7 @@ function Conversation() {
         return 'success';
       case 'unknown':
         return 'default';
-      case 'failed':
+      case 'failure':
         return 'error';
       default:
         return 'default';

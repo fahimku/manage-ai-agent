@@ -99,8 +99,8 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
   // Get status color and icon for chip
   const getStatusInfo = (status) => {
     switch (status) {
+      // case 'success':
       case 'success':
-      case 'Successful':
         return { color: 'success', icon: <CheckCircleIcon sx={{ fontSize: 16 }} /> };
       case 'failed':
       case 'Failed':
@@ -113,8 +113,9 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
     }
   };
 
-  const statusInfo = conversationDetails ? getStatusInfo(conversationDetails.status || conversationDetails.analysis?.call_successful) : null;
-
+  const statusInfo = getStatusInfo(conversationDetails?.analysis?.call_successful);
+  console.log(statusInfo);
+  
   // Audio player controls
   const handlePlayPause = () => {
     setIsPlaying(!isPlaying);
@@ -290,7 +291,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                         "Success" :
                         conversationDetails?.status === "in-progress" ?
                         "Ongoing" :
-                        "-"
+                        conversationDetails?.status || "-"
                       }
                       color={statusInfo.color}
                       // icon={statusInfo.icon}
