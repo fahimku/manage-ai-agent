@@ -76,7 +76,7 @@ export const getConversationList = (limit = 50, page = 1, filters = {}) => async
   } catch (error) {
     console.error('Failed to fetch conversation list:', error);
     dispatch({ type: GET_CONVERSATION_LIST_FAILURE, error: 'Failed to fetch conversation list', meta: { append } });
-    showError('Failed to fetch conversation list');
+    showError(error.response.data.message || 'Failed to fetch conversation list');
   }
 };
 
@@ -98,6 +98,6 @@ export const getConversationDetails = (conversationId) => async (dispatch) => {
   } catch (error) {
     console.error('Failed to fetch conversation details:', error);
     dispatch({ type: GET_CONVERSATION_DETAILS_FAILURE, error: 'Failed to fetch conversation details' });
-    showError('Failed to fetch conversation details');
+    showError(error.response.data.message || 'Failed to fetch conversation details');
   }
 };

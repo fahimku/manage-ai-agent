@@ -82,6 +82,7 @@ const conversationsReducer = (state = initialState, action) => {
         loading: false,
         loadingMore: false,
         error: action.error,
+        // Preserve existing conversations data - don't reset to empty state
       };
 
     case GET_CONVERSATIONS_SUCCESS: {
@@ -130,6 +131,7 @@ const conversationsReducer = (state = initialState, action) => {
         ...state,
         detailsLoading: false,
         detailsError: action.error,
+        // Preserve existing conversation details - don't reset to null
       };
 
     default:

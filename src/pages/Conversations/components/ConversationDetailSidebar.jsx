@@ -114,8 +114,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
   };
 
   const statusInfo = getStatusInfo(conversationDetails?.analysis?.call_successful);
-  console.log(statusInfo);
-  
+    
   // Audio player controls
   const handlePlayPause = () => {
     setIsPlaying(!isPlaying);

@@ -216,9 +216,9 @@ function Dashboard() {
       //   webhookData?.processedData?.results[0]?.total_messages ?? 0
       // ).toFixed(4)}`,
       perValue: `$${((
-        webhookData?.getCosting?.[0]?.percredit *
-        webhookData?.processedData?.results[0]?.total_call_credits
-      ) / (webhookData?.processedData?.results[0]?.total_messages || 0)).toFixed(4)}`,
+        (webhookData?.getCosting?.[0]?.percredit || 0) *
+        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+      ) / (webhookData?.processedData?.results[0]?.total_messages || 1)).toFixed(4)}`,
       perLabel: "Average cost per message",
       icon: Message,
       color: "#10b981",
@@ -240,7 +240,7 @@ function Dashboard() {
       //     60)
       // ) // convert secs → mins
       //   .toFixed(4)}`,
-      perValue: `$${((webhookData?.processedData?.totalCharges_llm) / (webhookData?.processedData?.results[0]?.total_call_duration_secs / 60 || 0)).toFixed(3)}`,
+      perValue: `$${((webhookData?.processedData?.totalCharges_llm || 0) / ((webhookData?.processedData?.results[0]?.total_call_duration_secs || 0) / 60 || 1)).toFixed(3)}`,
       perLabel: "Average cost per minute",
       icon: Timer,
       color: "#10b981",
@@ -253,7 +253,7 @@ function Dashboard() {
         ((webhookData?.processedData?.totalCharges_llm ?? 0) +
           (webhookData?.getCosting?.[0]?.percredit ?? 0) *
             (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
-        webhookData?.processedData?.results[0]?.total_conversation ?? 0
+        (webhookData?.processedData?.results[0]?.total_conversation || 1)
       ).toFixed(4)}`,
       perLabel: "Average cost per call",
       icon: PhoneIcon,
@@ -285,7 +285,7 @@ function Dashboard() {
       perValue: Math.round(((
         (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
         (webhookData?.processedData?.results[0]?.total_call_credits || 0)
-      ) / webhookData?.processedData?.results[0]?.total_conversation),
+      ) / (webhookData?.processedData?.results[0]?.total_conversation || 1)),
       4) + " Credits/Call",
       perLabel: "Average Cost",
       icon: Token,
@@ -294,8 +294,8 @@ function Dashboard() {
     {
       label: "Chat Cost",
       value: `$${(
-        webhookData?.getCosting?.[0]?.percredit *
-        webhookData?.processedData?.results[0]?.total_call_credits
+        (webhookData?.getCosting?.[0]?.percredit || 0) *
+        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
       ).toFixed(2)}`,
       perValue: null,
       perLabel: null,
@@ -315,9 +315,9 @@ function Dashboard() {
     {
       label: "Total Cost",
       value: `$${(
-        webhookData?.processedData?.totalCharges_llm +
-        webhookData?.getCosting?.[0]?.percredit *
-          webhookData?.processedData?.results[0]?.total_call_credits
+        (webhookData?.processedData?.totalCharges_llm || 0) +
+        (webhookData?.getCosting?.[0]?.percredit || 0) *
+          (webhookData?.processedData?.results[0]?.total_call_credits || 0)
       ).toFixed(2)}`,
       perValue: null,
       perLabel: null,
