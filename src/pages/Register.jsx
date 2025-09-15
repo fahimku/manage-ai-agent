@@ -63,6 +63,17 @@ function Register() {
     setApiError(error || '');
   }, [error]);
 
+  // Partner ID helpers: mask as 000-000-0000 while typing, store masked in form
+  const formatPartnerId = (raw) => {
+    const digits = String(raw || '').replace(/\D/g, '').slice(0, 10);
+    const part1 = digits.slice(0, 3);
+    const part2 = digits.slice(3, 6);
+    const part3 = digits.slice(6, 10);
+    if (digits.length <= 3) return part1;
+    if (digits.length <= 6) return `${part1}-${part2}`;
+    return `${part1}-${part2}-${part3}`;
+  };
+
   const normalizeShopifyUrl = (value) => {
     try {
       const trimmed = String(value || '').trim();
@@ -82,7 +93,8 @@ function Register() {
   const onSubmit = async (data) => {
     try {
       const normalizedStore = normalizeShopifyUrl(data.storeUrl);
-      await dispatch(signup(data.company, data.email, data.password, normalizedStore));
+      const partner_id = String(data.partnerId || '').replace(/\D/g, '');
+      await dispatch(signup(data.company, data.email, data.password, normalizedStore, partner_id));
       reset();
       dispatch(clearAuthError());
       navigate('/login');
@@ -165,6 +177,35 @@ function Register() {
                 const normalized = normalizeShopifyUrl(e.target.value);
                 if (normalized) setValue('storeUrl', `https://${normalized}`);
               }}
+            />
+          </div>
+          <div style={{ marginBottom: 14 }}>
+            <TextField
+              label="Partner ID (optional)"
+              placeholder="000-000-0000"
+              type="text"
+              fullWidth
+              variant="outlined"
+              size="small"
+              InputProps={{ style: { background: 'transparent', color: '#e2e8f0' } }}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: '#334155' },
+                '& .MuiOutlinedInput-root:hover fieldset': { borderColor: '#64748b' },
+                '& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: '#ffffff' },
+                '& .MuiInputBase-input': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root': { color: '#e2e8f0' },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#ffffff' },
+                '& .MuiInputLabel-root.MuiInputLabel-shrink': { color: '#e2e8f0' },
+              }}
+              {...register('partnerId', {
+                pattern: { value: /^\d{3}-\d{3}-\d{4}$/, message: 'Format must be 000-000-0000' },
+                onChange: (e) => {
+                  const masked = formatPartnerId(e.target.value);
+                  setValue('partnerId', masked, { shouldValidate: true });
+                }
+              })}
+              error={!!errors.partnerId}
+              helperText={errors.partnerId ? errors.partnerId.message : ''}
             />
           </div>
           <div style={{ marginBottom: 14 }}>
