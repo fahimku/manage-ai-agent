@@ -181,7 +181,7 @@ function Register() {
           </div>
           <div style={{ marginBottom: 14 }}>
             <TextField
-              label="Partner ID (optional)"
+              label="Agency Code (if any)"
               placeholder="000-000-0000"
               type="text"
               fullWidth
