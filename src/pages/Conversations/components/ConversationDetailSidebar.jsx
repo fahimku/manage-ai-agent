@@ -459,7 +459,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                       </Typography>
                     </Box>
 
-                    <Box sx={{ mb: 3 }}>
+                    {/* <Box sx={{ mb: 3 }}>
                       <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
                         Credits (Call)
                       </Typography>
@@ -482,7 +482,6 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                         Cost (Call)
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
-                        {/* {(conversationDetails?.metadata?.charging?.llm_price || 0).toFixed(3)} */}
                         {(webhookPerCredit * (conversationDetails?.metadata?.charging?.call_charge)).toFixed(3)}
                       </Typography>
                     </Box>
@@ -503,12 +502,9 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#374151' }}>
                       US { `$${((webhookPerCredit * (conversationDetails?.metadata?.charging?.call_charge))+ (conversationDetails?.metadata?.charging?.llm_price)).toFixed(3)}`}
-                        {/* US ${(((conversationDetails?.metadata?.charging?.call_charge+conversationDetails?.metadata?.charging?.llm_charge)* webhookPerCredit) || 0).toFixed(3)} */}
                       </Typography>
-                      {/* <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                        Total: US${((conversationDetails?.metadata?.charging?.llm_price || 0) * (conversationDetails?.metadata?.call_duration_secs || 0) / 60).toFixed(3)}
-                      </Typography> */}
-                    </Box>
+                     
+                    </Box> */}
 
                     {/* {conversationDetails.metadata?.termination_reason && (
                       <Box sx={{ mb: 3 }}>

@@ -290,7 +290,7 @@ function BillingUsagePlans() {
               </Grid>  
             </Grid>
 
-            <Grid container spacing={3} sx={{ mb: 3 }}>
+            {/* <Grid container spacing={3} sx={{ mb: 3 }}>
               <Grid size={{ xs: 12, md: 4 }}>
                 <Paper sx={{ 
                   p: 3,
@@ -406,7 +406,7 @@ function BillingUsagePlans() {
                   </Typography>
                 </Paper>
               </Grid>
-            </Grid>
+            </Grid> */}
 
             {/* <Paper sx={{ 
               p: { xs: 2, sm: 3 },
