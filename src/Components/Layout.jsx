@@ -328,8 +328,8 @@ function Layout({ children }) {
         </Drawer>
       </Box>
       {/* Main content */}
-      <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', pt: 8, fontFamily: FONT_FAMILY }}>
-        <Box sx={{ p: { xs: 1, sm: 4 } }}>
+      <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', pt: 8, fontFamily: FONT_FAMILY, minWidth: 0, overflowX: 'hidden' }}>
+        <Box sx={{ p: { xs: 1, sm: 4 }, width: '100%', minWidth: 0 }}>
           {children}
         </Box>
       </Box>

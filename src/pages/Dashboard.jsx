@@ -215,11 +215,11 @@ function Dashboard() {
       //       (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
       //   webhookData?.processedData?.results[0]?.total_messages ?? 0
       // ).toFixed(4)}`,
-      perValue: `$${((
-        (webhookData?.getCosting?.[0]?.percredit || 0) *
-        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
-      ) / (webhookData?.processedData?.results[0]?.total_messages || 1)).toFixed(4)}`,
-      perLabel: "Average cost per message",
+      // perValue: `$${((
+      //   (webhookData?.getCosting?.[0]?.percredit || 0) *
+      //   (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+      // ) / (webhookData?.processedData?.results[0]?.total_messages || 1)).toFixed(4)}`,
+      // perLabel: "Average cost per message",
       icon: Message,
       color: "#10b981",
     },
@@ -240,8 +240,8 @@ function Dashboard() {
       //     60)
       // ) // convert secs → mins
       //   .toFixed(4)}`,
-      perValue: `$${((webhookData?.processedData?.totalCharges_llm || 0) / ((webhookData?.processedData?.results[0]?.total_call_duration_secs || 0) / 60 || 1)).toFixed(3)}`,
-      perLabel: "Average cost per minute",
+      // perValue: `$${((webhookData?.processedData?.totalCharges_llm || 0) / ((webhookData?.processedData?.results[0]?.total_call_duration_secs || 0) / 60 || 1)).toFixed(3)}`,
+      // perLabel: "Average cost per minute",
       icon: Timer,
       color: "#10b981",
     },
@@ -249,81 +249,81 @@ function Dashboard() {
       label: "Calls",
       value: (webhookData?.processedData?.results[0]?.total_conversation || 0).toLocaleString(),
       // perValue: `$${(webhookData?.processedData?.results[0]?.total_conversation / webhookData?.processedData?.totalCharges_llm + (webhookData?.getCosting?.[0]?.percredit * webhookData?.processedData?.results[0]?.total_call_credits) ).toFixed(4)}`,
-      perValue: `$${(
-        ((webhookData?.processedData?.totalCharges_llm ?? 0) +
-          (webhookData?.getCosting?.[0]?.percredit ?? 0) *
-            (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
-        (webhookData?.processedData?.results[0]?.total_conversation || 1)
-      ).toFixed(4)}`,
-      perLabel: "Average cost per call",
+      // perValue: `$${(
+      //   ((webhookData?.processedData?.totalCharges_llm ?? 0) +
+      //     (webhookData?.getCosting?.[0]?.percredit ?? 0) *
+      //       (webhookData?.processedData?.results[0]?.total_call_credits ?? 0)) /
+      //   (webhookData?.processedData?.results[0]?.total_conversation || 1)
+      // ).toFixed(4)}`,
+      // perLabel: "Average cost per call",
       icon: PhoneIcon,
       color: "#10b981",
     },
-    {
-      label: "Chat Credits",
-      value: (webhookData?.processedData?.results[0]?.total_call_credits || 0).toLocaleString(),
-      // perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
-      perValue: null,
-      perLabel: null,
-      icon: ChatSharpIcon,
-      color: "#555",
-    },
-    {
-      label: "LLM Credit",
-      value: (webhookData?.processedData?.results[0]?.lmmCredits || 0).toLocaleString(),
-      perValue: null,
-      perLabel: null,
-      icon: Token,
-      color: "#555",
-    },
-    {
-      label: "Total Credits",
-      value: (
-        (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
-        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
-      ).toLocaleString(),
-      perValue: Math.round(((
-        (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
-        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
-      ) / (webhookData?.processedData?.results[0]?.total_conversation || 1)),
-      4) + " Credits/Call",
-      perLabel: "Average Cost",
-      icon: Token,
-      color: "#10b981",
-    },
-    {
-      label: "Chat Cost",
-      value: `$${(
-        (webhookData?.getCosting?.[0]?.percredit || 0) *
-        (webhookData?.processedData?.results[0]?.total_call_credits || 0)
-      ).toFixed(2)}`,
-      perValue: null,
-      perLabel: null,
-      icon: MoneyIcon,
-      color: "#ef4444",
-    },
-    {
-      label: "LLM Cost",
-      value: `$${(webhookData?.processedData?.totalCharges_llm || 0).toFixed(
-        2
-      )}`,
-      perValue: null,
-      perLabel: null,
-      icon: MoneyIcon,
-      color: "#ef4444",
-    },
-    {
-      label: "Total Cost",
-      value: `$${(
-        (webhookData?.processedData?.totalCharges_llm || 0) +
-        (webhookData?.getCosting?.[0]?.percredit || 0) *
-          (webhookData?.processedData?.results[0]?.total_call_credits || 0)
-      ).toFixed(2)}`,
-      perValue: null,
-      perLabel: null,
-      icon: MoneyIcon,
-      color: "#ef4444",
-    },
+    // {
+    //   label: "Chat Credits",
+    //   value: (webhookData?.processedData?.results[0]?.total_call_credits || 0).toLocaleString(),
+    //   // perValue: `$${(webhookData?.processedData?.perMinuteDollars || 0).toFixed(4)}`,
+    //   perValue: null,
+    //   perLabel: null,
+    //   icon: ChatSharpIcon,
+    //   color: "#555",
+    // },
+    // {
+    //   label: "LLM Credit",
+    //   value: (webhookData?.processedData?.results[0]?.lmmCredits || 0).toLocaleString(),
+    //   perValue: null,
+    //   perLabel: null,
+    //   icon: Token,
+    //   color: "#555",
+    // },
+    // {
+    //   label: "Total Credits",
+    //   value: (
+    //     (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
+    //     (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+    //   ).toLocaleString(),
+    //   perValue: Math.round(((
+    //     (webhookData?.processedData?.results[0]?.lmmCredits || 0) +
+    //     (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+    //   ) / (webhookData?.processedData?.results[0]?.total_conversation || 1)),
+    //   4) + " Credits/Call",
+    //   perLabel: "Average Cost",
+    //   icon: Token,
+    //   color: "#10b981",
+    // },
+    // {
+    //   label: "Chat Cost",
+    //   value: `$${(
+    //     (webhookData?.getCosting?.[0]?.percredit || 0) *
+    //     (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+    //   ).toFixed(2)}`,
+    //   perValue: null,
+    //   perLabel: null,
+    //   icon: MoneyIcon,
+    //   color: "#ef4444",
+    // },
+    // {
+    //   label: "LLM Cost",
+    //   value: `$${(webhookData?.processedData?.totalCharges_llm || 0).toFixed(
+    //     2
+    //   )}`,
+    //   perValue: null,
+    //   perLabel: null,
+    //   icon: MoneyIcon,
+    //   color: "#ef4444",
+    // },
+    // {
+    //   label: "Total Cost",
+    //   value: `$${(
+    //     (webhookData?.processedData?.totalCharges_llm || 0) +
+    //     (webhookData?.getCosting?.[0]?.percredit || 0) *
+    //       (webhookData?.processedData?.results[0]?.total_call_credits || 0)
+    //   ).toFixed(2)}`,
+    //   perValue: null,
+    //   perLabel: null,
+    //   icon: MoneyIcon,
+    //   color: "#ef4444",
+    // },
   ];
 
   return (

@@ -595,11 +595,11 @@ function Conversation() {
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Date</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Duration</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
-                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (Call)</TableCell>
+                    {/* <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (Call)</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Credits (LLM)</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (Call)</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (LLM)</TableCell>
-                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Total Cost</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Total Cost</TableCell> */}
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
                   </TableRow>
@@ -647,7 +647,7 @@ function Conversation() {
                             {conversation.msg || conversation.message_count || 0}
                           </Typography>
                         </TableCell>
-                        <TableCell sx={{ py: 1 }}>
+                        {/* <TableCell sx={{ py: 1 }}>
                           <Typography variant="body2" sx={{ color: '#6b7280' }}>
                             {conversation?.metadata?.charging?.call_charge || 0}
                           </Typography>
@@ -671,7 +671,7 @@ function Conversation() {
                           <Typography variant="body2" sx={{ color: '#6b7280' }}>
                             { `$${((webhookPerCredit * (conversation?.metadata?.charging?.call_charge))+ (conversation?.metadata?.charging?.llm_price)).toFixed(3)}`}
                           </Typography>
-                        </TableCell>
+                        </TableCell> */}
                         <TableCell sx={{ py: 1 }}>
                           <Chip
                             label={conversation?.analysis?.call_successful}
@@ -709,7 +709,7 @@ function Conversation() {
                   )}
                   
                   {/* Summary Row */}
-                  {loading ? null : 
+                  {/* {loading ? null : 
                   conversations.length > 0 && (
                     <TableRow sx={{ 
                       backgroundColor: '#f8fafc',
@@ -784,7 +784,7 @@ function Conversation() {
                         </Typography>
                       </TableCell>
                     </TableRow>
-                  )}
+                  )} */}
                 </TableBody>
               </Table>
             </TableContainer>
