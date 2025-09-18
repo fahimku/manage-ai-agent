@@ -885,7 +885,7 @@ function Conversation() {
                   </Typography>
                 </Box>
 
-                <Box sx={{ 
+                {/* <Box sx={{ 
                   display: 'flex', 
                   justifyContent: 'space-between', 
                   alignItems: 'center',
@@ -977,7 +977,7 @@ function Conversation() {
                       `$${((webhookPerCredit * summary.totalCharges_call) + (summary?.totalCharges_llm)).toFixed(2)}`
                     }
                   </Typography>
-                </Box>
+                </Box> */}
               
             </Box>
           </Paper>
