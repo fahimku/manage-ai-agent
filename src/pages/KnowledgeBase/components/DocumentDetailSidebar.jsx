@@ -185,7 +185,8 @@ function DocumentDetailSidebar({ open, onClose }) {
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, color: '#111827', fontSize: '16px' }}>
                 {selectedKnowledgeBase.type === 'url' ? 'URL Content' : 'Text Content'}
               </Typography>
-              {selectedKnowledgeBase.type === 'url' ? (
+              {/* {selectedKnowledgeBase.type === 'url' ?  */}
+              
                 <Box 
                   sx={{ 
                     bgcolor: '#ffffff',
@@ -213,7 +214,8 @@ function DocumentDetailSidebar({ open, onClose }) {
                     __html: selectedKnowledgeBase.extracted_inner_html || '<p>No content available</p>' 
                   }}
                 />
-              ) : (
+              
+              {/* : (
                 <Box 
                   sx={{ 
                     bgcolor: '#ffffff',
@@ -238,7 +240,7 @@ function DocumentDetailSidebar({ open, onClose }) {
                     {getDocumentContent(selectedKnowledgeBase) || 'No text content available'}
                   </Typography>
                 </Box>
-              )}
+              )} */}
             </Box>
           </Box>
         </Box>
