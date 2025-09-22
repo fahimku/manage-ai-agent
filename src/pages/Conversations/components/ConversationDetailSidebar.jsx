@@ -129,14 +129,17 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
     // Find markdown links
     let match;
     while ((match = markdownLinkRegex.exec(message)) !== null) {
-      allMatches.push({
-        type: 'markdown',
-        start: match.index,
-        end: match.index + match[0].length,
-        text: match[1],
-        url: match[2],
-        fullMatch: match[0]
-      });
+      // Only accept http/https links for markdown
+      if (/^https?:\/\//i.test(match[2])) {
+        allMatches.push({
+          type: 'markdown',
+          start: match.index,
+          end: match.index + match[0].length,
+          text: match[1],
+          url: match[2],
+          fullMatch: match[0]
+        });
+      }
     }
     
     // Reset regex
@@ -152,6 +155,11 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
       if (!isInMarkdown) {
         const detected = match[1];
         const href = /^https?:\/\//i.test(detected) ? detected : `https://${detected}`;
+        // Skip if this is part of an email address like name@domain.com
+        const charBeforeUrl = message[match.index - 1] || '';
+        if (charBeforeUrl === '@') {
+          continue;
+        }
         allMatches.push({
           type: 'url',
           start: match.index,
