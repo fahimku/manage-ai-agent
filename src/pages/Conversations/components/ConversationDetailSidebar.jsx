@@ -118,9 +118,10 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
   const renderMessageWithLinks = (message) => {
     if (!message) return "Agent is thinking...";
     
-    // Regular expression to match both markdown links [text](url) and plain URLs
+    // Regular expression to match both markdown links [text](url) and plain/bare URLs
     const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    // Matches: https://..., http://..., www.example.com/..., example.com/path
+    const urlRegex = /\b((?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[\w\-._~:/?#\[\]@!$&'()*+,;=%]*)?)/g;
     
     // Find all matches (both markdown and plain URLs) and sort by position
     const allMatches = [];
@@ -149,12 +150,14 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
       );
       
       if (!isInMarkdown) {
+        const detected = match[1];
+        const href = /^https?:\/\//i.test(detected) ? detected : `https://${detected}`;
         allMatches.push({
           type: 'url',
           start: match.index,
           end: match.index + match[0].length,
-          text: match[1],
-          url: match[1],
+          text: detected,
+          url: href,
           fullMatch: match[0]
         });
       }
@@ -174,6 +177,17 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
       }
       
       // Add the link component
+      // If the link immediately follows a colon (e.g., "Label: url"),
+      // insert a newline so the link renders on the next line.
+      const charBefore = message[match.start - 1] || '';
+      const twoBefore = message.slice(Math.max(0, match.start - 2), match.start);
+      const threeBefore = message.slice(Math.max(0, match.start - 3), match.start);
+      const precededByColon = /:\s?$/.test(twoBefore) || /:\s?$/.test(threeBefore);
+      const precededByNewline = charBefore === '\n';
+      if (!precededByNewline && precededByColon) {
+        parts.push('\n');
+      }
+
       parts.push(
         <Link
           key={`link-${index}`}
