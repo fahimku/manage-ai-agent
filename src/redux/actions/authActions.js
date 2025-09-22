@@ -13,6 +13,25 @@ export const SIGNUP_FAILURE = 'SIGNUP_FAILURE';
 export const CLEAR_AUTH_ERROR = 'CLEAR_AUTH_ERROR';
 export const clearAuthError = () => ({ type: CLEAR_AUTH_ERROR });
 
+export const logout = () => (dispatch) => {
+  // Clear token from localStorage
+  localStorage.removeItem('token');
+  
+  // Dispatch logout action to clear Redux state
+  dispatch({ type: 'AUTH_LOGOUT' });
+  
+  // Clear axios default headers
+  if (window.axios) {
+    delete window.axios.defaults.headers.common.Authorization;
+  }
+  
+  // Show notification to user
+  showError('Session expired. Please login again.');
+  
+  // Redirect to login page
+  window.location.href = '/login';
+};
+
 export const login = (email, password) => async (dispatch) => {
   try {
     dispatch({ type: LOGIN_REQUEST });
