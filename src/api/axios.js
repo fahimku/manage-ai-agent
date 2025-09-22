@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { BASEURL } from '../Config';
+import store from '../redux/store';
+import { logout } from '../redux/actions/authActions';
 
 // Centralized Axios instance
 const api = axios.create({
@@ -18,13 +20,17 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Optional: basic 401 handling
+// Enhanced 401 handling with automatic logout
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error?.response?.status === 401) {
-      // Clear token on unauthorized
-      try { localStorage.removeItem('token'); } catch (_) {}
+      // Only logout if we have a token (avoid logout on login/signup failures)
+      const token = localStorage.getItem('token');
+      if (token) {
+        // Dispatch logout action to clear Redux state and redirect
+        store.dispatch(logout());
+      }
     }
     return Promise.reject(error);
   }

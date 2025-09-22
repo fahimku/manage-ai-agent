@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import axios from 'axios';
+import api from './api/axios';
 import AppRoutes from './Router/Routes';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -26,10 +26,10 @@ function App() {
       return;
     }
     
-    // Set axios default Authorization header on app boot if token exists
+    // Set api default Authorization header on app boot if token exists
     const existingToken = localStorage.getItem('token');
     if (existingToken) {
-      axios.defaults.headers.common.Authorization = `Bearer ${existingToken}`;
+      api.defaults.headers.common.Authorization = `Bearer ${existingToken}`;
     }
 
     if (!hasValidatedOnBoot) {
