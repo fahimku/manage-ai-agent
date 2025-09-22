@@ -11,6 +11,7 @@ import {
   Tabs,
   Tab,
   Divider,
+  Link,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -111,6 +112,96 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
       default:
         return { color: 'default', icon: <HelpIcon sx={{ fontSize: 16 }} /> };
     }
+  };
+
+  // Function to render markdown links and plain URLs in message content
+  const renderMessageWithLinks = (message) => {
+    if (!message) return "Agent is thinking...";
+    
+    // Regular expression to match both markdown links [text](url) and plain URLs
+    const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    
+    // Find all matches (both markdown and plain URLs) and sort by position
+    const allMatches = [];
+    
+    // Find markdown links
+    let match;
+    while ((match = markdownLinkRegex.exec(message)) !== null) {
+      allMatches.push({
+        type: 'markdown',
+        start: match.index,
+        end: match.index + match[0].length,
+        text: match[1],
+        url: match[2],
+        fullMatch: match[0]
+      });
+    }
+    
+    // Reset regex
+    urlRegex.lastIndex = 0;
+    
+    // Find plain URLs
+    while ((match = urlRegex.exec(message)) !== null) {
+      // Check if this URL is not already part of a markdown link
+      const isInMarkdown = allMatches.some(md => 
+        match.index >= md.start && match.index < md.end
+      );
+      
+      if (!isInMarkdown) {
+        allMatches.push({
+          type: 'url',
+          start: match.index,
+          end: match.index + match[0].length,
+          text: match[1],
+          url: match[1],
+          fullMatch: match[0]
+        });
+      }
+    }
+    
+    // Sort matches by position
+    allMatches.sort((a, b) => a.start - b.start);
+    
+    // Build the result
+    const parts = [];
+    let lastIndex = 0;
+    
+    allMatches.forEach((match, index) => {
+      // Add text before the link
+      if (match.start > lastIndex) {
+        parts.push(message.slice(lastIndex, match.start));
+      }
+      
+      // Add the link component
+      parts.push(
+        <Link
+          key={`link-${index}`}
+          href={match.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{
+            color: '#3b82f6',
+            textDecoration: 'underline',
+            '&:hover': {
+              textDecoration: 'underline',
+              color: '#1d4ed8'
+            }
+          }}
+        >
+          {match.text}
+        </Link>
+      );
+      
+      lastIndex = match.end;
+    });
+    
+    // Add remaining text after the last link
+    if (lastIndex < message.length) {
+      parts.push(message.slice(lastIndex));
+    }
+    
+    return parts.length > 0 ? parts : message;
   };
 
   const statusInfo = getStatusInfo(conversationDetails?.analysis?.call_successful);
@@ -373,7 +464,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                                     whiteSpace: 'pre-wrap',
                                     wordBreak: 'break-word'
                                   }}>
-                                    {message.original_message || message.message || "Agent is thinking..."}
+                                    {renderMessageWithLinks(message.original_message || message.message)}
                                   </Typography>
 
                                   {/* Time in bottom corner inside bubble */}
