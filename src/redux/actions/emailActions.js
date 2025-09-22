@@ -22,6 +22,15 @@ export const SEND_TEST_EMAIL_REQUEST = 'SEND_TEST_EMAIL_REQUEST';
 export const SEND_TEST_EMAIL_SUCCESS = 'SEND_TEST_EMAIL_SUCCESS';
 export const SEND_TEST_EMAIL_FAILURE = 'SEND_TEST_EMAIL_FAILURE';
 
+// Gmail connect
+export const GMAIL_CONNECT_REQUEST = 'GMAIL_CONNECT_REQUEST';
+export const GMAIL_CONNECT_SUCCESS = 'GMAIL_CONNECT_SUCCESS';
+export const GMAIL_CONNECT_FAILURE = 'GMAIL_CONNECT_FAILURE';
+
+export const GMAIL_CALLBACK_REQUEST = 'GMAIL_CALLBACK_REQUEST';
+export const GMAIL_CALLBACK_SUCCESS = 'GMAIL_CALLBACK_SUCCESS';
+export const GMAIL_CALLBACK_FAILURE = 'GMAIL_CALLBACK_FAILURE';
+
 // Action Creators
 export const getEmailSettings = () => async (dispatch) => {
   dispatch({ type: GET_EMAIL_SETTINGS_REQUEST });
@@ -200,5 +209,36 @@ export const sendTestEmail = (testEmailData) => async (dispatch) => {
       error: 'Failed to send test email' 
     });
     showError('Failed to send test email');
+  }
+};
+
+// GET api/google/connect
+export const connectGmail = () => async (dispatch) => {
+  dispatch({ type: GMAIL_CONNECT_REQUEST });
+  try {
+    const response = await api.get('google/connect');
+    dispatch({ type: GMAIL_CONNECT_SUCCESS, payload: response.data });
+    return response.data;
+  } catch (error) {
+    dispatch({ type: GMAIL_CONNECT_FAILURE, error: error?.response?.data?.message || 'Failed to connect Gmail' });
+    showError(error?.response?.data?.message || 'Failed to connect Gmail');
+    throw error;
+  }
+};
+
+// GET google/oauth2/callback?state=...&code=...
+export const gmailCallback = ({ state, code }) => async (dispatch) => {
+  dispatch({ type: GMAIL_CALLBACK_REQUEST });
+  try {
+    const response = await api.get(`google/oauth2/callback`, {
+      params: { state, code },
+    });
+    dispatch({ type: GMAIL_CALLBACK_SUCCESS, payload: response.data });
+    return response.data;
+  } catch (error) {
+    const message = error?.response?.data?.message || 'Failed to complete Gmail OAuth';
+    dispatch({ type: GMAIL_CALLBACK_FAILURE, error: message });
+    showError(message);
+    throw error;
   }
 };
