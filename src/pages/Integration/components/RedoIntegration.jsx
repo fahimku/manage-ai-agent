@@ -187,117 +187,112 @@ function RedoIntegration() {
 
   return (
     <Box>
-      {/* Redo Setup */}
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, lg: 4 }}>
-          <Card 
-            elevation={2} 
-            sx={{ 
+      <Card 
+        elevation={2} 
+        sx={{ 
+          borderRadius: 2,
+          bgcolor: '#ffffff',
+          border: '1px solid #e5e7eb',
+          height: '100%',
+          cursor: redoConnected ? 'default' : 'pointer',
+          '&:hover': !redoConnected ? {
+            boxShadow: 4,
+            borderColor: '#6b7280'
+          } : {},
+          transition: 'all 0.2s ease-in-out'
+        }}
+        onClick={!redoConnected ? handleRedoSetup : undefined}
+      >
+        <CardContent sx={{ p: 4, textAlign: 'center' }}>
+          <Box sx={{ 
+            width: 64, 
+            height: 64, 
+            borderRadius: '50%', 
+            bgcolor: redoConnected ? '#f0fdf4' : '#f3f4f6',
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center',
+            mx: 'auto',
+            mb: 3,
+            border: redoConnected ? '2px solid #bbf7d0' : 'none'
+          }}>
+            <ExtensionIcon sx={{ 
+              fontSize: 32, 
+              color: redoConnected ? '#16a34a' : '#6b7280' 
+            }} />
+          </Box>
+          
+          <Typography variant="h6" sx={{ 
+            fontWeight: 600, 
+            mb: 2, 
+            color: redoConnected ? '#16a34a' : '#111827',
+          }}>
+            Redo Integration
+          </Typography>
+
+          <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
+            Elevate shopper experiences with premium returns, order management, conversion & email marketing.
+          </Typography>
+
+          {redoConnected ? (
+            <Box sx={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              p: 2,
+              bgcolor: '#f0fdf4',
               borderRadius: 2,
-              bgcolor: '#ffffff',
-              border: '1px solid #e5e7eb',
-              height: '100%',
-              cursor: redoConnected ? 'default' : 'pointer',
-              '&:hover': !redoConnected ? {
-                boxShadow: 4,
-                borderColor: '#6b7280'
-              } : {},
-              transition: 'all 0.2s ease-in-out'
-            }}
-            onClick={!redoConnected ? handleRedoSetup : undefined}
-          >
-            <CardContent sx={{ p: 4, textAlign: 'center' }}>
-              <Box sx={{ 
-                width: 64, 
-                height: 64, 
-                borderRadius: '50%', 
-                bgcolor: redoConnected ? '#f0fdf4' : '#f3f4f6',
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center',
-                mx: 'auto',
-                mb: 3,
-                border: redoConnected ? '2px solid #bbf7d0' : 'none'
+              border: '2px solid #bbf7d0',
+              boxShadow: '0 4px 12px rgba(34, 197, 94, 0.15)',
+              transition: 'all 0.3s ease-in-out',
+              '&:hover': {
+                boxShadow: '0 6px 20px rgba(34, 197, 94, 0.25)',
+                transform: 'translateY(-2px)'
+              }
+            }}>
+              <CheckCircleIcon sx={{ 
+                color: '#16a34a', 
+                mr: 1, 
+                fontSize: 24,
+                filter: 'drop-shadow(0 2px 4px rgba(34, 197, 94, 0.3))'
+              }} />
+              <Typography variant="body2" sx={{ 
+                color: '#15803d', 
+                fontWeight: 600,
+                fontSize: '14px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px'
               }}>
-                <ExtensionIcon sx={{ 
-                  fontSize: 32, 
-                  color: redoConnected ? '#16a34a' : '#6b7280' 
-                }} />
-              </Box>
-              
-              <Typography variant="h6" sx={{ 
-                fontWeight: 600, 
-                mb: 2, 
-                color: redoConnected ? '#16a34a' : '#111827',
-              }}>
-                Redo Integration
+                Connected
               </Typography>
+            </Box>
+          ) : (
+            <Typography variant="body2" sx={{ color: '#6b7280' }}>
+              Click to configure Redo integration settings
+            </Typography>
+          )}
 
-              <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
-                Elevate shopper experiences with premium returns, order management, conversion & email marketing.
-              </Typography>
-
-              {redoConnected ? (
-                <Box sx={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  justifyContent: 'center',
-                  p: 2,
-                  bgcolor: '#f0fdf4',
-                  borderRadius: 2,
-                  border: '2px solid #bbf7d0',
-                  boxShadow: '0 4px 12px rgba(34, 197, 94, 0.15)',
-                  transition: 'all 0.3s ease-in-out',
+          {/* View Connection Details Button - Only show when connected */}
+          {redoConnected && (
+            <Box sx={{ mt: 2 }}>
+              <Button
+                variant="text"
+                size="small"
+                onClick={() => setDetailsModalOpen(true)}
+                sx={{
+                  color: '#6b7280',
                   '&:hover': {
-                    boxShadow: '0 6px 20px rgba(34, 197, 94, 0.25)',
-                    transform: 'translateY(-2px)'
+                    backgroundColor: '#f3f4f6',
                   }
-                }}>
-                  <CheckCircleIcon sx={{ 
-                    color: '#16a34a', 
-                    mr: 1, 
-                    fontSize: 24,
-                    filter: 'drop-shadow(0 2px 4px rgba(34, 197, 94, 0.3))'
-                  }} />
-                  <Typography variant="body2" sx={{ 
-                    color: '#15803d', 
-                    fontWeight: 600,
-                    fontSize: '14px',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px'
-                  }}>
-                    Connected
-                  </Typography>
-                </Box>
-              ) : (
-                <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                  Click to configure Redo integration settings
-                </Typography>
-              )}
-
-              {/* View Connection Details Button - Only show when connected */}
-              {redoConnected && (
-                <Box sx={{ mt: 2 }}>
-                  <Button
-                    variant="text"
-                    size="small"
-                    onClick={() => setDetailsModalOpen(true)}
-                    sx={{
-                      color: '#6b7280',
-                      '&:hover': {
-                        backgroundColor: '#f3f4f6',
-                      }
-                    }}
-                  >
-                    View Connection Details
-                  </Button>
-                </Box>
-              )}
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
+                }}
+              >
+                View Connection Details
+              </Button>
+            </Box>
+          )}
+        </CardContent>
+      </Card>
+       
       {/* Redo Connection Modal */}
       <Dialog
         open={connectionModalOpen}

@@ -1,7 +1,8 @@
 import React from 'react';
 import Layout from '../Components/Layout';
-import { Box, Typography } from '@mui/material';
+import { Box, Grid, Typography } from '@mui/material';
 import RedoIntegration from './Integration/components/RedoIntegration';
+import UPSIntegration from './Integration/components/UPSIntegration';
 
 function Integration() {
   return (
@@ -15,8 +16,17 @@ function Integration() {
           Connect your favorite tools and services to enhance your AI agent's capabilities.
         </Typography>
 
-        {/* Integration Components */}
-        <RedoIntegration />
+        {/* Integration Components*/}
+        <Box>
+          <Grid container spacing={3}>
+            <Grid size={{ xs: 12, lg: 4, md: 4 }}>
+              <RedoIntegration />
+            </Grid>
+            <Grid size={{ xs: 12, lg: 4, md: 4 }}>
+              <UPSIntegration />
+            </Grid>
+          </Grid>
+        </Box>
       </Box>
     </Layout>
   );
