@@ -10,7 +10,9 @@ import {
   OpenInNew as OpenInNewIcon,
   Language as LanguageIcon,
   TextFields as TextFieldsIcon,
+  Download as DownloadIcon,
 } from '@mui/icons-material';
+import html2pdf from 'html2pdf.js';
 import { useDispatch, useSelector } from 'react-redux';
 import { resetSelectedKnowledgeBase } from '../../../redux/actions/knowledgeBaseActions';
 import { showSuccess } from '../../../Components/reuse/Toast';
@@ -40,6 +42,45 @@ function DocumentDetailSidebar({ open, onClose }) {
       default:
         return item.knowledgeBaseUrl || item.url || 'No content provided';
     }
+  };
+
+  const handleDownloadPdf = () => {
+    if (!selectedKnowledgeBase) return;
+    const title = (selectedKnowledgeBase.name || 'Document').replace(/[^a-z0-9\-_ ]/gi, '');
+    const htmlContent = selectedKnowledgeBase.extracted_inner_html || '<p>No content available</p>';
+
+    const container = document.createElement('div');
+    container.style.width = '800px';
+    container.style.maxWidth = '800px';
+    container.style.padding = '0';
+    container.innerHTML = `
+      <style>
+        * { box-sizing: border-box; }
+        h1 { font-size: 18px; margin: 0 0 12px 0; color:#111827; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; page-break-after: avoid; }
+        h2, h3 { font-size: 15px; margin: 14px 0 8px 0; color:#111827; page-break-after: avoid; }
+        p, li, div { font-size: 12px; line-height: 1.6; color:#111827; word-break: break-word; overflow-wrap: anywhere; }
+        a { color: #1d4ed8; text-decoration: underline; }
+        img, svg { max-width: 100%; height: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { word-break: break-word; overflow-wrap: anywhere; }
+      </style>
+      <h1>${title}</h1>
+      <div>${htmlContent}</div>
+    `;
+
+    const opt = {
+      // Apply margins on every page (top,right,bottom,left)
+      margin:       [36, 28, 36, 28],
+      filename:     `${title || 'document'}.pdf`,
+      image:        { type: 'jpeg', quality: 0.95 },
+      html2canvas:  { scale: 2, useCORS: true, allowTaint: true, scrollY: 0 },
+      jsPDF:        { unit: 'pt', format: 'a4', orientation: 'portrait' },
+      pagebreak:    { mode: ['css','legacy'] }
+    };
+
+    html2pdf().from(container).set(opt).save().finally(() => {
+      container.remove();
+    });
   };
 
   const handleClose = () => {
@@ -182,9 +223,25 @@ function DocumentDetailSidebar({ open, onClose }) {
 
             {/* Content Section */}
             <Box>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, color: '#111827', fontSize: '16px' }}>
-                {selectedKnowledgeBase.type === 'url' ? 'URL Content' : 'Text Content'}
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                <Typography variant="h6" sx={{ fontWeight: 600, color: '#111827', fontSize: '16px' }}>
+                  {selectedKnowledgeBase.type === 'url' ? 'URL Content' : 'Text Content'}
+                </Typography>
+                <IconButton 
+                  size="small" 
+                  onClick={handleDownloadPdf}
+                  title="Download as PDF"
+                  sx={{
+                    bgcolor: '#ffffff',
+                    border: '1px solid #e5e7eb',
+                    width: 28,
+                    height: 28,
+                    '&:hover': { bgcolor: '#f3f4f6', borderColor: '#d1d5db' }
+                  }}
+                >
+                  <DownloadIcon sx={{ fontSize: 16, color: '#6b7280' }} />
+                </IconButton>
+              </Box>
               {/* {selectedKnowledgeBase.type === 'url' ?  */}
               
                 <Box 
