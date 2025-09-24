@@ -2,11 +2,18 @@ import React, { useState } from 'react';
 import { 
   Box,
   Button,
+  Card,
+  Typography,
+  Grid,
+  IconButton as MuiIconButton,
+  Menu,
+  MenuItem,
 } from '@mui/material';
 import { 
   Language as LanguageIcon,
   Refresh as RefreshIcon,
   TextFields as TextFieldsIcon,
+  MoreVert as MoreVertIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getKnowledgeBase, addKnowledgeBase, createDocument, deleteKnowledgeBase, getKnowledgeBaseById } from '../../redux/actions/knowledgeBaseActions';
@@ -40,6 +47,8 @@ function KnowledgeBase() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [documentDetailOpen, setDocumentDetailOpen] = useState(false);
+  const [templateAnchor, setTemplateAnchor] = useState(null);
+  const [activeTemplate, setActiveTemplate] = useState(null);
 
   // Fetch knowledge base data when component mounts
   useCallOnce('getKnowledgeBase', () => {
@@ -356,12 +365,50 @@ function KnowledgeBase() {
         {loading && <LinearLoading show={true} />}
 
         {/* Search Bar */}
-        <SearchBar 
+        {/* <SearchBar 
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           filteredCount={filteredKnowledgeBases.length}
           totalCount={knowledgeBases.length}
-        />
+        /> */}
+
+        {/* Template Static Box */}
+        <Box sx={{ pb: 2, pt: 0 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827', mb: 1 }}>
+            Choose a template and customize it to fit your needs
+          </Typography>
+          <Grid container spacing={2}>
+            {[ 
+              { key: 'contact', title: 'Contact Us', desc: 'Quickly add a "Contact Us" page link for your brand.', badgeBg: '#e8f0fe', badgeColor: '#1a73e8' },
+              { key: 'care', title: 'Customer Care', desc: 'Add a "Customer Care" document for customer support.', badgeBg: '#eceff1', badgeColor: '#607d8b' },
+              { key: 'terms', title: 'Terms and Conditions', desc: 'Use this template for your brand\'s Terms and Conditions page.', badgeBg: '#fde8e8', badgeColor: '#ef5350' },
+              { key: 'privacy', title: 'Privacy Policy', desc: 'Set up a Privacy Policy for your brand\'s website.', badgeBg: '#fff6db', badgeColor: '#8d6e63' },
+              { key: 'return', title: 'Return Policy', desc: 'Create a comprehensive Return Policy for your brand.', badgeBg: '#e0f7fa', badgeColor: '#00acc1' },
+            ].map((t) => (
+              <Grid key={t.key} size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+                <Card sx={{ p: 2, position: 'relative', height: '100%', border: '1px solid #e5e7eb', bgcolor: '#ffffff', borderRadius: 2, '&:hover': { boxShadow: 3 } }}>
+                  <MuiIconButton size="small" onClick={(e) => { setActiveTemplate(t); setTemplateAnchor(e.currentTarget); }} sx={{ position: 'absolute', top: 6, right: 6 }}>
+                    <MoreVertIcon fontSize="small" />
+                  </MuiIconButton>
+                  <Typography component="span" sx={{ fontSize: '11px', fontWeight: 700, px: 1, py: 0.5, borderRadius: '6px', backgroundColor: t.badgeBg, color: t.badgeColor }}>
+                    {t.title}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#111827', fontWeight: 600, mt: 1, fontSize: '13px' }}>{t.desc}</Typography>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+          <Menu
+            anchorEl={templateAnchor}
+            open={Boolean(templateAnchor)}
+            onClose={() => { setTemplateAnchor(null); setActiveTemplate(null); }}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          >
+            <MenuItem dense sx={{ fontSize: '13px', py: 0.75 }} onClick={() => { setTemplateAnchor(null); setOpenDialog(true); setFormData({ name: activeTemplate?.title || '', url: '', type: 'url' }); }}>Use Template as Url</MenuItem>
+            <MenuItem dense sx={{ fontSize: '13px', py: 0.75 }} onClick={() => { setTemplateAnchor(null); setOpenTextDialog(true); setTextFormData({ name: activeTemplate?.title || '', text: '', type: 'text' }); }}>Use Template as Text</MenuItem>
+          </Menu>
+        </Box>
 
         {/* Knowledge Base Table */}
         <KnowledgeBaseTable 

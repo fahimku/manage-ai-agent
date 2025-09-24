@@ -16,7 +16,7 @@ import Widget from '../pages/Widget';
 import Conversation from '../pages/Conversations/index';
 import Voices from '../pages/Voices';
 import TestZone from '../pages/TestZone';
-import EmailSetup from '../pages/EmailSetup';
+import EmailSetup from '../pages/EmailSetup/index';
 import Integration from '../pages/Integration';
 import TokenLogin from '../pages/TokenLogin';
 import Agent from '../pages/KnowledgeBase/Agent';

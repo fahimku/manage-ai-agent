@@ -14,6 +14,12 @@ import {
   SEND_TEST_EMAIL_REQUEST,
   SEND_TEST_EMAIL_SUCCESS,
   SEND_TEST_EMAIL_FAILURE,
+  GMAIL_CONNECT_REQUEST,
+  GMAIL_CONNECT_SUCCESS,
+  GMAIL_CONNECT_FAILURE,
+  GMAIL_CALLBACK_REQUEST,
+  GMAIL_CALLBACK_SUCCESS,
+  GMAIL_CALLBACK_FAILURE,
 } from '../actions/emailActions';
 
 const initialState = {
@@ -22,6 +28,9 @@ const initialState = {
   saving: false,
   deleting: false,
   sendingTestEmail: false,
+  gmailConnecting: false,
+  gmailAuthUrl: null,
+  gmailConnected: false,
   error: null,
   validationErrors: null,
   lastMessage: null,
@@ -145,6 +154,48 @@ const emailReducer = (state = initialState, action) => {
       return {
         ...state,
         sendingTestEmail: false,
+        error: action.error,
+      };
+
+    // Gmail connect flow
+    case GMAIL_CONNECT_REQUEST:
+      return {
+        ...state,
+        gmailConnecting: true,
+        error: null,
+      };
+    case GMAIL_CONNECT_SUCCESS:
+      return {
+        ...state,
+        gmailConnecting: false,
+        gmailAuthUrl: action.payload?.url || null,
+        error: null,
+      };
+    case GMAIL_CONNECT_FAILURE:
+      return {
+        ...state,
+        gmailConnecting: false,
+        error: action.error,
+      };
+
+    case GMAIL_CALLBACK_REQUEST:
+      return {
+        ...state,
+        loading: true,
+        error: null,
+      };
+    case GMAIL_CALLBACK_SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        gmailConnected: !!action.payload?.data?.hasRefreshToken,
+        error: null,
+      };
+    case GMAIL_CALLBACK_FAILURE:
+      return {
+        ...state,
+        loading: false,
+        gmailConnected: false,
         error: action.error,
       };
 
