@@ -15,7 +15,7 @@ function EmailSetup() {
 
         <Grid container spacing={3}>
           <OutlookConnection />
-          <GmailConnection />
+          {/* <GmailConnection /> */}
         </Grid>
       </Box>
     </Layout>
