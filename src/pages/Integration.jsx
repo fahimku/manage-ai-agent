@@ -19,10 +19,10 @@ function Integration() {
         {/* Integration Components*/}
         <Box>
           <Grid container spacing={3}>
-            <Grid size={{ xs: 12, lg: 4, md: 4 }}>
+            <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
               <RedoIntegration />
             </Grid>
-            <Grid size={{ xs: 12, lg: 4, md: 4 }}>
+            <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
               <UPSIntegration />
             </Grid>
           </Grid>
