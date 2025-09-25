@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Box,
   Button,
@@ -14,6 +14,7 @@ import {
   Refresh as RefreshIcon,
   TextFields as TextFieldsIcon,
   MoreVert as MoreVertIcon,
+  Check as CheckBoxIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getKnowledgeBase, addKnowledgeBase, createDocument, deleteKnowledgeBase, getKnowledgeBaseById } from '../../redux/actions/knowledgeBaseActions';
@@ -49,6 +50,28 @@ function KnowledgeBase() {
   const [documentDetailOpen, setDocumentDetailOpen] = useState(false);
   const [templateAnchor, setTemplateAnchor] = useState(null);
   const [activeTemplate, setActiveTemplate] = useState(null);
+  const [templateCreatedKeys, setTemplateCreatedKeys] = useState({});
+
+  // Define templates once to share with UI and reconciliation logic
+  const templateDefs = [
+    { key: 'contact', title: 'Contact Us', desc: 'Quickly add a "Contact Us" page link for your brand.', badgeBg: '#e8f0fe', badgeColor: '#1a73e8' },
+    { key: 'care', title: 'Customer Care', desc: 'Add a "Customer Care" document for customer support.', badgeBg: '#eceff1', badgeColor: '#607d8b' },
+    { key: 'terms', title: 'Terms and Conditions', desc: 'Use this template for your brand\'s Terms and Conditions page.', badgeBg: '#fde8e8', badgeColor: '#ef5350' },
+    { key: 'privacy', title: 'Privacy Policy', desc: 'Set up a Privacy Policy for your brand\'s website.', badgeBg: '#fff6db', badgeColor: '#8d6e63' },
+    { key: 'return', title: 'Return Policy', desc: 'Create a comprehensive Return Policy for your brand.', badgeBg: '#e0f7fa', badgeColor: '#00acc1' },
+  ];
+
+  // On every list change (including initial load or after delete), compute which templates exist
+  useEffect(() => {
+    const list = Array.isArray(knowledgeBases) ? knowledgeBases : [];
+    const nextFlags = {};
+    templateDefs.forEach((t) => {
+      nextFlags[t.key] = list.some((kb) => (kb?.name || '') === (t.title || ''));
+    });
+    setTemplateCreatedKeys(nextFlags);
+  }, [knowledgeBases]);
+
+  // (removed conflicting effect that wrote mismatched keys like 'contactus')
 
   // Fetch knowledge base data when component mounts
   useCallOnce('getKnowledgeBase', () => {
@@ -127,6 +150,7 @@ function KnowledgeBase() {
         handleCloseDialog();
         // Refresh the list
         dispatch(getKnowledgeBase());
+        return true;
       }
     } catch (error) {
       console.error('Failed to add knowledge base:', error);
@@ -139,6 +163,7 @@ function KnowledgeBase() {
     } finally {
       setIsAdding(false);
     }
+    return false;
   };
 
   const handleTextSubmit = async () => {
@@ -153,6 +178,7 @@ function KnowledgeBase() {
         handleCloseTextDialog();
         // Refresh the list
         dispatch(getKnowledgeBase());
+        return true;
       }
     } catch (error) {
       console.error('Failed to create text document:', error);
@@ -165,6 +191,7 @@ function KnowledgeBase() {
     } finally {
       setIsCreatingText(false);
     }
+    return false;
   };
 
   const handleChange = (field) => (event) => {
@@ -268,10 +295,12 @@ function KnowledgeBase() {
     );
   });
 
+  console.log(templateCreatedKeys, 'templateCreatedKeys');
+
   return (
     <Box sx={{ width: '100%' }}>
       {/* Action Buttons Section */}
-      <Box sx={{ 
+      {/* <Box sx={{ 
         display: 'flex', 
         justifyContent: 'flex-end',
         alignItems: 'center',
@@ -360,7 +389,7 @@ function KnowledgeBase() {
         >
           Create Text
         </Button>
-      </Box>
+      </Box> */}
 
         {loading && <LinearLoading show={true} />}
 
@@ -378,18 +407,19 @@ function KnowledgeBase() {
             Choose a template and customize it to fit your needs
           </Typography>
           <Grid container spacing={2}>
-            {[ 
-              { key: 'contact', title: 'Contact Us', desc: 'Quickly add a "Contact Us" page link for your brand.', badgeBg: '#e8f0fe', badgeColor: '#1a73e8' },
-              { key: 'care', title: 'Customer Care', desc: 'Add a "Customer Care" document for customer support.', badgeBg: '#eceff1', badgeColor: '#607d8b' },
-              { key: 'terms', title: 'Terms and Conditions', desc: 'Use this template for your brand\'s Terms and Conditions page.', badgeBg: '#fde8e8', badgeColor: '#ef5350' },
-              { key: 'privacy', title: 'Privacy Policy', desc: 'Set up a Privacy Policy for your brand\'s website.', badgeBg: '#fff6db', badgeColor: '#8d6e63' },
-              { key: 'return', title: 'Return Policy', desc: 'Create a comprehensive Return Policy for your brand.', badgeBg: '#e0f7fa', badgeColor: '#00acc1' },
-            ].map((t) => (
+            {templateDefs.map((t) => (
               <Grid key={t.key} size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
                 <Card sx={{ p: 2, position: 'relative', height: '100%', border: '1px solid #e5e7eb', bgcolor: '#ffffff', borderRadius: 2, '&:hover': { boxShadow: 3 } }}>
-                  <MuiIconButton size="small" onClick={(e) => { setActiveTemplate(t); setTemplateAnchor(e.currentTarget); }} sx={{ position: 'absolute', top: 6, right: 6 }}>
-                    <MoreVertIcon fontSize="small" />
-                  </MuiIconButton>
+                  {!templateCreatedKeys[t.key] && (
+                    <MuiIconButton size="small" onClick={(e) => { setActiveTemplate(t); setTemplateAnchor(e.currentTarget); }} sx={{ position: 'absolute', top: 6, right: 6 }}>
+                      <MoreVertIcon fontSize="small" />
+                    </MuiIconButton>
+                  )}
+                  {templateCreatedKeys[t.key] && (
+                    <Box sx={{ position: 'absolute', top: 8, right: 8, width: 24, padding: 1, height: 24, borderRadius: '50%', bgcolor: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <CheckBoxIcon sx={{ color: '#fff' }} />
+                    </Box>
+                  )}
                   <Typography component="span" sx={{ fontSize: '11px', fontWeight: 700, px: 1, py: 0.5, borderRadius: '6px', backgroundColor: t.badgeBg, color: t.badgeColor }}>
                     {t.title}
                   </Typography>
@@ -405,8 +435,8 @@ function KnowledgeBase() {
             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           >
-            <MenuItem dense sx={{ fontSize: '13px', py: 0.75 }} onClick={() => { setTemplateAnchor(null); setOpenDialog(true); setFormData({ name: activeTemplate?.title || '', url: '', type: 'url' }); }}>Use Template as Url</MenuItem>
-            <MenuItem dense sx={{ fontSize: '13px', py: 0.75 }} onClick={() => { setTemplateAnchor(null); setOpenTextDialog(true); setTextFormData({ name: activeTemplate?.title || '', text: '', type: 'text' }); }}>Use Template as Text</MenuItem>
+            <MenuItem dense sx={{ fontSize: '13px', py: 0.75 }} onClick={() => { setTemplateAnchor(null); setOpenDialog(true); setFormData({ name: activeTemplate?.title || '', url: '', type: 'url', fromTemplateKey: activeTemplate?.key }); }}>Use Template as Url</MenuItem>
+            <MenuItem dense sx={{ fontSize: '13px', py: 0.75 }} onClick={() => { setTemplateAnchor(null); setOpenTextDialog(true); setTextFormData({ name: activeTemplate?.title || '', text: '', type: 'text', fromTemplateKey: activeTemplate?.key }); }}>Use Template as Text</MenuItem>
           </Menu>
         </Box>
 
@@ -426,7 +456,13 @@ function KnowledgeBase() {
           formErrors={formErrors}
           isAdding={isAdding}
           onChange={handleChange}
-          onSubmit={handleSubmit}
+          onSubmit={async () => {
+            const usedKey = formData.fromTemplateKey;
+            const res = await handleSubmit();
+            if (res !== false && usedKey) {
+              setTemplateCreatedKeys(prev => ({ ...prev, [usedKey]: true }));
+            }
+          }}
         />
 
         {/* Add Text Dialog */}
@@ -437,7 +473,13 @@ function KnowledgeBase() {
           formErrors={textFormErrors}
           isAdding={isCreatingText}
           onChange={handleTextChange}
-          onSubmit={handleTextSubmit}
+          onSubmit={async () => {
+            const usedKey = textFormData.fromTemplateKey;
+            const res = await handleTextSubmit();
+            if (res !== false && usedKey) {
+              setTemplateCreatedKeys(prev => ({ ...prev, [usedKey]: true }));
+            }
+          }}
         />
 
         {/* Context Menu */}

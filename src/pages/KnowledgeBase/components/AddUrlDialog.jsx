@@ -33,6 +33,7 @@ function AddUrlDialog({ open, onClose, formData, formErrors, isAdding, onChange,
             error={!!formErrors.name}
             helperText={formErrors.name}
             sx={{ mb: 3 }}
+            disabled={!!formData.fromTemplateKey}
           />
           <TextField
             fullWidth
