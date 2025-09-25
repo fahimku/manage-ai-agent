@@ -162,7 +162,9 @@ function EcommerceSetup() {
                       }
                     }}
                   >
-                    Install
+                    {raw?.data?.shopifyStores?.[0]?.is_connected_to_brand ? 
+                    'Uninstall' : 'Install'}
+
                   </Button>
                 </Box>
               </Grid>
