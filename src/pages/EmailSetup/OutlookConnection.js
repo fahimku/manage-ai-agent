@@ -69,7 +69,8 @@ const OutlookConnection = () => {
     }
   }, [validationErrors, connectionModalOpen]);
 
-  const outlookConnected = emailData && Object.keys(emailData).length > 0;
+  // Consider Outlook connected only if the email GET API returned a valid outlook object
+  const outlookConnected = !!(emailData && emailData.outlook && (emailData.outlook.clientId || emailData.outlook.senderEmail));
 
   const validateForm = () => {
     const errors = {};
@@ -163,7 +164,6 @@ const OutlookConnection = () => {
 
   return (
     <>
-      <Grid size={{ xs: 12, lg: 4, md: 6 }}>
         <Card
           elevation={2}
           sx={{
@@ -244,8 +244,7 @@ const OutlookConnection = () => {
             )}
           </CardContent>
         </Card>
-      </Grid>
-
+  
       <Dialog open={connectionModalOpen} onClose={handleCloseModal} maxWidth="md" fullWidth>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2, borderBottom: '1px solid #e5e7eb', pb: 2, mb: 0 }}>
           <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: '#111827', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
