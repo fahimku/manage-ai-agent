@@ -14,22 +14,29 @@ export const CLEAR_AUTH_ERROR = 'CLEAR_AUTH_ERROR';
 export const clearAuthError = () => ({ type: CLEAR_AUTH_ERROR });
 
 export const logout = () => (dispatch) => {
-  // Clear token from localStorage
-  localStorage.removeItem('token');
+  // Clear auth storage
+  try { localStorage.removeItem('token'); } catch (_) {}
+  try { localStorage.clear(); } catch (_) {}
+  try { sessionStorage.clear(); } catch (_) {}
   
   // Dispatch logout action to clear Redux state
   dispatch({ type: 'AUTH_LOGOUT' });
   
   // Clear axios default headers
-  if (window.axios) {
-    delete window.axios.defaults.headers.common.Authorization;
+  try { delete api.defaults.headers.common.Authorization; } catch (_) {}
+  if (window.axios && window.axios.defaults && window.axios.defaults.headers && window.axios.defaults.headers.common) {
+    try { delete window.axios.defaults.headers.common.Authorization; } catch (_) {}
   }
   
   // Show notification to user
   showError('Session expired. Please login again.');
   
-  // Redirect to login page
-  window.location.href = '/login';
+  // Hard redirect to login (full page reload)
+  try {
+    window.location.replace('/login');
+  } catch (_) {
+    window.location.href = '/login';
+  }
 };
 
 export const login = (email, password) => async (dispatch) => {

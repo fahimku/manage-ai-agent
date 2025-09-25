@@ -10,8 +10,6 @@ import { validateToken } from '../../redux/actions/validateAction';
 const GmailConnection = () => {
   const dispatch = useDispatch();
   const { gmailConnecting, gmailAuthUrl, gmailConnected, loading } = useSelector((state) => state.email);
-  const authUser = useSelector((state) => state.auth?.user);
-  const isGoogleLinked = !!(authUser && authUser.google && (authUser.google.accessToken || authUser.google.refreshToken));
 
   // Call connect endpoint once on mount to get OAuth URL
   useCallOnce('emailSetup/gmailConnect', () => {
@@ -40,15 +38,14 @@ const GmailConnection = () => {
   }, [dispatch]);
 
   const handleOpenGmail = () => {
-    if (gmailConnected || isGoogleLinked) return; // already connected
+    if (gmailConnected) return; // already connected
     if (gmailAuthUrl) {
       window.open(gmailAuthUrl, '_self', 'noopener,noreferrer');
     }
   };
 
   return (
-    <Grid size={{ xs: 12, lg: 4, md: 6 }}>
-      <Card 
+    <Card 
         elevation={2} 
         sx={{ 
           borderRadius: 2,
@@ -83,11 +80,11 @@ const GmailConnection = () => {
           )}
         </Box>
         
-        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2, color: (gmailConnected || isGoogleLinked) ? '#16a34a' : '#111827' }}>
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2, color: gmailConnected ? '#16a34a' : '#111827' }}>
           Gmail Setup
         </Typography>
 
-         {(gmailConnected || isGoogleLinked) ? (
+         {gmailConnected ? (
            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f0fdf4', borderRadius: 2, border: '2px solid #bbf7d0' }}>
              <Typography variant="body2" sx={{ color: '#15803d', fontWeight: 600, fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                Connected
@@ -100,7 +97,7 @@ const GmailConnection = () => {
          )}
       </CardContent>
     </Card>
-  </Grid>
+ 
   );
 };
 

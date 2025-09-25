@@ -12,7 +12,7 @@ import language from './languageReducer';
 import redo from './redoReducer';
 import ups from './upsReducer';
 
-const rootReducer = combineReducers({
+const appReducer = combineReducers({
   auth,
   shopify,
   knowledgeBase,
@@ -26,5 +26,13 @@ const rootReducer = combineReducers({
   redo,
   ups,
 });
+
+// Reset the whole store on AUTH_LOGOUT to clear stale data and headers
+const rootReducer = (state, action) => {
+  if (action.type === 'AUTH_LOGOUT') {
+    state = undefined;
+  }
+  return appReducer(state, action);
+};
 
 export default rootReducer;
