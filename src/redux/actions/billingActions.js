@@ -8,17 +8,8 @@ export const getWebhookData = () => async (dispatch) => {
   dispatch({ type: GET_WEBHOOK_DATA_REQUEST });
   
   try {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      throw new Error('No authentication token found');
-    }
-
-    // Call API to get webhook data
-    const response = await api.post(`webhook/get-webhook-data`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    });
+    // Call API to get webhook data (Authorization header is attached by axios interceptor)
+    const response = await api.post(`webhook/get-webhook-data`);
 
     const envelope = response?.data || {};
     if (envelope.success) {

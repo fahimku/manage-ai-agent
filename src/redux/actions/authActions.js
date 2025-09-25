@@ -48,8 +48,9 @@ export const login = (email, password) => async (dispatch) => {
     const possibleUser = envelope?.data || envelope?.user || envelope?.data?.user || null;
     const user = possibleUser && possibleUser._id ? possibleUser : null;
     if (token) {
+      try { localStorage.removeItem('token'); } catch (_) {}
       localStorage.setItem('token', token);
-      // Interceptor will attach Authorization for subsequent requests
+      try { api.defaults.headers.common.Authorization = `Bearer ${token}`; } catch (_) {}
     }
     dispatch({ type: LOGIN_SUCCESS, payload: { token } });
     if (user) {
