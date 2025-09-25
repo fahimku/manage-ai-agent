@@ -25,7 +25,7 @@ function Header({ onMenuClick }) {
             <MenuIcon />
           </IconButton>
           <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 700, letterSpacing: 1, fontSize: 20, fontFamily: FONT_FAMILY }}>
-            Agent Zena
+            AgentZena
           </Typography>
         </Box>
         <IconButton onClick={handleLogout} sx={{ color: '#fff' }} title="Logout">
