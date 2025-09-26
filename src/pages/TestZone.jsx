@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import useCallOnce from '../hooks/useCallOnce';
 import { checkShopifyConnection } from '../redux/actions/shopifyActions';
 import { getWidgetColor } from '../redux/actions/widgetActions';
+import { WIDGET_URL } from '../Config';
 
 function TestZone() {
   const dispatch = useDispatch();
@@ -138,7 +139,7 @@ function TestZone() {
 
     if (!script) {
       script = document.createElement('script');
-      script.src = 'https://dl1961.ormeagent.ai/chat-widget-bundled.js';
+      script.src = `${WIDGET_URL}/chat-widget-bundled.js`;
       script.async = true;
       script.setAttribute('data-chat-widget-lib', '1');
       script.addEventListener('load', onLoad);
