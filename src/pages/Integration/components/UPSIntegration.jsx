@@ -58,49 +58,53 @@ const UPSIntegration = () => {
           bgcolor: '#ffffff',
           border: '1px solid #e5e7eb',
           height: '100%',
+          minHeight: 350,
           cursor: isConnected ? 'default' : 'pointer',
           '&:hover': !isConnected ? { boxShadow: 4, borderColor: '#6b7280' } : {},
           transition: 'all 0.2s ease-in-out',
         }}
         onClick={!isConnected ? handleOpen : undefined}
       >
-        <CardContent sx={{ p: 4, textAlign: 'center' }}>
-          <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: connected ? '#f0fdf4' : '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 3, border: connected ? '2px solid #bbf7d0' : 'none' }}>
-            <LocalShippingIcon sx={{ fontSize: 32, color: isConnected ? '#16a34a' : '#6b7280' }} />
+        <CardContent sx={{ p: 4, textAlign: 'center', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <Box>
+            <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: connected ? '#f0fdf4' : '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 3, border: connected ? '2px solid #bbf7d0' : 'none' }}>
+              <LocalShippingIcon sx={{ fontSize: 32, color: isConnected ? '#16a34a' : '#6b7280' }} />
+            </Box>
+            <Typography variant="h6" sx={{ 
+              fontWeight: 600, 
+              mb: 2, 
+              color: isConnected ? '#16a34a' : '#111827',
+            }}>
+              UPS Integration
+            </Typography>
           </Box>
-          {/* <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, color: connected ? '#16a34a' : '#111827' }}>UPS Integration</Typography> */}
-           <Typography variant="h6" sx={{ 
-            fontWeight: 600, 
-            mb: 2, 
-             color:  isConnected ? '#16a34a' : '#111827',
-          }}>
-            UPS Integration
-          </Typography>
 
-           {isConnected ? (
-             <>
-               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f0fdf4', borderRadius: 2, border: '2px solid #bbf7d0' }}>
-                 <Typography variant="body2" sx={{ color: '#15803d', fontWeight: 600, fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                   Connected
-                 </Typography>
-               </Box>
-              <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>
-                <Button variant="text" size="small" onClick={() => setDetailsOpen(true)} sx={{ color: '#6b7280', '&:hover': { backgroundColor: '#f3f4f6' }}}>View Connection Details</Button>
-              </Box>
-              <Box sx={{ mt: 1, display: 'flex', justifyContent: 'center' }}>
-                <Button variant="text" size="small" onClick={() => setConfirmOpen(true)} sx={{ color: '#ffffff', backgroundColor: '#d32f2f', '&:hover': { backgroundColor: '#d32f2f' }}}>Disconnect</Button>
-              </Box>
-             </>
-           ) : (
-             <>
-               <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
-                 UPS is a shipping carrier service that integrates to coordinate shipping to all regions
-               </Typography>
-               <Typography variant="body2" sx={{ color: '#6b7280' }}>
-                 Click to configure UPS integration settings
-               </Typography>
-             </>
-           )}
+          <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            {isConnected ? (
+              <>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f0fdf4', borderRadius: 2, border: '2px solid #bbf7d0' }}>
+                  <Typography variant="body2" sx={{ color: '#15803d', fontWeight: 600, fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Connected
+                  </Typography>
+                </Box>
+                <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>
+                  <Button variant="text" size="small" onClick={() => setDetailsOpen(true)} sx={{ color: '#6b7280', '&:hover': { backgroundColor: '#f3f4f6' }}}>View Connection Details</Button>
+                </Box>
+                <Box sx={{ mt: 1, display: 'flex', justifyContent: 'center' }}>
+                  <Button variant="text" size="small" onClick={() => setConfirmOpen(true)} sx={{ color: '#ffffff', backgroundColor: '#d32f2f', '&:hover': { backgroundColor: '#d32f2f' }}}>Disconnect</Button>
+                </Box>
+              </>
+            ) : (
+              <>
+                <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
+                  UPS is a shipping carrier service that integrates to coordinate shipping to all regions
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#6b7280' }}>
+                  Click to configure UPS integration settings
+                </Typography>
+              </>
+            )}
+          </Box>
         </CardContent>
       </Card>
 
