@@ -7,6 +7,7 @@ import { FONT_FAMILY } from '../Constant';
 import ShopifySetup from './ecommerce/ShopifySetup';
 import { useSelector, useDispatch } from 'react-redux';
 import { getWidgetColor } from '../redux/actions/widgetActions';
+import { WIDGET_URL } from '../Config';
 import useCallOnce from '../hooks/useCallOnce';
 // import MagentoSetup from './ecommerce/MagentoSetup';
 // import CustomSetup from './ecommerce/CustomSetup';
@@ -38,7 +39,7 @@ function EcommerceSetup() {
 
   const handleCopyCode = async () => {
     try {
-      await navigator.clipboard.writeText(`<script src="https://dl1961.ormeagent.ai/chat-widget-bundled.js"></script>
+      await navigator.clipboard.writeText(`<script src="${WIDGET_URL}/chat-widget-bundled.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         new ChatWidget('body', {
@@ -246,8 +247,8 @@ function EcommerceSetup() {
               fontSize: '12px',
               overflow: 'auto'
             }}>
-              <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
-{`<script src="https://dl1961.ormeagent.ai/chat-widget-bundled.js"></script>
+                  <Box component="pre" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
+{`<script src="${WIDGET_URL}/chat-widget-bundled.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         new ChatWidget('body', {
