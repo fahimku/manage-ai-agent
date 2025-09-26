@@ -34,6 +34,7 @@ function BasicSetup() {
           Basic Setup
         </Typography>
 
+        {/* Account Card */}
         <Card elevation={3} sx={{ borderRadius: 2, mb: 3 }}>
           <CardContent>
             {/* <Typography variant="subtitle2" color="text.secondary" gutterBottom>
@@ -42,19 +43,19 @@ function BasicSetup() {
             <Stack spacing={1.5}>
               <Stack direction="row" alignItems="center" justifyContent="space-between">
                 <Typography variant="body2" color="text.secondary">Brand Name</Typography>
-                <Chip label={user?.company || '—'} color="primary" variant="soft" sx={{ fontWeight: 600 }} />
+                <Chip label={user?.company || '—'}  variant="outlined" sx={{ fontWeight: 600 }} />
               </Stack>
 
               <Stack direction="row" alignItems="center" justifyContent="space-between">
                 <Typography variant="body2" color="text.secondary">Email</Typography>
-                <Stack direction="row" alignItems="center" spacing={1}>
+                {/* <Stack direction="row" alignItems="center" spacing={1}> */}
                   <Chip label={user?.email || '—'} variant="outlined" sx={{ fontWeight: 600 }} />
-                  <Tooltip title={copied ? 'Copied' : 'Copy'}>
+                  {/* <Tooltip title={copied ? 'Copied' : 'Copy'}>
                     <IconButton size="small" onClick={handleCopy} aria-label="copy-email">
                       {copied ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
                     </IconButton>
-                  </Tooltip>
-                </Stack>
+                  </Tooltip> */}
+                {/* </Stack> */}
               </Stack>
             </Stack>
           </CardContent>
