@@ -54,11 +54,11 @@ function KnowledgeBase() {
 
   // Define templates once to share with UI and reconciliation logic
   const templateDefs = [
-    { key: 'contact', title: 'Contact Us', desc: 'Quickly add a "Contact Us" page link for your brand.', badgeBg: '#e8f0fe', badgeColor: '#1a73e8' },
+    { key: 'contact', title: 'Contact Us', desc: 'Quickly add a "Contact Us" page of your brand.', badgeBg: '#e8f0fe', badgeColor: '#1a73e8' },
     { key: 'care', title: 'Customer Care', desc: 'Add a "Customer Care" document for customer support.', badgeBg: '#eceff1', badgeColor: '#607d8b' },
-    { key: 'terms', title: 'Terms and Conditions', desc: 'Use this template for your brand\'s Terms and Conditions page.', badgeBg: '#fde8e8', badgeColor: '#ef5350' },
-    { key: 'privacy', title: 'Privacy Policy', desc: 'Set up a Privacy Policy for your brand\'s website.', badgeBg: '#fff6db', badgeColor: '#8d6e63' },
-    { key: 'return', title: 'Return Policy', desc: 'Create a comprehensive Return Policy for your brand.', badgeBg: '#e0f7fa', badgeColor: '#00acc1' },
+    { key: 'terms', title: 'Terms and Conditions', desc: 'Use this to add your brand\'s Terms and Conditions.', badgeBg: '#fde8e8', badgeColor: '#ef5350' },
+    { key: 'privacy', title: 'Privacy Policy', desc: 'Set up a Privacy Policy of your brand.', badgeBg: '#fff6db', badgeColor: '#8d6e63' },
+    { key: 'return', title: 'Return Policy', desc: 'Create a comprehensive Return Policy document.', badgeBg: '#e0f7fa', badgeColor: '#00acc1' },
   ];
 
   // On every list change (including initial load or after delete), compute which templates exist
@@ -300,7 +300,7 @@ function KnowledgeBase() {
   return (
     <Box sx={{ width: '100%' }}>
       {/* Action Buttons Section */}
-      {/* <Box sx={{ 
+      <Box sx={{ 
         display: 'flex', 
         justifyContent: 'flex-end',
         alignItems: 'center',
@@ -389,7 +389,7 @@ function KnowledgeBase() {
         >
           Create Text
         </Button>
-      </Box> */}
+      </Box>
 
         {loading && <LinearLoading show={true} />}
 
