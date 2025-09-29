@@ -27,7 +27,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { showSuccess, showError } from '../../../Components/reuse/Toast';
 import LinearLoading from '../../../Components/reuse/LinearLoading';
 import useCallOnce from '../../../hooks/useCallOnce';
-import { saveRedoConfig } from '../../../redux/actions/redoActions';
+import { saveRedoConfig, disconnectRedo } from '../../../redux/actions/redoActions';
 import { validateToken } from '../../../redux/actions/validateAction';
 
 function RedoIntegration() {
@@ -46,6 +46,7 @@ function RedoIntegration() {
   const [showId, setShowId] = useState(false);
   const [showToken, setShowToken] = useState(false);
   const [isRefreshingConnection, setIsRefreshingConnection] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   // Check Redo connection on component mount
   useCallOnce('redoIntegration/checkRedo', () => {
@@ -283,7 +284,7 @@ function RedoIntegration() {
                   </Button>
                 </Box>
                 <Box sx={{ mt: 1, display: 'flex', justifyContent: 'center' }}>
-                  <Button variant="text" size="small" sx={{ visibility: 'hidden', color: '#ffffff', backgroundColor: '#d32f2f', '&:hover': { backgroundColor: '#d32f2f' }}}>Disconnect</Button>
+                  <Button variant="text" size="small" onClick={() => setConfirmOpen(true)} sx={{ color: '#ffffff', backgroundColor: '#d32f2f', '&:hover': { backgroundColor: '#d32f2f' }}}>Disconnect</Button>
                 </Box>
               </>
             ) : (
@@ -429,6 +430,20 @@ function RedoIntegration() {
             startIcon={saving ? <CircularProgress size={16} /> : <CheckCircleIcon />}
           >
             {saving ? 'Configuring...' : 'Configure Redo'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Disconnect confirmation dialog */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle>Disconnect Redo?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mt: 1 }}>This will remove your Redo connection from this account.</Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setConfirmOpen(false)} color="inherit">Cancel</Button>
+          <Button onClick={async () => { const res = await dispatch(disconnectRedo()); if (res?.success) { setConfirmOpen(false); dispatch(validateToken()); } }} variant="contained" color="error" disabled={saving}>
+            Disconnect
           </Button>
         </DialogActions>
       </Dialog>
