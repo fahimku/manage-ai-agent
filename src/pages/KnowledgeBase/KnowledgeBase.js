@@ -586,7 +586,7 @@ function KnowledgeBase() {
         {/* Template Static Box */}
         <Box sx={{ pb: 2, pt: 0 }}>
           <Typography variant="body2" sx={{ fontWeight: 600, color: '#111827', mb: 1 }}>
-            Choose a template and customize it to fit your needs
+            Choose a template or customize it to fit your needs
           </Typography>
           <Grid container spacing={2}>
             {templateDefs.map((t) => (
@@ -764,7 +764,7 @@ function KnowledgeBase() {
                 <Grid key={kb.knowledgeBaseId} size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
                   <Card sx={{ p: 2, position: 'relative', height: '100%', border: '1px solid #e5e7eb', bgcolor: '#ffffff', borderRadius: 2, '&:hover': { boxShadow: 3 }, display: 'flex', flexDirection: 'column' }}>
                     <Typography component="span" sx={{ fontSize: '11px', fontWeight: 700, px: 1, py: 0.5, borderRadius: '6px', backgroundColor: '#eef2ff', color: '#3730a3' }}>
-                      {kb.name || 'Untitled'}
+                      {kb.name || '-'}
                     </Typography>
                     <Typography variant="caption" sx={{ color: '#6b7280', fontWeight: 600, mt: 1 }}>
                       ID: {kb.knowledgeBaseId}
@@ -921,7 +921,7 @@ function KnowledgeBase() {
           </DialogTitle>
           <DialogContent>
             <DialogContentText id="template-delete-dialog-description">
-              Are you sure you want to delete the "{templateToDelete?.title}" template document? This action cannot be undone.
+              Are you sure you want to delete the "{templateToDelete?.title}" document? This action cannot be undone.
             </DialogContentText>
           </DialogContent>
           <DialogActions>
