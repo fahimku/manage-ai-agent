@@ -472,6 +472,7 @@ function Conversation() {
                   {/* <MenuItem value="">All</MenuItem> */}
                   <MenuItem value="success">Success</MenuItem>
                   <MenuItem value="unknown">Unknown</MenuItem>
+                  <MenuItem value="failure">Failure</MenuItem>
                   {/* <MenuItem value="in-progress">In Progress</MenuItem> */}
                 </Select>
               </FormControl>
