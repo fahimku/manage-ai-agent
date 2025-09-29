@@ -745,7 +745,7 @@ function Conversation() {
                           ).toLocaleString()}
                         </Typography>
                       </TableCell>
-                      <TableCell sx={{ py: 2 }}>
+                      <TableCell sx={{ py: 2 }}>webhookPerCredit
                         <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
                           {conversations.reduce((sum, conv) => 
                             sum + (conv?.metadata?.charging?.llm_charge || 0), 0
