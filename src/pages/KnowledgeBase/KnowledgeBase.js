@@ -24,6 +24,7 @@ import {
   Delete as DeleteIcon,
   Visibility as ViewIcon,
   KeyboardArrowDown as KeyboardArrowDownIcon,
+  Check as CheckIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { getKnowledgeBase, addKnowledgeBase, createDocument, deleteKnowledgeBase, getKnowledgeBaseById } from '../../redux/actions/knowledgeBaseActions';
@@ -592,9 +593,16 @@ function KnowledgeBase() {
             {templateDefs.map((t) => (
               <Grid key={t.key} size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
                 <Card sx={{ p: 2, position: 'relative', height: '100%', border: '1px solid #e5e7eb', bgcolor: '#ffffff', borderRadius: 2, '&:hover': { boxShadow: 3 }, display: 'flex', flexDirection: 'column' }}>
-                  <Typography component="span" sx={{ fontSize: '11px', fontWeight: 700, px: 1, py: 0.5, borderRadius: '6px', backgroundColor: t.badgeBg, color: t.badgeColor }}>
-                    {t.title}
-                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography component="span" sx={{ fontSize: '14px', fontWeight: 700, px: 1, py: 0.5, borderRadius: '6px', backgroundColor: t.badgeBg, color: t.badgeColor }}>
+                      {t.title}
+                    </Typography>
+                    {templateCreatedKeys[t.key] && (
+                      <Box sx={{ width: 20, height: 20, borderRadius: '50%', bgcolor: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <CheckIcon sx={{ color: '#ffffff', fontSize: 14 }} />
+                      </Box>
+                    )}
+                  </Box>
                   {!templateCreatedKeys[t.key] && (
                     <Typography variant="body2" sx={{ color: '#111827', fontWeight: 600, mt: 1, fontSize: '13px', flexGrow: 1 }}>
                       {t.desc}
@@ -670,9 +678,9 @@ function KnowledgeBase() {
                       const kb = knowledgeBases.find(k => (k?.name || '') === (t.title || '')) || {};
                       return (
                         <>
-                          <Typography variant="caption" sx={{ color: '#6b7280', fontWeight: 600, mt: 1 }}>
+                          {/* <Typography variant="caption" sx={{ color: '#6b7280', fontWeight: 600, mt: 1 }}>
                             ID: {kb.knowledgeBaseId || '-'}
-                          </Typography>
+                          </Typography> */}
                           <Typography 
                             variant="body2" 
                             sx={{ 
@@ -683,7 +691,10 @@ function KnowledgeBase() {
                               flexGrow: 1,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap'
+                              display: '-webkit-box',
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: 'vertical',
+                              lineHeight: 1.4
                             }}
                             title={(kb.knowledgeBaseUrl || kb.knowledgeBaseText || '')}
                           >
@@ -763,12 +774,17 @@ function KnowledgeBase() {
               .map((kb) => (
                 <Grid key={kb.knowledgeBaseId} size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
                   <Card sx={{ p: 2, position: 'relative', height: '100%', border: '1px solid #e5e7eb', bgcolor: '#ffffff', borderRadius: 2, '&:hover': { boxShadow: 3 }, display: 'flex', flexDirection: 'column' }}>
-                    <Typography component="span" sx={{ fontSize: '11px', fontWeight: 700, px: 1, py: 0.5, borderRadius: '6px', backgroundColor: '#eef2ff', color: '#3730a3' }}>
-                      {kb.name || '-'}
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: '#6b7280', fontWeight: 600, mt: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography component="span" sx={{ fontSize: '14px', fontWeight: 700, px: 1, py: 0.5, borderRadius: '6px', backgroundColor: '#eef2ff', color: '#3730a3' }}>
+                        {kb.name || '-'}
+                      </Typography>
+                      <Box sx={{ width: 20, height: 20, borderRadius: '50%', bgcolor: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <CheckIcon sx={{ color: '#ffffff', fontSize: 14 }} />
+                      </Box>
+                    </Box>
+                    {/* <Typography variant="caption" sx={{ color: '#6b7280', fontWeight: 600, mt: 1 }}>
                       ID: {kb.knowledgeBaseId}
-                    </Typography>
+                    </Typography> */}
                     <Typography 
                       variant="body2" 
                       sx={{ 
@@ -779,7 +795,10 @@ function KnowledgeBase() {
                         flexGrow: 1,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        lineHeight: 1.4
                       }}
                       title={(kb.knowledgeBaseUrl || kb.knowledgeBaseText || '')}
                     >
