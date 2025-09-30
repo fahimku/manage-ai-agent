@@ -1,8 +1,9 @@
 import React from 'react';
-import Layout from '../Components/Layout';
+import Layout from '../../Components/Layout';
 import { Box, Grid, Typography } from '@mui/material';
-import RedoIntegration from './Integration/components/RedoIntegration';
-import UPSIntegration from './Integration/components/UPSIntegration';
+import RedoIntegration from './components/RedoIntegration';
+import UPSIntegration from './components/UPSIntegration';
+import ShopifyIntegration from './components/ShopifyIntegration';
 
 function Integration() {
   return (
@@ -19,12 +20,16 @@ function Integration() {
         {/* Integration Components*/}
         <Box>
           <Grid container spacing={3}>
+            {/* <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
+              <ShopifyIntegration />
+            </Grid> */}
             <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
               <RedoIntegration />
             </Grid>
             <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
               <UPSIntegration />
             </Grid>
+            
           </Grid>
         </Box>
       </Box>

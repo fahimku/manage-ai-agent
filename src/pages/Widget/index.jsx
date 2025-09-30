@@ -3,6 +3,7 @@ import Layout from '../../Components/Layout';
 import { Box, Typography, Tabs, Tab, Paper } from '@mui/material';
 import Appearance from './components/Appearance';
 import Installation from './components/Installation';
+import { ColorLens as ColorLensIcon, GetApp as GetAppIcon, InstallDesktop as InstallDesktopIcon, Build as BuildIcon } from '@mui/icons-material';
 
 function TabPanel({ children, value, index, ...other }) {
   return (
@@ -49,8 +50,8 @@ function WidgetIndex() {
           <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
             <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)} variant="scrollable" scrollButtons="auto"
               sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: { xs: '12px', sm: '14px' }, minHeight: { xs: '40px', sm: '48px' }, px: { xs: 1, sm: 2 }, minWidth: { xs: 'auto', sm: 'auto' } }, '& .Mui-selected': { color: '#374151' }, '& .MuiTabs-scrollButtons': { display: { xs: 'flex', sm: 'none' } } }}>
-              <Tab label="Appearance" />
-              <Tab label="Installation" />
+              <Tab label="Appearance" icon={<ColorLensIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} iconPosition="start" />
+              <Tab label="Installation" icon={<InstallDesktopIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} iconPosition="start" />
             </Tabs>
           </Box>
         </Paper>
