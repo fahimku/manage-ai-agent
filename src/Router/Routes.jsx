@@ -12,7 +12,7 @@ import Insights from '../pages/Insights';
 import Billing from '../pages/Billing';
 import BasicSetup from '../pages/BasicSetup';
 // import KnowledgeBase from '../pages/KnowledgeBase/index';
-import Widget from '../pages/Widget';
+import Widget from '../pages/Widget/index.jsx';
 import Conversation from '../pages/Conversations/index';
 import Voices from '../pages/Voices';
 import TestZone from '../pages/TestZone';

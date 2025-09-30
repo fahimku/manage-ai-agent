@@ -1,5 +1,14 @@
+// import React from 'react';
+// import Widget from '../Widget';
+
+// export default function Appearance() {
+//   return <Widget />;
+// }
+
+
 import React, { useState, useEffect } from 'react';
-import Layout from '../Components/Layout';
+// This file is now used inside layered tabs; keep exports unchanged for backward compatibility
+import Layout from '../../../Components/Layout';
 import {
   Box,
   Typography,
@@ -34,11 +43,11 @@ import {
   Palette as PaletteIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { getSuggestedQuestions, createSuggestedQuestion, updateSuggestedQuestion, deleteSuggestedQuestion, getWidgetColor, saveWidgetColor, saveTermsAndConditions, saveReturnEmail } from '../redux/actions/widgetActions';
+import { getSuggestedQuestions, createSuggestedQuestion, updateSuggestedQuestion, deleteSuggestedQuestion, getWidgetColor, saveWidgetColor, saveTermsAndConditions, saveReturnEmail } from '../../../redux/actions/widgetActions';
 // import LinearLoading from '../Components/reuse/LinearLoading';
-import useCallOnce from '../hooks/useCallOnce';
+import useCallOnce from '../../../hooks/useCallOnce';
 
-function Widget() {
+function Appearance() {
   const dispatch = useDispatch();
   const { 
     suggestedQuestions, 
@@ -103,8 +112,6 @@ function Widget() {
       setEmailError(''); // Clear any existing error when syncing with user data
     }
   }, [user?.returnEmail]);
-
-
 
   // Load suggested questions and widget color on component mount using useCallOnce
   useCallOnce('widget/getSuggestedQuestions', () => {
@@ -246,8 +253,6 @@ function Widget() {
     }
   };
 
-
-
   // Handle color change
   const handleColorChange = (event) => {
     const newColor = event.target.value;
@@ -305,37 +310,7 @@ function Widget() {
   };
 
   return (
-    <Layout>
-      <Box sx={{ maxWidth: 1200, mt: 3, px: 2 }}>
-        {/* Header Section with Title and Description */}
-         <Box sx={{ 
-           display: 'flex', 
-           justifyContent: 'space-between', 
-           alignItems: 'flex-start',
-           mb: 3,
-           flexDirection: { xs: 'column', sm: 'row' },
-           gap: { xs: 2, sm: 0 }
-         }}>
-           {/* Left Side - Title and Description */}
-           <Box sx={{ flex: 1 }}>
-             <Typography variant="h5" sx={{ 
-               fontWeight: 700, 
-               mb: 1,
-               fontSize: { xs: '1.5rem', sm: '2rem' },
-               color: '#111827'
-             }}>
-               Widget Management
-             </Typography>
-             {/* <Typography variant="body2" sx={{ 
-               color: '#6b7280',
-               fontSize: { xs: '14px', sm: '16px' },
-               lineHeight: 1.5
-             }}>
-               Manage suggested questions for your AI widget
-             </Typography> */}
-           </Box>
-         </Box>
-
+      <Box>
         {/* Color Selection Box */}
          <Paper sx={{ 
            width: '100%', 
@@ -674,7 +649,7 @@ By clicking &quot;Accept,&quot; you agree to our [terms](www.example.com/terms).
             
              <Typography variant="h6" sx={{ 
                fontWeight: 600,
-               fontSize: { xs: '1.1rem', sm: '1.25rem' },
+               fontSize: { xs: '14px', sm: '16px' },
                color: '#374151'
              }}>
                Manage suggested questions for your AI widget
@@ -699,8 +674,8 @@ By clicking &quot;Accept,&quot; you agree to our [terms](www.example.com/terms).
                  borderColor: '#d1d5db',
                  color: '#374151',
                  borderRadius: '25px',
-                 px: 3,
-                 py: 1.5,
+                //  px: 2,
+                //  py: 1.5,
                  textTransform: 'none',
                  fontSize: '14px',
                  fontWeight: 500,
@@ -726,8 +701,8 @@ By clicking &quot;Accept,&quot; you agree to our [terms](www.example.com/terms).
                  backgroundColor: '#374151',
                  color: '#ffffff',
                  borderRadius: '25px',
-                 px: 3,
-                 py: 1.5,
+                //  px: 3,
+                //  py: 1.5,
                  textTransform: 'none',
                  fontSize: '14px',
                  fontWeight: 600,
@@ -1075,9 +1050,8 @@ By clicking &quot;Accept,&quot; you agree to our [terms](www.example.com/terms).
 
 
       </Box>
-    </Layout>
   );
 }
 
-export default Widget;
+export default Appearance;
 
