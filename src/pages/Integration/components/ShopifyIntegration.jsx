@@ -17,6 +17,11 @@ function ShopifyIntegration() {
     dispatch(checkShopifyConnection());
   }, [dispatch]);
 
+  const handleConnectClick = () => {
+      const shopifyAdminUrl = `https://apps.shopify.com/shop-agent`;
+      window.open(shopifyAdminUrl, '_blank');
+  };
+
   return (
     <>
       <Card
@@ -31,7 +36,11 @@ function ShopifyIntegration() {
           '&:hover': !isConnected ? { boxShadow: 4, borderColor: '#6b7280' } : {},
           transition: 'all 0.2s ease-in-out',
         }}
-        onClick={!isConnected ? () => setOpen(true) : undefined}
+        onClick={!isConnected ? () => 
+          // setOpen(true) 
+          handleConnectClick()
+          : 
+          undefined}
       >
         <CardContent sx={{ p: 4, textAlign: 'center', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <Box>
