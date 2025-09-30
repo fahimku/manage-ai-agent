@@ -25,11 +25,11 @@ function EmailSetup() {
               <OutlookConnection />
             </Grid>
           )}
-          {(!hasOutlook) && (
+          {/* {(!hasOutlook) && (
             <Grid size={{ xs: 12, md: 6, lg: 4, sm: 12 }}>
               <GmailConnection />
             </Grid>
-          )}
+          )} */}
         </Grid>
       </Box>
     </Layout>

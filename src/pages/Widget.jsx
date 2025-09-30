@@ -307,7 +307,7 @@ function Widget() {
   return (
     <Layout>
       <Box sx={{ maxWidth: 1200, mt: 3, px: 2 }}>
-                 {/* Header Section with Title and Description */}
+        {/* Header Section with Title and Description */}
          <Box sx={{ 
            display: 'flex', 
            justifyContent: 'space-between', 
@@ -336,7 +336,7 @@ function Widget() {
            </Box>
          </Box>
 
-          {/* Color Selection Box */}
+        {/* Color Selection Box */}
          <Paper sx={{ 
            width: '100%', 
            mb: 3, 
@@ -498,15 +498,14 @@ function Widget() {
            </Box>
          </Paper>
 
-         {/* Return Email Section */}
-         <Paper sx={{ 
+        {/* Return Email Section */}
+         {/* <Paper sx={{ 
            width: '100%', 
            mb: 3, 
            p: 3,
            borderRadius: 2,
            boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
          }}>
-           {/* Return Email Heading */}
            <Typography variant="body2" sx={{ 
              fontSize: '16px',
              fontWeight: 600 
@@ -519,10 +518,9 @@ function Widget() {
              mb: 2, 
              fontSize: '14px'
            }}>
-             Set the email address for return communications.
+             Set the email address for return related queries and communications.
            </Typography>
            
-           {/* Email Input and Save Button */}
            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
              <TextField
                fullWidth
@@ -568,9 +566,9 @@ function Widget() {
                {savingTerms ? 'Saving...' : 'Save'}
              </Button>
            </Box>
-         </Paper>
+         </Paper> */}
 
-         {/* Terms and Conditions Section */}
+        {/* Terms and Conditions Section */}
          <Paper sx={{ 
            width: '100%', 
            mb: 3, 
@@ -662,7 +660,7 @@ By clicking &quot;Accept,&quot; you agree to our [terms](www.example.com/terms).
            </Box>
          </Paper>
 
-         {/* Action Buttons Section - Above Table */}
+        {/* Action Buttons Section - Above Table */}
          <Box sx={{ 
            display: 'flex', 
            justifyContent: 'space-between', 
