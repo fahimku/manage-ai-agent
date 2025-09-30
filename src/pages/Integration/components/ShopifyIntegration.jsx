@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { checkShopifyConnection } from '../../../redux/actions/shopifyActions';
 import useCallOnce from '../../../hooks/useCallOnce';
 import ShopifyDialog from '../../ecommerce/ShopifyDialog';
-import shopifyicon from '../../../images/shopifyicon.webp';
+import shopifyicon from '../../../images/shopify.png';
 
 function ShopifyIntegration() {
   const dispatch = useDispatch();

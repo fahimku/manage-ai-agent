@@ -14,7 +14,7 @@ import { validateToken } from '../../../redux/actions/validateAction';
 import {
   Extension as ExtensionIcon,
 } from '@mui/icons-material';
-import upsicon from '../../../images/upsicon.webp';
+import upsicon from '../../../images/UPS.png';
 
 const UPSIntegration = () => {
   const dispatch = useDispatch();
