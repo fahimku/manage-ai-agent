@@ -14,7 +14,13 @@ function Integration() {
   const [filterDrawerOpen, setFilterDrawerOpen] = React.useState(false);
   
   const handleSearchChange = React.useCallback((e) => {
+    e.stopPropagation();
     setSearchTerm(e.target.value);
+  }, []);
+
+  const handleSearchSubmit = React.useCallback((e) => {
+    e.preventDefault();
+    e.stopPropagation();
   }, []);
 
   const categories = [
@@ -52,40 +58,42 @@ function Integration() {
       </Typography>
       
       {/* Search Input */}
-      {/* <Box sx={{ 
-        display: 'flex', 
-        alignItems: 'center',
-        border: '1px solid #e5e7eb',
-        borderRadius: 1,
-        px: 2,
-        py: 1,
-        mb: 3,
-        bgcolor: '#f9fafb'
-      }}>
-        <Typography sx={{ color: '#6b7280', mr: 1 }}>🔍</Typography>
-         <input
-           type="text"
-           placeholder="Search for an app"
-           value={searchTerm}
-           onChange={handleSearchChange}
-           onClick={(e) => e.stopPropagation()}
-           onFocus={(e) => e.stopPropagation()}
-           autoComplete="off"
-           autoCorrect="off"
-           autoCapitalize="off"
-           spellCheck="false"
-           data-lpignore="true"
-           data-form-type="other"
-           style={{
-             border: 'none',
-             outline: 'none',
-             background: 'transparent',
-             width: '100%',
-             fontSize: '14px',
-             color: '#111827'
-           }}
-         />
-      </Box> */}
+      <form onSubmit={handleSearchSubmit} onClick={(e) => e.stopPropagation()}>
+        <Box sx={{ 
+          display: 'flex', 
+          alignItems: 'center',
+          border: '1px solid #e5e7eb',
+          borderRadius: 1,
+          px: 2,
+          py: 1,
+          mb: 3,
+          bgcolor: '#f9fafb'
+        }}>
+          <Typography sx={{ color: '#6b7280', mr: 1 }}>🔍</Typography>
+          <input
+            type="text"
+            placeholder="Search for an app"
+            value={searchTerm}
+            onChange={handleSearchChange}
+            onClick={(e) => e.stopPropagation()}
+            onFocus={(e) => e.stopPropagation()}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
+            data-lpignore="true"
+            data-form-type="other"
+            style={{
+              border: 'none',
+              outline: 'none',
+              background: 'transparent',
+              width: '100%',
+              fontSize: '14px',
+              color: '#111827'
+            }}
+          />
+        </Box>
+      </form>
 
       {/* Categories */}
       <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5 }}>
