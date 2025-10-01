@@ -187,7 +187,7 @@ function Layout({ children }) {
         </ListItem>
         <Collapse in={settingsOpen} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>
-            <ListItem disablePadding>
+            {/* <ListItem disablePadding>
               <ListItemButton
                 sx={{
                   pl: 4,
@@ -230,7 +230,7 @@ function Layout({ children }) {
               >
                 <ListItemText primary="Email Setup" primaryTypographyProps={{ fontSize: 14, fontWeight: 500, fontFamily: FONT_FAMILY }} />
               </ListItemButton>
-            </ListItem>
+            </ListItem> */}
             <ListItem disablePadding>
               <ListItemButton
                 sx={{

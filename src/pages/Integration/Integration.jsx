@@ -5,6 +5,7 @@ import RedoIntegration from './components/RedoIntegration';
 import UPSIntegration from './components/UPSIntegration';
 import ShopifyIntegration from './components/ShopifyIntegration';
 import OutlookIntegration from './components/OutlookIntegration';
+import GmailIntegration from './components/GmailIntegration';
 
 function Integration() {
   return (
@@ -32,6 +33,9 @@ function Integration() {
             </Grid>
             <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
               <OutlookIntegration />
+            </Grid>
+            <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
+              <GmailIntegration />
             </Grid>
           </Grid>
         </Box>
