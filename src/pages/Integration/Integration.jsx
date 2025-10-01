@@ -4,6 +4,7 @@ import { Box, Grid, Typography } from '@mui/material';
 import RedoIntegration from './components/RedoIntegration';
 import UPSIntegration from './components/UPSIntegration';
 import ShopifyIntegration from './components/ShopifyIntegration';
+import OutlookIntegration from './components/OutlookIntegration';
 
 function Integration() {
   return (
@@ -29,7 +30,9 @@ function Integration() {
             <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
               <UPSIntegration />
             </Grid>
-            
+            <Grid size={{ xs: 12, lg: 4, md: 6, sm: 12 }}>
+              <OutlookIntegration />
+            </Grid>
           </Grid>
         </Box>
       </Box>

@@ -233,7 +233,7 @@ function RedoIntegration() {
               mb: 2, 
               color: redoConnected ? '#16a34a' : '#111827',
             }}>
-              Redo Integration
+              Redo
             </Typography>
           </Box>
 

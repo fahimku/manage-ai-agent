@@ -49,7 +49,7 @@ function ShopifyIntegration() {
               <img src={shopifyicon} alt="Shopify" style={{ width: 64, height: 64 }} />
             </Box>
             <Typography variant="h6" sx={{ fontWeight: 600, mb: 2, color: isConnected ? '#16a34a' : '#111827' }}>
-              Shopify Integration
+              Shopify
             </Typography>
           </Box>
 
@@ -64,9 +64,9 @@ function ShopifyIntegration() {
                 <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>
                   <Button variant="text" size="small" onClick={() => setDetailsOpen(true)} sx={{ color: '#6b7280', '&:hover': { backgroundColor: '#f3f4f6' }}}>View Connection Details</Button>
                 </Box>
-                {/* <Box sx={{ mt: 1, display: 'flex', justifyContent: 'center' }}>
+                <Box sx={{ visibility: 'hidden', mt: 1, display: 'flex', justifyContent: 'center' }}>
                   <Button variant="text" size="small" sx={{ color: '#ffffff', backgroundColor: '#d32f2f', '&:hover': { backgroundColor: '#d32f2f' }}}>Disconnect</Button>
-                </Box> */}
+                </Box>
               </>
             ) : (
               <>

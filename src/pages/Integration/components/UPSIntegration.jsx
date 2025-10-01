@@ -85,7 +85,7 @@ const UPSIntegration = () => {
               mb: 2, 
               color: isConnected ? '#16a34a' : '#111827',
             }}>
-              UPS Integration
+              UPS
             </Typography>
           </Box>
 
