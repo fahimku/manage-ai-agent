@@ -12,6 +12,10 @@ function Integration() {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [selectedCategory, setSelectedCategory] = React.useState('All categories');
   const [filterDrawerOpen, setFilterDrawerOpen] = React.useState(false);
+  
+  const handleSearchChange = React.useCallback((e) => {
+    setSearchTerm(e.target.value);
+  }, []);
 
   const categories = [
     'All categories',
@@ -48,7 +52,7 @@ function Integration() {
       </Typography>
       
       {/* Search Input */}
-      <Box sx={{ 
+      {/* <Box sx={{ 
         display: 'flex', 
         alignItems: 'center',
         border: '1px solid #e5e7eb',
@@ -59,21 +63,29 @@ function Integration() {
         bgcolor: '#f9fafb'
       }}>
         <Typography sx={{ color: '#6b7280', mr: 1 }}>🔍</Typography>
-        <input
-          type="text"
-          placeholder="Search for an app"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            border: 'none',
-            outline: 'none',
-            background: 'transparent',
-            width: '100%',
-            fontSize: '14px',
-            color: '#111827'
-          }}
-        />
-      </Box>
+         <input
+           type="text"
+           placeholder="Search for an app"
+           value={searchTerm}
+           onChange={handleSearchChange}
+           onClick={(e) => e.stopPropagation()}
+           onFocus={(e) => e.stopPropagation()}
+           autoComplete="off"
+           autoCorrect="off"
+           autoCapitalize="off"
+           spellCheck="false"
+           data-lpignore="true"
+           data-form-type="other"
+           style={{
+             border: 'none',
+             outline: 'none',
+             background: 'transparent',
+             width: '100%',
+             fontSize: '14px',
+             color: '#111827'
+           }}
+         />
+      </Box> */}
 
       {/* Categories */}
       <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5 }}>

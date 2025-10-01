@@ -26,7 +26,7 @@ import {
   Security as SecurityIcon,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import { showSuccess } from '../../../Components/reuse/Toast';
+import { showSuccess, showError } from '../../../Components/reuse/Toast';
 import useCallOnce from '../../../hooks/useCallOnce';
 import { getEmailSettings, createEmailSettings, sendTestEmail } from '../../../redux/actions/emailActions';
 import outlookicon from '../../../images/outlookIcon.png';
@@ -71,6 +71,9 @@ const OutlookIntegration = () => {
   }, [validationErrors, connectionModalOpen]);
 
   const outlookConnected = !!(emailData && emailData.outlook && (emailData.outlook.clientId || emailData.outlook.senderEmail));
+  
+  // Check if Gmail is connected
+  const gmailConnected = !!(emailData && emailData.gmail && emailData.gmail.connected);
 
   const validateForm = () => {
     const errors = {};
@@ -120,6 +123,12 @@ const OutlookIntegration = () => {
   };
 
   const handleOutlookSetup = () => {
+    // Check if Gmail is already connected
+    if (gmailConnected) {
+      showError('Remove Gmail to connect Outlook integration');
+      return;
+    }
+    
     setConnectionModalOpen(true);
     setFormData({ clientId: '', clientSecret: '', tenantId: '', senderEmail: '' });
     setFormErrors({});

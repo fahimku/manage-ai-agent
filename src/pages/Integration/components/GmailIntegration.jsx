@@ -4,13 +4,16 @@ import GoogleIcon from '@mui/icons-material/Google';
 import { useDispatch, useSelector } from 'react-redux';
 import useCallOnce from '../../../hooks/useCallOnce';
 import { connectGmail, gmailCallback } from '../../../redux/actions/emailActions';
-import { showSuccess } from '../../../Components/reuse/Toast';
+import { showSuccess, showError } from '../../../Components/reuse/Toast';
 import { validateToken } from '../../../redux/actions/validateAction';
 import gmailIcon from '../../../images/gmailIcon.png';
 
 const GmailIntegration = () => {
   const dispatch = useDispatch();
-  const { gmailConnecting, gmailAuthUrl, gmailConnected, loading } = useSelector((state) => state.email);
+  const { gmailConnecting, gmailAuthUrl, gmailConnected, loading, emailData } = useSelector((state) => state.email);
+  
+  // Check if Outlook is connected
+  const outlookConnected = !!(emailData && emailData.outlook && (emailData.outlook.clientId || emailData.outlook.senderEmail));
 
   useCallOnce('integration/gmail/connect', () => {
     dispatch(connectGmail()).catch(() => {});
@@ -36,6 +39,13 @@ const GmailIntegration = () => {
 
   const handleOpenGmail = () => {
     if (gmailConnected) return;
+    
+    // Check if Outlook is already connected
+    if (outlookConnected) {
+      showError('Remove Outlook to connect Gmail integration');
+      return;
+    }
+    
     if (gmailAuthUrl) {
       window.open(gmailAuthUrl, '_self', 'noopener,noreferrer');
     }
