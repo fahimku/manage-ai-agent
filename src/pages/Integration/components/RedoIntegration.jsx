@@ -29,6 +29,7 @@ import LinearLoading from '../../../Components/reuse/LinearLoading';
 import useCallOnce from '../../../hooks/useCallOnce';
 import { saveRedoConfig, disconnectRedo } from '../../../redux/actions/redoActions';
 import { validateToken } from '../../../redux/actions/validateAction';
+import redoicon from '../../../images/redoicon.png';
 
 function RedoIntegration() {
   const dispatch = useDispatch();
@@ -219,10 +220,12 @@ function RedoIntegration() {
               mb: 3,
               border: redoConnected ? '2px solid #bbf7d0' : 'none'
             }}>
-              <ExtensionIcon sx={{ 
+              {/* <ExtensionIcon sx={{ 
                 fontSize: 32, 
                 color: redoConnected ? '#16a34a' : '#6b7280' 
-              }} />
+              }} /> */}
+              <img src={redoicon} alt="Shopify" style={{ width: 64, height: 64 }} />
+
             </Box>
             
             <Typography variant="h6" sx={{ 
@@ -230,7 +233,7 @@ function RedoIntegration() {
               mb: 2, 
               color: redoConnected ? '#16a34a' : '#111827',
             }}>
-              Redo Integration
+              Redo
             </Typography>
           </Box>
 

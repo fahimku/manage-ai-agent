@@ -10,11 +10,13 @@ import {
 import { 
   Language as LanguageIcon,
   Storage as StorageIcon,
-  BatchPrediction as BatchPredictionIcon
+  BatchPrediction as BatchPredictionIcon,
+  MailOutline as MailOutlineIcon
 } from '@mui/icons-material';
 import KnowledgeBase from './KnowledgeBase.js';
 import MCPServers from './MCPServers.js';
 import LanguageSettings from './components/LanguageSettings.jsx';
+import SupportEmail from './components/SupportEmail.jsx';
 
 // Tab Panel component
 function TabPanel({ children, value, index, ...other }) {
@@ -98,15 +100,20 @@ function Agent() {
                 iconPosition="start"
               />
               <Tab 
+                icon={<MailOutlineIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
+                label="Support Emails" 
+                iconPosition="start"
+              />
+              <Tab 
                 icon={<LanguageIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
                 label="Language" 
                 iconPosition="start"
               />
-              <Tab 
+              {/* <Tab 
                 icon={<StorageIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
                 label="MCP Servers" 
                 iconPosition="start"
-              />
+              /> */}
             </Tabs>
           </Box>
         </Paper>
@@ -117,10 +124,14 @@ function Agent() {
         </TabPanel>
 
         <TabPanel value={tabValue} index={1}>
-          <LanguageSettings />
+          <SupportEmail />
         </TabPanel>
 
         <TabPanel value={tabValue} index={2}>
+          <LanguageSettings />
+        </TabPanel>
+
+        <TabPanel value={tabValue} index={3}>
           <MCPServers />
         </TabPanel>
       </Box>

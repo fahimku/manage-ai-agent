@@ -172,7 +172,7 @@ function EcommerceSetup() {
             </Grid>
           </Box>
           
-          <Box sx={{ mt: 3, background: '#fafafa', border: '1px solid #e5e7eb', borderRadius: 2, p: { xs: 2, md: 3 } }}>
+          {/* <Box sx={{ mt: 3, background: '#fafafa', border: '1px solid #e5e7eb', borderRadius: 2, p: { xs: 2, md: 3 } }}> */}
             {/* <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
               Installation Method
             </Typography>
@@ -181,9 +181,9 @@ function EcommerceSetup() {
               Add the chat widget to your store by following the instructions below.
             </Typography> */}
 
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
+            {/* <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
               Manual Installation
-            </Typography>
+            </Typography> */}
             
             {/* Widget Color Display */}
             {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -217,11 +217,11 @@ function EcommerceSetup() {
               )}
             </Box> */}
             
-            <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
+            {/* <Typography variant="body2" sx={{ mb: 2, color: '#6b7280' }}>
               Follow these steps to install the chat widget on your Shopify store:
-            </Typography>
+            </Typography> */}
 
-            <Box component="ol" sx={{ pl: 3, mb: 3 }}>
+            {/* <Box component="ol" sx={{ pl: 3, mb: 3 }}>
               <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
                 Go to your store's admin panel and search for <strong>Themes</strong>
               </Typography>
@@ -234,10 +234,10 @@ function EcommerceSetup() {
               <Typography component="li" variant="body2" sx={{ mb: 1, color: '#6b7280' }}>
                 Paste the code below directly above the <code>&lt;/body&gt;</code> tag
               </Typography>
-            </Box>
+            </Box> */}
 
             {/* Dynamic Script Display */}
-            <Box sx={{ 
+            {/* <Box sx={{ 
               background: '#f5f5f5', 
               border: '1px solid #e0e0e0', 
               borderRadius: 1, 
@@ -260,7 +260,7 @@ function EcommerceSetup() {
     });
 </script>`}
               </Box>
-            </Box>
+            </Box> */}
 
             {/* <Box sx={{ 
               background: '#e8f5e8', 
@@ -280,7 +280,7 @@ function EcommerceSetup() {
               </Typography>
             </Box> */}
 
-            <Button 
+            {/* <Button 
               variant="outlined"
               startIcon={<ContentCopyIcon />}
               size="small"
@@ -323,8 +323,8 @@ function EcommerceSetup() {
               <Typography variant="body2" sx={{ color: '#e65100', fontSize: '14px' }}>
                 <strong>Important Note:</strong> Please note that by copying the code to your Shopify <strong>theme.liquid</strong> files, the chat will also be shown on all webpages. Make sure to copy the code to just specific pages if needed.
               </Typography>
-            </Box>
-          </Box>
+            </Box> */}
+          {/* </Box> */}
           </>
         )}
       </Box>

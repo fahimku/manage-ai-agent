@@ -440,23 +440,6 @@ function Conversation() {
               />
             </Grid>
 
-            {/* Call Summary Title */}
-            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-              <TextField
-                fullWidth
-                label="Title"
-                placeholder="Enter title"
-                value={filters.call_summary_title || ''}
-                onChange={(e) => handleFilterChange('call_summary_title', e.target.value || null)}
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    fontSize: '0.875rem',
-                  }
-                }}
-              />
-            </Grid>
-
             {/* Call Successful Status */}
             <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
               <FormControl fullWidth size="small">
@@ -477,6 +460,25 @@ function Conversation() {
                 </Select>
               </FormControl>
             </Grid>
+
+            {/* Call Summary Title */}
+            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+              <TextField
+                fullWidth
+                label="Title"
+                placeholder="Enter title"
+                value={filters.call_summary_title || ''}
+                onChange={(e) => handleFilterChange('call_summary_title', e.target.value || null)}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
+                }}
+              />
+            </Grid>
+
+            
 
             {/* Action Buttons */}
             <Grid size={{ xs: 12, sm: 12, md: 2.4 }}>

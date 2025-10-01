@@ -12,12 +12,12 @@ import Insights from '../pages/Insights';
 import Billing from '../pages/Billing';
 import BasicSetup from '../pages/BasicSetup';
 // import KnowledgeBase from '../pages/KnowledgeBase/index';
-import Widget from '../pages/Widget';
+import Widget from '../pages/Widget/index.jsx';
 import Conversation from '../pages/Conversations/index';
 import Voices from '../pages/Voices';
 import TestZone from '../pages/TestZone';
 import EmailSetup from '../pages/EmailSetup/index';
-import Integration from '../pages/Integration';
+import Integration from '../pages/Integration/Integration';
 import TokenLogin from '../pages/TokenLogin';
 import Agent from '../pages/KnowledgeBase/Agent';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
@@ -41,8 +41,8 @@ function AppRoutes() {
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/settings" element={<PrivateRoute><Settings /></PrivateRoute>} />
-        <Route path="/ecommerce-setup" element={<PrivateRoute><EcommerceSetup /></PrivateRoute>} />
-        <Route path="/email-setup" element={<PrivateRoute><EmailSetup /></PrivateRoute>} />
+        {/* <Route path="/ecommerce-setup" element={<PrivateRoute><EcommerceSetup /></PrivateRoute>} /> */}
+        {/* <Route path="/email-setup" element={<PrivateRoute><EmailSetup /></PrivateRoute>} /> */}
         {/* <Route path="/billing-usage" element={<PrivateRoute><BillingUsage /></PrivateRoute>} /> */}
         <Route path="/billing-usage" element={<PrivateRoute><Billing /></PrivateRoute>} />
         <Route path="/payment-method" element={<PrivateRoute><Billing /></PrivateRoute>} />
