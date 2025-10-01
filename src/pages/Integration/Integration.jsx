@@ -177,7 +177,7 @@ function Integration() {
             }
           }}
         >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, borderBottom: '1px solid #e5e7eb' }}>
+          <Box sx={{ mt: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, borderBottom: '1px solid #e5e7eb' }}>
             <Typography variant="h6" sx={{ fontWeight: 600 }}>
               Filters
             </Typography>

@@ -109,11 +109,11 @@ function Agent() {
                 label="Language" 
                 iconPosition="start"
               />
-              <Tab 
+              {/* <Tab 
                 icon={<StorageIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
                 label="MCP Servers" 
                 iconPosition="start"
-              />
+              /> */}
             </Tabs>
           </Box>
         </Paper>
