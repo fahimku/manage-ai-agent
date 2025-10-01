@@ -36,7 +36,7 @@ function Integration() {
     { component: RedoIntegration, name: 'Redo', category: 'Return and Exchanges' },
     { component: UPSIntegration, name: 'UPS', category: 'Shipping and Fulfillment' },
     { component: OutlookIntegration, name: 'Outlook', category: 'Email Management' },
-    { component: GmailIntegration, name: 'Gmail', category: 'Email Management' },
+    // { component: GmailIntegration, name: 'Gmail', category: 'Email Management' },
   ];
 
   const filteredIntegrations = integrations.filter(integration => {
