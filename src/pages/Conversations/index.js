@@ -65,6 +65,7 @@ function Conversation() {
   const [filters, setFilters] = useState({
     fromDate: null,
     toDate: null,
+    type: '', // All, Text, Call
     call_summary_title: null,
     call_successful: ''
   });
@@ -72,7 +73,11 @@ function Conversation() {
   // Load conversations on component mount - use useCallOnce to prevent double API calls
   useCallOnce('conversations-initial-load', () => {
     if (!loading) {
-      dispatch(getConversationList(rowsPerPage, 1, filters));
+      const apiFilters = {
+        ...filters,
+        type: mapTypeForAPI(filters.type)
+      };
+      dispatch(getConversationList(rowsPerPage, 1, apiFilters));
     }
   }, [dispatch, rowsPerPage, loading]);
 
@@ -85,7 +90,11 @@ function Conversation() {
   // Handle page change
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
-    dispatch(getConversationList(rowsPerPage, newPage + 1, filters));
+    const apiFilters = {
+      ...filters,
+      type: mapTypeForAPI(filters.type)
+    };
+    dispatch(getConversationList(rowsPerPage, newPage + 1, apiFilters));
   };
 
   // Handle rows per page change
@@ -93,14 +102,22 @@ function Conversation() {
     const newRowsPerPage = parseInt(event.target.value, 10);
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-    dispatch(getConversationList(newRowsPerPage, 1, filters));
+    const apiFilters = {
+      ...filters,
+      type: mapTypeForAPI(filters.type)
+    };
+    dispatch(getConversationList(newRowsPerPage, 1, apiFilters));
   };
 
   // Handle refresh button click - reset mode
   const handleRefresh = () => {
     setPage(0);
     dispatch(getWebhookData());
-    dispatch(getConversationList(rowsPerPage, 1, filters));
+    const apiFilters = {
+      ...filters,
+      type: mapTypeForAPI(filters.type)
+    };
+    dispatch(getConversationList(rowsPerPage, 1, apiFilters));
   };
 
   // Handle filter change
@@ -111,11 +128,24 @@ function Conversation() {
     }));
   };
 
+  // Map type filter values for API
+  const mapTypeForAPI = (type) => {
+    switch (type) {
+      case 'text': return 'text';
+      case 'call': return 'call';
+      default: return ''; // All
+    }
+  };
+
   // Handle filter search
   const handleFilterSearch = () => {
     setPage(0);
     dispatch(getWebhookData());
-    dispatch(getConversationList(rowsPerPage, 1, filters));
+    const apiFilters = {
+      ...filters,
+      type: mapTypeForAPI(filters.type)
+    };
+    dispatch(getConversationList(rowsPerPage, 1, apiFilters));
   };
 
   // Handle filter reset
@@ -123,13 +153,18 @@ function Conversation() {
     const resetFilters = {
       fromDate: null,
       toDate: null,
+      type: '',
       call_summary_title: null,
       call_successful: ''
     };
     setFilters(resetFilters);
     setPage(0);
     dispatch(getWebhookData());
-    dispatch(getConversationList(rowsPerPage, 1, resetFilters));
+    const apiFilters = {
+      ...resetFilters,
+      type: mapTypeForAPI(resetFilters.type)
+    };
+    dispatch(getConversationList(rowsPerPage, 1, apiFilters));
   };
 
   // Handle row click to open sidebar
@@ -289,6 +324,16 @@ function Conversation() {
               </Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="body2" sx={{ 
+                overflow: 'hidden', 
+                textOverflow: 'ellipsis', 
+                whiteSpace: 'nowrap',
+                color: '#6b7280'
+              }}>
+                {conversation?.metadata?.phone_call === null ?
+                  "Text" :
+                  "Call"}
+              </Typography>
               <Chip
                 // label={conversation?.analysis?.call_successful}
                 // color={getStatusColor(conversation?.analysis?.call_successful)}
@@ -304,7 +349,9 @@ function Conversation() {
                 )}
                 size="small"
                 variant="outlined"
-              />
+              />  
+             
+              
               <IconButton 
                 size="small"
                 onClick={(e) => {
@@ -448,6 +495,29 @@ function Conversation() {
                 onChange={(val) => handleFilterChange('toDate', val)}
                 min={filters.fromDate || undefined}
               />
+            </Grid>
+
+            {/* Type Filter */}
+            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+              <FormControl fullWidth size="small">
+                <InputLabel sx={{ fontSize: '0.875rem' }}>Type</InputLabel>
+                <Select
+                  value={filters.type || ''}
+                  onChange={(e) => handleFilterChange('type', e.target.value || '')}
+                  label="Type"
+                  sx={{
+                    fontSize: '0.875rem',
+                  }}
+                  renderValue={(selected) => {
+                    if (selected === 'text') return 'Text';
+                    if (selected === 'call') return 'Call';
+                    return '';
+                  }}
+                >
+                  <MenuItem value="text">Text</MenuItem>
+                  <MenuItem value="call">Call</MenuItem>
+                </Select>
+              </FormControl>
             </Grid>
 
             {/* Call Successful Status */}
@@ -613,6 +683,7 @@ function Conversation() {
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (Call)</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Cost (LLM)</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Total Cost</TableCell> */}
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Type</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
                   </TableRow>
@@ -685,6 +756,19 @@ function Conversation() {
                             { `$${((webhookPerCredit * (conversation?.metadata?.charging?.call_charge))+ (conversation?.metadata?.charging?.llm_price)).toFixed(3)}`}
                           </Typography>
                         </TableCell> */}
+                        <TableCell sx={{ py: 1 }}>
+                        <Typography variant="body2" sx={{ 
+                            overflow: 'hidden', 
+                            textOverflow: 'ellipsis', 
+                            whiteSpace: 'nowrap',
+                            color: '#6b7280'
+                          }}>
+                            {conversation?.metadata?.phone_call === null ?
+                              "Text" :
+                              "Call"}
+                          </Typography>
+                          
+                        </TableCell>
                         <TableCell sx={{ py: 1 }}>
                           <Chip
                             label={
