@@ -82,7 +82,17 @@ const conversationsReducer = (state = initialState, action) => {
         loading: false,
         loadingMore: false,
         error: action.error,
-        // Preserve existing conversations data - don't reset to empty state
+        conversations: [], // Clear conversations on error
+        summary: null, // Clear summary on error
+        pagination: {
+          ...state.pagination,
+          page: 1,
+          hasMore: false,
+          totalConversations: 0,
+          totalCount: 0,
+          totalPages: 0,
+          currentPage: 1,
+        },
       };
 
     case GET_CONVERSATIONS_SUCCESS: {
