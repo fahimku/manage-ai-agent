@@ -226,7 +226,12 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
     return parts.length > 0 ? parts : message;
   };
 
-  const statusInfo = getStatusInfo(conversationDetails?.analysis?.call_successful);
+  const statusInfo = getStatusInfo(
+    // conversationDetails?.analysis?.call_successful
+    conversationDetails?.metadata?.termination_reason === "No user message received for a long period of time - probably a network error occurred." ?
+    "success" :
+    conversationDetails?.analysis?.call_successful
+  );
     
   // Audio player controls
   const handlePlayPause = () => {
@@ -396,14 +401,19 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                       Call status
                     </Typography>
                     <Chip
+                      // label={
+                      //   conversationDetails?.status === "done" && conversationDetails?.analysis?.call_successful  === "unknown" ?
+                      //   "Unknown" :
+                      //   conversationDetails?.status === "done" && conversationDetails?.analysis?.call_successful  === "success" ?
+                      //   "Success" :
+                      //   conversationDetails?.status === "in-progress" ?
+                      //   "Ongoing" :
+                      //   conversationDetails?.status || "-"
+                      // }
                       label={
-                        conversationDetails?.status === "done" && conversationDetails?.analysis?.call_successful  === "unknown" ?
-                        "Unknown" :
-                        conversationDetails?.status === "done" && conversationDetails?.analysis?.call_successful  === "success" ?
-                        "Success" :
-                        conversationDetails?.status === "in-progress" ?
-                        "Ongoing" :
-                        conversationDetails?.status || "-"
+                        conversationDetails?.metadata?.termination_reason === "No user message received for a long period of time - probably a network error occurred." ?
+                        "success" :
+                        conversationDetails?.analysis?.call_successful
                       }
                       color={statusInfo.color}
                       // icon={statusInfo.icon}
@@ -413,14 +423,14 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
                   </Paper>
 
                   {/* User ID */}
-                  <Paper sx={{ p: 3, bgcolor: '#ffffff' }}>
+                  {/* <Paper sx={{ p: 3, bgcolor: '#ffffff' }}>
                     <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
                       User ID
                     </Typography>
                     <Typography variant="body1" sx={{ color: '#374151' }}>
                       {conversationDetails.user_id || 'No user ID'}
                     </Typography>
-                  </Paper>
+                  </Paper> */}
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={1}>
