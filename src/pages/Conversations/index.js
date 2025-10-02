@@ -290,8 +290,18 @@ function Conversation() {
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Chip
-                label={conversation?.analysis?.call_successful}
-                color={getStatusColor(conversation?.analysis?.call_successful)}
+                // label={conversation?.analysis?.call_successful}
+                // color={getStatusColor(conversation?.analysis?.call_successful)}
+                label={
+                  conversation?.metadata?.termination_reason === "No user message received for a long period of time - probably a network error occurred." ?
+                  "success" :
+                  conversation?.analysis?.call_successful
+                }
+                color={getStatusColor(
+                  conversation?.metadata?.termination_reason === "No user message received for a long period of time - probably a network error occurred." ?
+                  "success" :
+                  conversation?.analysis?.call_successful
+                )}
                 size="small"
                 variant="outlined"
               />
@@ -677,8 +687,16 @@ function Conversation() {
                         </TableCell> */}
                         <TableCell sx={{ py: 1 }}>
                           <Chip
-                            label={conversation?.analysis?.call_successful}
-                            color={getStatusColor(conversation?.analysis?.call_successful)}
+                            label={
+                              conversation?.metadata?.termination_reason === "No user message received for a long period of time - probably a network error occurred." ?
+                              "success" :
+                              conversation?.analysis?.call_successful
+                            }
+                            color={getStatusColor(
+                              conversation?.metadata?.termination_reason === "No user message received for a long period of time - probably a network error occurred." ?
+                              "success" :
+                              conversation?.analysis?.call_successful
+                            )}
                             size="small"
                             variant="outlined"
                           />
