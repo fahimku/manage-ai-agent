@@ -212,6 +212,7 @@ function TestZone() {
                 {isConnected ? 'CONNECTED' : 'NOT CONNECTED'}
               </Button>
             </Typography>
+            {/* Render widget preview only when required data exists to avoid runtime errors */}
             {isConnected && agentId && domain && accessToken && (
             <Box sx={{ mt: 2, p: 2, border: '1px dashed #d1d5db', borderRadius: 1, position: 'relative', minHeight: 500 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
@@ -220,6 +221,11 @@ function TestZone() {
               <Box id="testzone-widget" sx={{ position: 'absolute', inset: 0 }} />
             </Box>
              )}
+            {/* {!isConnected && (
+              <Box sx={{ mt: 2, p: 2, border: '1px dashed #fecaca', background: '#fff7ed', color: '#b91c1c', borderRadius: 1 }}>
+                Unable to connect to Shopify right now. Please try again later.
+              </Box>
+            )} */}
 
             {/* {isConnected && agentId && domain && accessToken && (
               <Box sx={{ mt: 2, background: '#f5f5f5', border: '1px solid #e5e7eb', borderRadius: 1, p: 2, fontFamily: 'monospace', fontSize: '12px', overflow: 'auto' }}>
