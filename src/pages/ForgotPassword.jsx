@@ -1,15 +1,26 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import AuthLayout from '../Components/AuthLayout';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
+import { forgotPassword } from '../redux/actions/authActions';
 
 function ForgotPassword() {
-  const { register, handleSubmit, formState: { errors } } = useForm();
-  const onSubmit = data => {
-    // handle forgot password
-    alert('Password reset link sent to: ' + data.email);
+  const { register, handleSubmit, formState: { errors }, reset } = useForm();
+  const dispatch = useDispatch();
+  const { forgotPasswordLoading, forgotPasswordError } = useSelector(state => state.auth);
+  
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(forgotPassword(data.email));
+      // Clear form after successful submission
+      reset();
+    } catch (error) {
+      // Error is already handled in the action creator
+      console.error('Forgot password error:', error);
+    }
   };
   // const inputStyle = {
   //   background: '#fff',
@@ -52,9 +63,10 @@ function ForgotPassword() {
             type="submit"
             fullWidth
             variant="contained"
-            sx={{ background: '#2563eb', color: '#fff', fontWeight: 700, fontSize: 16, mb: 1, borderRadius: 2, py: 1, '&:hover': { background: '#1e40af' } }}
+            disabled={forgotPasswordLoading}
+            sx={{ background: '#2563eb', color: '#fff', fontWeight: 700, fontSize: 16, mb: 1, borderRadius: 2, py: 1, '&:hover': { background: '#1e40af' }, '&:disabled': { background: '#64748b' } }}
           >
-            Send Reset Link
+            {forgotPasswordLoading ? 'Sending...' : 'Send Reset Link'}
           </Button>
       </form>
       <div style={{ textAlign: 'center', marginTop: 12 }}>
