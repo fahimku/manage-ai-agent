@@ -198,7 +198,9 @@ export const getWidgetColor = () => async (dispatch) => {
       type: GET_WIDGET_COLOR_FAILURE, 
       error: 'Failed to fetch widget color' 
     });
-    showError('Failed to fetch widget color');
+    // Keep UI usable on /test-zone if color API fails
+    // Avoid double-toasting across pages; log only
+    // showError('Failed to fetch widget color');
   }
 };
 

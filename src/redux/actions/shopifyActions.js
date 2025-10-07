@@ -26,7 +26,8 @@ export const checkShopifyConnection = () => async (dispatch) => {
   } catch (error) {
     const message = error?.response?.data?.message || 'Failed to fetch Shopify connection status';
     dispatch({ type: SHOPIFY_CHECK_FAILURE, error: message });
-    throw error;
+    // Avoid throwing so views can render gracefully when API returns 500
+    return null;
   }
 };
 
