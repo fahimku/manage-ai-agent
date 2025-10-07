@@ -217,7 +217,10 @@ function BasicSetup() {
                         </InputAdornment>
                       )
                     }}
-                    {...register('newPassword', { required: 'New password is required' })}
+                    {...register('newPassword', {
+                      required: 'New password is required',
+                      minLength: { value: 6, message: 'Password must be at least 6 characters long' }
+                    })}
                     error={!!errors.newPassword}
                     helperText={errors.newPassword?.message || ''}
                     sx={{
