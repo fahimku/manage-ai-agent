@@ -67,7 +67,8 @@ function Conversation() {
     toDate: null,
     type: '', // All, Text, Call
     call_summary_title: null,
-    call_successful: ''
+    call_successful: '',
+    convoId: null
   });
   
   // Load conversations on component mount - use useCallOnce to prevent double API calls
@@ -155,7 +156,8 @@ function Conversation() {
       toDate: null,
       type: '',
       call_summary_title: null,
-      call_successful: ''
+      call_successful: '',
+      convoId: null
     };
     setFilters(resetFilters);
     setPage(0);
@@ -478,7 +480,7 @@ function Conversation() {
         <Paper sx={{ p: 2, mb: 3 }}>
           <Grid container spacing={2} alignItems="center">
             {/* From Date */}
-            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
               <UiDateField
                 label="From Date"
                 value={filters.fromDate || ''}
@@ -488,7 +490,7 @@ function Conversation() {
             </Grid>
 
             {/* To Date */}
-            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
               <UiDateField
                 label="To Date"
                 value={filters.toDate || ''}
@@ -498,7 +500,7 @@ function Conversation() {
             </Grid>
 
             {/* Type Filter */}
-            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
               <FormControl fullWidth size="small">
                 <InputLabel sx={{ fontSize: '0.875rem' }}>Type</InputLabel>
                 <Select
@@ -521,7 +523,7 @@ function Conversation() {
             </Grid>
 
             {/* Call Successful Status */}
-            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
               <FormControl fullWidth size="small">
                 <InputLabel sx={{ fontSize: '0.875rem' }}>Status</InputLabel>
                 <Select
@@ -542,7 +544,7 @@ function Conversation() {
             </Grid>
 
             {/* Call Summary Title */}
-            <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
               <TextField
                 fullWidth
                 label="Title"
@@ -558,10 +560,35 @@ function Conversation() {
               />
             </Grid>
 
-            
+            {/* Conversation ID */}
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+              <TextField
+                fullWidth
+                label="Conversation ID"
+                placeholder="Enter conversation ID"
+                value={filters.convoId || ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  // Only allow numbers
+                  if (value === '' || /^\d+$/.test(value)) {
+                    handleFilterChange('convoId', value || null);
+                  }
+                }}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
+                }}
+                inputProps={{
+                  inputMode: 'numeric',
+                  pattern: '[0-9]*'
+                }}
+              />
+            </Grid>
 
             {/* Action Buttons */}
-            <Grid size={{ xs: 12, sm: 12, md: 2.4 }}>
+            <Grid size={{ xs: 12, sm: 12, md: 3, lg: 2.4 }}>
               <Box sx={{ 
                 display: 'flex', 
                 gap: 1,
