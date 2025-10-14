@@ -11,6 +11,7 @@ import payment from './paymentReducer';
 import language from './languageReducer';
 import redo from './redoReducer';
 import ups from './upsReducer';
+import ui from './uiReducer';
 
 const appReducer = combineReducers({
   auth,
@@ -25,6 +26,7 @@ const appReducer = combineReducers({
   language,
   redo,
   ups,
+  ui,
 });
 
 // Reset the whole store on AUTH_LOGOUT to clear stale data and headers

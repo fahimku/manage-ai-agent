@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Drawer, List, ListItem, ListItemIcon, ListItemText, Divider, Collapse, Box, Typography, Badge, useMediaQuery, ListItemButton } from '@mui/material';
+import { Drawer, List, ListItem, ListItemIcon, ListItemText, Divider, Collapse, Box, Typography, Badge, useMediaQuery, ListItemButton, Alert, Button, Stack } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
@@ -9,7 +9,8 @@ import menuItems from './menuItems';
 import { FONT_FAMILY, LINK_COLOR, HOVER_BG, ACTIVE_BG, SIDEBAR_BG, SIDEBAR_BORDER } from '../Constant';
 import LinearLoading from './reuse/LinearLoading';
 import { useGetApiLoading } from '../hooks/useLoadingState';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { dismissShopifyAlert } from '../redux/actions/uiActions';
 
 function Layout({ children }) {
   const location = useLocation();
@@ -17,7 +18,11 @@ function Layout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isMobile = useMediaQuery('(max-width:900px)');
   const isGetApiLoading = useGetApiLoading();
-  const { user } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
+  const { user, userpackageinfos } = useSelector((state) => state.auth);
+  const { loading } = useSelector((state) => state.billing);
+  const dismissedShopifyAlert = useSelector((state) => state.ui.dismissedShopifyAlert);
+  const SHOPIFY_PRICING_URL = 'https://admin.shopify.com/store/dev-dl1961/apps/agentzena/app/pricing';
   
   // Keep Settings dropdown open if any settings subpage is active
   useEffect(() => {
@@ -330,6 +335,26 @@ function Layout({ children }) {
       {/* Main content */}
       <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', pt: 8, fontFamily: FONT_FAMILY, minWidth: 0, overflowX: 'hidden' }}>
         <Box sx={{ p: { xs: 1, sm: 4 }, width: '100%', minWidth: 0 }}>
+          {
+          loading ? null :
+          !userpackageinfos && !dismissedShopifyAlert && (
+            <Stack sx={{ width: '100%', mb: 2 }} spacing={2}>
+              <Alert
+                severity="warning"
+                onClose={() => { dispatch(dismissShopifyAlert()); }}
+              >
+                You have not selected any package yet. Please select a package to continue.
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => { window.open(SHOPIFY_PRICING_URL, '_blank', 'noopener'); }}
+                  sx={{ ml: 2, fontSize: '12px' }}
+                >
+                  Select Package
+                </Button>
+              </Alert>
+            </Stack>
+          )}
           {children}
         </Box>
       </Box>
