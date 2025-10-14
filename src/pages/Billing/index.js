@@ -10,10 +10,12 @@ import {
 } from '@mui/material';
 import { 
   CreditCard as CreditCardIcon,
-  Assessment as AssessmentIcon
+  Assessment as AssessmentIcon,
+  AccountBalance as AccountBalanceIcon
 } from '@mui/icons-material';
 import BillingUsagePlans from './components/BillingUsagePlans';
 import Payment from './components/Payment';
+import StripeBillingHistory from './components/StripeBillingHistory';
 
 // Tab Panel component
 function TabPanel({ children, value, index, ...other }) {
@@ -45,6 +47,8 @@ function Billing() {
       setTabValue(1);
     } else if (location.pathname === '/billing-usage') {
       setTabValue(0);
+    } else if (location.pathname === '/billing-history') {
+      setTabValue(2);
     }
   }, [location.pathname]);
 
@@ -54,6 +58,8 @@ function Billing() {
     // Navigate to payment-method page when Payment Information tab is clicked
     if (newValue === 1) {
       navigate('/payment-method');
+    } else if (newValue === 2) {
+      navigate('/billing-history');
     } else {
       navigate('/billing-usage');
     }
@@ -117,6 +123,11 @@ function Billing() {
                 label="Payment Information" 
                 iconPosition="start"
               />
+              <Tab 
+                icon={<AccountBalanceIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
+                label="Stripe Billing History" 
+                iconPosition="start"
+              />
             </Tabs>
           </Box>
         </Paper>
@@ -128,6 +139,10 @@ function Billing() {
 
         <TabPanel value={tabValue} index={1}>
           <Payment />
+        </TabPanel>
+
+        <TabPanel value={tabValue} index={2}>
+          <StripeBillingHistory />
         </TabPanel>
       </Box>
     </Layout>

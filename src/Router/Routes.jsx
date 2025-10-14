@@ -20,6 +20,7 @@ import EmailSetup from '../pages/EmailSetup/index';
 import Integration from '../pages/Integration/Integration';
 import TokenLogin from '../pages/TokenLogin';
 import Agent from '../pages/KnowledgeBase/Agent';
+import CallAgent from '../pages/CallAgent';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
 import TermsAndConditions from '../pages/TermsAndConditions';
 
@@ -51,9 +52,11 @@ function AppRoutes() {
         {/* <Route path="/billing-usage" element={<PrivateRoute><BillingUsage /></PrivateRoute>} /> */}
         <Route path="/billing-usage" element={<PrivateRoute><Billing /></PrivateRoute>} />
         <Route path="/payment-method" element={<PrivateRoute><Billing /></PrivateRoute>} />
+        <Route path="/billing-history" element={<PrivateRoute><Billing /></PrivateRoute>} />
         <Route path="/basic-setup" element={<PrivateRoute><BasicSetup /></PrivateRoute>} />
         {/* <Route path="/knowledge-base" element={<PrivateRoute><Agent /></PrivateRoute>} /> */}
         <Route path="/agent" element={<PrivateRoute><Agent /></PrivateRoute>} />
+        <Route path="/call-agent" element={<PrivateRoute><CallAgent /></PrivateRoute>} />
         <Route path="/widget" element={<PrivateRoute><Widget /></PrivateRoute>} />
         <Route path="/conversations" element={<PrivateRoute><Conversation /></PrivateRoute>} />
         <Route path="/voices" element={<PrivateRoute><Voices /></PrivateRoute>} />
