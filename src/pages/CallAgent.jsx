@@ -353,7 +353,7 @@ function CallAgent() {
 
                     {/* Select / Change / Current Buttons */}
                     {currentPlanId === plan._id ? (
-                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1 }}>
                         <Box
                           component="div"
                           sx={{
@@ -362,13 +362,15 @@ function CallAgent() {
                             textAlign: 'center',
                             fontWeight: 600,
                             textTransform: 'none',
-                            fontSize: '1rem',
+                            fontSize: '0.95rem',
                             borderRadius: 1,
                             bgcolor: '#1f2937',
                             color: 'white',
                             border: '1px solid white',
                             cursor: 'default',
-                            userSelect: 'none'
+                            userSelect: 'none',
+                            whiteSpace: 'nowrap',
+                            flex: 1
                           }}
                         >
                           Selected Plan
@@ -377,14 +379,16 @@ function CallAgent() {
                           variant="contained"
                           fullWidth
                           sx={{
-                            py: 1.5,
+                            py: 1,
                             fontWeight: 700,
                             textTransform: 'none',
-                            fontSize: '1rem',
+                            fontSize: '0.95rem',
                             borderRadius: 1,
                             bgcolor: '#dc2626',
                             color: 'white',
-                            '&:hover': { bgcolor: '#b91c1c' }
+                            '&:hover': { bgcolor: '#b91c1c' },
+                            whiteSpace: 'nowrap',
+                            flex: 1
                           }}
                           onClick={() => { /* cancel plan to be implemented */ }}
                         >
