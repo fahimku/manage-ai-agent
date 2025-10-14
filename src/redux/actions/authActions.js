@@ -60,6 +60,7 @@ export const login = (email, password) => async (dispatch) => {
     const response = await api.post(`auth/signin`, { email, password });
     const envelope = response.data; // expected: { success, message, data: <user>, token }
     const token = envelope?.token || envelope?.data?.token || null;
+    const userpackageinfos = envelope?.data?.userpackageinfos || null;
     const possibleUser = envelope?.data || envelope?.user || envelope?.data?.user || null;
     const user = possibleUser && possibleUser._id ? possibleUser : null;
     if (token) {
@@ -69,7 +70,7 @@ export const login = (email, password) => async (dispatch) => {
     }
     dispatch({ type: LOGIN_SUCCESS, payload: { token } });
     if (user) {
-      dispatch({ type: AUTH_VALIDATE_SUCCESS, payload: { user, token: token || localStorage.getItem('token') || null } });
+      dispatch({ type: AUTH_VALIDATE_SUCCESS, payload: { user, userpackageinfos, token: token || localStorage.getItem('token') || null } });
     }
     showSuccess('Logged in successfully');
     return envelope;

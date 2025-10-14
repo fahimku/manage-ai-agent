@@ -114,7 +114,7 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
     }
   };
 
-  // Function to render markdown links and plain URLs in message content
+  // Function to render markdown links, plain URLs, and images in message content
   const renderMessageWithLinks = (message) => {
     if (!message) return "Agent is thinking...";
     
@@ -122,6 +122,12 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
     const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
     // Matches: https://..., http://..., www.example.com/..., example.com/path
     const urlRegex = /\b((?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[\w\-._~:/?#\[\]@!$&'()*+,;=%]*)?)/g;
+    
+    // Function to check if URL is an image
+    const isImageUrl = (url) => {
+      const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp|svg|ico)(\?.*)?$/i;
+      return imageExtensions.test(url);
+    };
     
     // Find all matches (both markdown and plain URLs) and sort by position
     const allMatches = [];
@@ -160,8 +166,10 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
         if (charBeforeUrl === '@') {
           continue;
         }
+        // Check if this URL is an image
+        const urlType = isImageUrl(href) ? 'image' : 'url';
         allMatches.push({
-          type: 'url',
+          type: urlType,
           start: match.index,
           end: match.index + match[0].length,
           text: detected,
@@ -196,24 +204,55 @@ const ConversationDetailSidebar = ({ open, onClose, conversationId }) => {
         parts.push('\n');
       }
 
-      parts.push(
-        <Link
-          key={`link-${index}`}
-          href={match.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          sx={{
-            color: '#3b82f6',
-            textDecoration: 'underline',
-            '&:hover': {
+      // Render images or links based on type
+      if (match.type === 'image') {
+        parts.push(
+          <Box
+            key={`image-${index}`}
+            sx={{
+              mt: 1,
+              mb: 1,
+              display: 'inline-block'
+            }}
+          >
+            <img
+              src={match.url}
+              alt={match.text}
+              style={{
+                maxWidth: '150px',
+                maxHeight: '150px',
+                height: 'auto',
+                display: 'block',
+                borderRadius: '4px',
+                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+              }}
+              onError={(e) => {
+                // Hide image if it fails to load
+                e.target.style.display = 'none';
+              }}
+            />
+          </Box>
+        );
+      } else {
+        parts.push(
+          <Link
+            key={`link-${index}`}
+            href={match.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{
+              color: '#3b82f6',
               textDecoration: 'underline',
-              color: '#1d4ed8'
-            }
-          }}
-        >
-          {match.text}
-        </Link>
-      );
+              '&:hover': {
+                textDecoration: 'underline',
+                color: '#1d4ed8'
+              }
+            }}
+          >
+            {match.text}
+          </Link>
+        );
+      }
       
       lastIndex = match.end;
     });

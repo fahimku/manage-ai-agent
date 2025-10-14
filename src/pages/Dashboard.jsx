@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Layout from "../Components/Layout";
 import {
   Typography,
@@ -6,7 +6,9 @@ import {
   Card,
   CardContent,
   Grid,
-  CircularProgress,
+  CircularProgress,Stack,
+  Alert,
+  Button,
 } from "@mui/material";
 import {
   BarChart as BarChartIcon,
@@ -38,12 +40,16 @@ import {
 
 function Dashboard() {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
+  const { user, userpackageinfos } = useSelector((state) => state.auth);
   const { webhookData, loading, error } = useSelector((state) => state.billing);
+  const [showShopifyAlert, setShowShopifyAlert] = useState(true);
+  const SHOPIFY_PRICING_URL = "https://admin.shopify.com/store/dev-dl1961/apps/agentzena/app/pricing";
   // Fetch webhook data using useCallOnce - only once
   useCallOnce("billing/getWebhookData", () => {
     dispatch(getWebhookData());
   });
+
+  console.log(useSelector((state) => state.auth));
 
   // Function to get formatted date
   const getFormattedDate = () => {
@@ -329,6 +335,27 @@ function Dashboard() {
   return (
     <Layout>
       <Box sx={{ mt: { xs: 2, sm: 3 }, px: { xs: 1, sm: 2 } }}>
+      {
+      loading ? null :
+      !userpackageinfos && showShopifyAlert &&
+      <Stack sx={{ width: '100%',mb: 2 }} spacing={2}>
+        <Alert
+          severity="warning"
+          onClose={() => setShowShopifyAlert(false)}
+        >
+          You have not selected any package yet. Please select a package to continue.
+          <Button 
+            color="inherit" 
+            size="small" 
+            onClick={() => { window.open(SHOPIFY_PRICING_URL, '_blank', 'noopener'); }}
+            sx={{ ml: 2, fontSize: '12px' }}
+            >
+            Select Package
+          </Button>
+        </Alert>
+      </Stack>
+      }
+
         {/* Header Section */}
         <Box sx={{ mb: { xs: 3, sm: 4 }, px: { xs: 1, sm: 0 } }}>
           <Typography

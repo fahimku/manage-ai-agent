@@ -4,6 +4,7 @@ import { AUTH_LOGOUT, AUTH_VALIDATE_SUCCESS, TOKEN_LOGIN_REQUEST, TOKEN_LOGIN_SU
 const initialState = {
   token: localStorage.getItem('token') || null,
   user: null,
+  userpackageinfos: null,
   loading: false,
   error: null,
   signupResponse: null,
@@ -37,6 +38,7 @@ export default function authReducer(state = initialState, action) {
       return {
         ...state,
         user: action.payload?.user || null,
+        userpackageinfos: action.payload?.userpackageinfos || null,
         token: action.payload?.token || state.token,
       };
     case SIGNUP_SUCCESS:
@@ -59,7 +61,7 @@ export default function authReducer(state = initialState, action) {
     case CLEAR_AUTH_ERROR:
       return { ...state, error: null };
     case AUTH_LOGOUT:
-      return { ...state, token: null, user: null };
+      return { ...state, token: null, user: null, userpackageinfos: null };
     case TOKEN_LOGIN_REQUEST:
       return { ...state, tokenLoginLoading: true, tokenLoginError: null };
     case TOKEN_LOGIN_SUCCESS:
@@ -68,6 +70,7 @@ export default function authReducer(state = initialState, action) {
         tokenLoginLoading: false,
         token: action.payload?.token || null,
         user: action.payload?.user || null,
+        userpackageinfos: action.payload?.userpackageinfos || null,
         tokenLoginError: null,
       };
     case TOKEN_LOGIN_FAILURE:
@@ -77,6 +80,7 @@ export default function authReducer(state = initialState, action) {
         tokenLoginError: action.error,
         token: null,
         user: null,
+        userpackageinfos: null,
       };
     default:
       return state;
