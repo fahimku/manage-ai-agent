@@ -40,7 +40,7 @@ import {
 
 function Dashboard() {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
+  const { user, userpackageinfos } = useSelector((state) => state.auth);
   const { webhookData, loading, error } = useSelector((state) => state.billing);
   const [showShopifyAlert, setShowShopifyAlert] = useState(true);
   const SHOPIFY_PRICING_URL = "https://admin.shopify.com/store/dev-dl1961/apps/agentzena/app/pricing";
@@ -48,6 +48,8 @@ function Dashboard() {
   useCallOnce("billing/getWebhookData", () => {
     dispatch(getWebhookData());
   });
+
+  console.log(useSelector((state) => state.auth));
 
   // Function to get formatted date
   const getFormattedDate = () => {
@@ -333,7 +335,9 @@ function Dashboard() {
   return (
     <Layout>
       <Box sx={{ mt: { xs: 2, sm: 3 }, px: { xs: 1, sm: 2 } }}>
-      {!user?.userpackageinfos && showShopifyAlert &&
+      {
+      loading ? null :
+      !userpackageinfos && showShopifyAlert &&
       <Stack sx={{ width: '100%',mb: 2 }} spacing={2}>
         <Alert
           severity="warning"

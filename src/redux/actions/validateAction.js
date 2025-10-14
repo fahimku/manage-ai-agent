@@ -17,6 +17,7 @@ export const validateToken = () => async (dispatch) => {
     const envelope = response?.data || {};
     const apiPayload = envelope?.data || {};
     const user = apiPayload?.user || null;
+    const userpackageinfos = apiPayload?.userpackageinfos || null;
     const refreshedToken = apiPayload?.token || null;
 
     if (refreshedToken && refreshedToken !== token) {
@@ -26,7 +27,7 @@ export const validateToken = () => async (dispatch) => {
     // Store user (and token if provided) in reducer
     dispatch({
       type: AUTH_VALIDATE_SUCCESS,
-      payload: { user, token: refreshedToken || token },
+      payload: { user, userpackageinfos, token: refreshedToken || token },
     });
     return true;
   } catch (error) {
