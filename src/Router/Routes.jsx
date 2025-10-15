@@ -20,7 +20,7 @@ import EmailSetup from '../pages/EmailSetup/index';
 import Integration from '../pages/Integration/Integration';
 import TokenLogin from '../pages/TokenLogin';
 import Agent from '../pages/KnowledgeBase/Agent';
-import CallAgent from '../pages/CallAgent';
+import CallAgent from '../pages/CallAgent/index';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
 import TermsAndConditions from '../pages/TermsAndConditions';
 

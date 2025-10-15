@@ -12,6 +12,7 @@ import language from './languageReducer';
 import redo from './redoReducer';
 import ups from './upsReducer';
 import ui from './uiReducer';
+import callAgent from './callAgentReducer';
 
 const appReducer = combineReducers({
   auth,
@@ -27,6 +28,7 @@ const appReducer = combineReducers({
   redo,
   ups,
   ui,
+  callAgent,
 });
 
 // Reset the whole store on AUTH_LOGOUT to clear stale data and headers
