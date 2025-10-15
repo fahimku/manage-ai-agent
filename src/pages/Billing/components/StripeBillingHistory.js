@@ -78,7 +78,7 @@ function StripeBillingHistory() {
         )}
 
         {!loading && !error && (
-          <TableContainer>
+          <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, maxHeight: 48 * 10 + 56, overflowY: 'auto' }}>
             <Table size="small">
               <TableHead>
                 <TableRow>
