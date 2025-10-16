@@ -246,7 +246,7 @@ function CallAgentPhoneNumber() {
               {/* {dialogLoading && numbers.length === 0 ? ( */}
               {loading && !loadingNext ? (
                 <TableSkeleton rows={10} columns={9} />
-              ) : numbers.map((n, index) => (
+              ) : numbers?.map((n, index) => (
                 <TableRow key={`dlg-${n.phoneNumber}`} hover>
                   <TableCell>{index + 1}</TableCell>
                   <TableCell>{n.friendlyName || '-'}</TableCell>
