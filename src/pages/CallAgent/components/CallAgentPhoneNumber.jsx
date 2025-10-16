@@ -41,6 +41,7 @@ function CallAgentPhoneNumber() {
   const [dialogLoadingNext, setDialogLoadingNext] = React.useState(false);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [selectedNumber, setSelectedNumber] = React.useState(null);
+  const [successMessage, setSuccessMessage] = React.useState('');
 
   // useCallOnce(
   //   'voiceAgent/getAvailablePhoneNumbers',
@@ -76,6 +77,11 @@ function CallAgentPhoneNumber() {
           </Box>
           
         </Box> */}
+        {successMessage && (
+          <Alert severity="success" sx={{ mb: 2 }} onClose={() => setSuccessMessage('')}>
+            {successMessage}
+          </Alert>
+        )}
         {!user?.twilio?.phoneNumber && (
           <Box sx={{ mb: 2, p: 2, borderRadius: 2, border: '1px solid #fca5a5', bgcolor: '#fff1f2' }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, color: '#111827' }}>
@@ -360,7 +366,7 @@ function CallAgentPhoneNumber() {
               if (res?.success) {
                 setConfirmOpen(false);
                 setOpenDialog(false);
-                showSuccess(res?.message || 'Phone Number purchased successfully!');
+                setSuccessMessage(res?.message || 'Phone number purchased successfully.');
                 await dispatch(validateToken());
               } else {
                 showError(res?.error || 'Failed to purchase phone number');
