@@ -595,7 +595,7 @@ function Conversation() {
             <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
               <TextField
                 fullWidth
-                label="Search Keyword"
+                label="Search Query"
                 placeholder="Type anything"
                 value={filters.searchKeyword || ''}
                 onChange={(e) => handleFilterChange('searchKeyword', e.target.value)}
