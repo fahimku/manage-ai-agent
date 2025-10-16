@@ -14,7 +14,7 @@ import {
 import CallAgentPlans from './components/CallAgentPlans.jsx';
 import CallAgentPhoneNumber from './components/CallAgentPhoneNumber.jsx';
 import api from '../../api/axios';
-import useCallOnce from '../../hooks/useCallOnce';
+import { useEffect } from 'react';
 
 // Tab Panel component
 function TabPanel({ children, value, index, ...other }) {
@@ -38,22 +38,27 @@ function TabPanel({ children, value, index, ...other }) {
 function CallAgent() {
   const [tabValue, setTabValue] = useState(0);
   const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
+  const [checkingSubscription, setCheckingSubscription] = useState(true);
 
   const handleTabChange = (event, newValue) => {
     setTabValue(newValue);
   };
 
-  useCallOnce('callagent/checkSubscriptionAtRoot', () => {
-    (async () => {
+  useEffect(() => {
+    let isMounted = true;
+    const check = async () => {
       try {
         const res = await api.get('/subscriptions/current');
         const ok = !!(res?.data?.success && res?.data?.data?.subscription?.plan?._id);
-        setHasActiveSubscription(ok);
+        if (isMounted) setHasActiveSubscription(ok);
       } catch (e) {
-        setHasActiveSubscription(false);
+        if (isMounted) setHasActiveSubscription(false);
+      } finally {
+        if (isMounted) setCheckingSubscription(false);
       }
-    })();
-    return undefined;
+    };
+    check();
+    return () => { isMounted = false; };
   }, []);
 
   return (
@@ -113,7 +118,7 @@ function CallAgent() {
                 icon={<PhoneIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
                 label="Phone Number" 
                 iconPosition="start"
-                // disabled={!hasActiveSubscription}
+                disabled={checkingSubscription ? true : !hasActiveSubscription}
               />
             </Tabs>
           </Box>
