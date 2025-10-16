@@ -3,6 +3,9 @@ import api from '../../api/axios';
 export const CALL_AGENT_NUMBERS_REQUEST = 'CALL_AGENT_NUMBERS_REQUEST';
 export const CALL_AGENT_NUMBERS_SUCCESS = 'CALL_AGENT_NUMBERS_SUCCESS';
 export const CALL_AGENT_NUMBERS_FAILURE = 'CALL_AGENT_NUMBERS_FAILURE';
+export const CALL_AGENT_PURCHASE_REQUEST = 'CALL_AGENT_PURCHASE_REQUEST';
+export const CALL_AGENT_PURCHASE_SUCCESS = 'CALL_AGENT_PURCHASE_SUCCESS';
+export const CALL_AGENT_PURCHASE_FAILURE = 'CALL_AGENT_PURCHASE_FAILURE';
 
 export const fetchAvailablePhoneNumbers = (page = 1, limit = 25, append = false) => async (dispatch) => {
   dispatch({ type: CALL_AGENT_NUMBERS_REQUEST, append });
@@ -29,6 +32,21 @@ export const fetchAvailablePhoneNumbers = (page = 1, limit = 25, append = false)
       error: error?.response?.data?.message || error?.message || 'Failed to load phone numbers',
     });
     return [];
+  }
+};
+
+export const purchasePhoneNumber = (phoneNumber) => async (dispatch) => {
+  dispatch({ type: CALL_AGENT_PURCHASE_REQUEST });
+  try {
+    const res = await api.post('voiceAgent/purchasePhoneNumber', { phoneNumber });
+    const ok = !!(res?.data?.success);
+    if (!ok) throw new Error(res?.data?.message || 'Failed to purchase number');
+    dispatch({ type: CALL_AGENT_PURCHASE_SUCCESS, payload: { phoneNumber } });
+    return { success: true, message: res?.data?.message };
+  } catch (error) {
+    const message = error?.response?.data?.message || error?.message || 'Failed to purchase number';
+    dispatch({ type: CALL_AGENT_PURCHASE_FAILURE, error: message });
+    return { success: false, error: message };
   }
 };
 

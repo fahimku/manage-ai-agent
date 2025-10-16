@@ -18,6 +18,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import api from '../../../api/axios';
 import { showError, showSuccess } from '../../../Components/reuse/Toast';
 import useCallOnce from '../../../hooks/useCallOnce';
+import { validateToken } from '../../../redux/actions/validateAction';
 
 function CallAgentPlans() {
   const dispatch = useDispatch();
@@ -34,6 +35,9 @@ function CallAgentPlans() {
   useCallOnce('callagent/fetchPlans', () => { fetchPlans(); return undefined; }, []);
   useCallOnce('callagent/handleUrl', () => { handleUrlParameters(); return undefined; }, []);
   useCallOnce('callagent/fetchCurrentSubscription', () => { fetchCurrentSubscription(); return undefined; }, []);
+  useCallOnce('callagent/checkSubscriptionAtRoot', () => {
+    dispatch(validateToken());
+  });
 
   const handleUrlParameters = () => {
     const urlParams = new URLSearchParams(window.location.search);
