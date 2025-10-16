@@ -78,7 +78,7 @@ function StripeBillingHistory() {
         )}
 
         {!loading && !error && (
-          <TableContainer>
+          <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, maxHeight: 48 * 10 + 56, overflowY: 'auto' }}>
             <Table size="small">
               <TableHead>
                 <TableRow>
@@ -103,15 +103,16 @@ function StripeBillingHistory() {
                 )}
                 {rows.map((item) => (
                   <TableRow key={item._id}>
-                    <TableCell>{fmtDateTime(item.createdAt)}</TableCell>
+                    <TableCell>{fmtDateTime(item.created)}</TableCell>
                     
-                    <TableCell>{item.plan?.name || '-'}</TableCell>
-                    <TableCell>{fmtMoney(item.plan?.price)}</TableCell>
-                    <TableCell>{item.plan?.interval || '-'}</TableCell>
+                    <TableCell>{item?.plan || '-'}</TableCell>
+                    {/* <TableCell>{fmtMoney(item?.price)}</TableCell> */}
+                    <TableCell>{item?.price}</TableCell>
+                    <TableCell>{item?.interval || '-'}</TableCell>
                     <TableCell>
-                      {fmtDateTime(item.currentPeriodStart)} - {fmtDateTime(item.currentPeriodEnd)}
+                      {fmtDateTime(item?.currentPeriod?.start)} - {fmtDateTime(item?.currentPeriod?.end)}
                     </TableCell>
-                    <TableCell>{fmtDateTime(item.nextBillingDate)}</TableCell>
+                    <TableCell>{fmtDateTime(item.nextBilling)}</TableCell>
                     <TableCell>
                       <Chip
                         label={item.status || '-'}

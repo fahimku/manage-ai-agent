@@ -182,7 +182,8 @@ function Login() {
           )}
       </form>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
-        <button type="button" onClick={()=>handleNavigate('/register')} style={{ background: 'none', border: 'none', padding: 0, color: '#94a3b8', fontWeight: 500, textDecoration: 'none', cursor: 'pointer' }}>Create account</button>
+        {/* <button type="button" onClick={()=>handleNavigate('/register')} style={{ background: 'none', border: 'none', padding: 0, color: '#94a3b8', fontWeight: 500, textDecoration: 'none', cursor: 'pointer' }}>Create account</button> */}
+        <button type="button" style={{ background: 'none', border: 'none', padding: 0, color: '#94a3b8', fontWeight: 500, textDecoration: 'none', cursor: 'pointer' }}></button>
         <button type="button" onClick={()=>handleNavigate('/forgot-password')} style={{ background: 'none', border: 'none', padding: 0, color: '#94a3b8', fontWeight: 500, textDecoration: 'none', cursor: 'pointer' }}>Forgot password?</button>
       </div>
       

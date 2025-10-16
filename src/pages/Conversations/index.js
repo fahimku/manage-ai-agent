@@ -68,7 +68,8 @@ function Conversation() {
     type: '', // All, Text, Call
     call_summary_title: null,
     call_successful: '',
-    convoId: null
+    convoId: null,
+    searchKeyword: ''
   });
   
   // Load conversations on component mount - use useCallOnce to prevent double API calls
@@ -157,7 +158,8 @@ function Conversation() {
       type: '',
       call_summary_title: null,
       call_successful: '',
-      convoId: null
+      convoId: null,
+      searchKeyword: ''
     };
     setFilters(resetFilters);
     setPage(0);
@@ -560,6 +562,8 @@ function Conversation() {
               />
             </Grid>
 
+            
+
             {/* Conversation ID */}
             <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
               <TextField
@@ -583,6 +587,23 @@ function Conversation() {
                 inputProps={{
                   inputMode: 'numeric',
                   pattern: '[0-9]*'
+                }}
+              />
+            </Grid>
+
+            {/* Search Keyword */}
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+              <TextField
+                fullWidth
+                label="Search Query"
+                placeholder="Type anything"
+                value={filters.searchKeyword || ''}
+                onChange={(e) => handleFilterChange('searchKeyword', e.target.value)}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
                 }}
               />
             </Grid>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Layout from '../Components/Layout';
+import Layout from '../../../Components/Layout';
 import {
   Box,
   Typography,
@@ -15,11 +15,12 @@ import {
   Alert
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import api from '../api/axios';
-import { showError, showSuccess } from '../Components/reuse/Toast';
-import useCallOnce from '../hooks/useCallOnce';
+import api from '../../../api/axios';
+import { showError, showSuccess } from '../../../Components/reuse/Toast';
+import useCallOnce from '../../../hooks/useCallOnce';
+import { validateToken } from '../../../redux/actions/validateAction';
 
-function CallAgent() {
+function CallAgentPlans() {
   const dispatch = useDispatch();
   const { token } = useSelector((state) => state.auth);
   const [plans, setPlans] = useState([]);
@@ -34,6 +35,9 @@ function CallAgent() {
   useCallOnce('callagent/fetchPlans', () => { fetchPlans(); return undefined; }, []);
   useCallOnce('callagent/handleUrl', () => { handleUrlParameters(); return undefined; }, []);
   useCallOnce('callagent/fetchCurrentSubscription', () => { fetchCurrentSubscription(); return undefined; }, []);
+  useCallOnce('callagent/checkSubscriptionAtRoot', () => {
+    dispatch(validateToken());
+  });
 
   const handleUrlParameters = () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -152,16 +156,13 @@ function CallAgent() {
 
   if (loading) {
     return (
-      <Layout>
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
           <CircularProgress />
         </Box>
-      </Layout>
     );
   }
 
   return (
-    <Layout>
       <Box sx={{ mt: 3, px: 2, maxWidth: 1600, mx: 'auto' }}>
         {/* Header */}
         <Box sx={{ textAlign: 'center', mb: 4 }}>
@@ -427,8 +428,7 @@ function CallAgent() {
           })}
         </Grid>
       </Box>
-    </Layout>
   );
 }
 
-export default CallAgent;
+export default CallAgentPlans;
