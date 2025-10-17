@@ -32,6 +32,7 @@ function Layout({ children }) {
       '/settings',
       '/billing-usage',
       '/basic-setup',
+      '/settings/packages',
     ].includes(location.pathname)) {
       setSettingsOpen(true);
     }
@@ -256,6 +257,28 @@ function Layout({ children }) {
                 onClick={() => isMobile && setMobileOpen(false)}
               >
                 <ListItemText primary="Billing and Usage" primaryTypographyProps={{ fontSize: 14, fontWeight: 500, fontFamily: FONT_FAMILY }} />
+              </ListItemButton>
+            </ListItem>
+            <ListItem disablePadding>
+              <ListItemButton
+                sx={{
+                  pl: 4,
+                  borderRadius: 2,
+                  color: LINK_COLOR,
+                  fontFamily: FONT_FAMILY,
+                  background: location.pathname === '/settings/packages' ? ACTIVE_BG : 'transparent',
+                  '&:hover': {
+                    background: HOVER_BG,
+                  },
+                  '&, & .MuiListItemIcon-root': {
+                    color: LINK_COLOR,
+                  },
+                }}
+                component={Link}
+                to="/settings/packages"
+                onClick={() => isMobile && setMobileOpen(false)}
+              >
+                <ListItemText primary="Package" primaryTypographyProps={{ fontSize: 14, fontWeight: 500, fontFamily: FONT_FAMILY }} />
               </ListItemButton>
             </ListItem>
             <ListItem disablePadding>

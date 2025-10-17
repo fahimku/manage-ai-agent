@@ -5,7 +5,7 @@ import Register from '../pages/Register';
 import ForgotPassword from '../pages/ForgotPassword';
 import ResetPassword from '../pages/ResetPassword';
 import Dashboard from '../pages/Dashboard';
-import Settings from '../pages/Settings';
+import Settings from '../pages/Settings/Settings';
 import EcommerceSetup from '../pages/EcommerceSetup';
 import Insights from '../pages/Insights';
 // import BillingUsage from '../pages/BillingUsage';
@@ -23,6 +23,7 @@ import Agent from '../pages/KnowledgeBase/Agent';
 import CallAgent from '../pages/CallAgent/index';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
 import TermsAndConditions from '../pages/TermsAndConditions';
+import Packages from '../pages/Settings/Packages';
 
 function PrivateRoute({ children }) {
   const isLoggedIn = !!localStorage.getItem('token');
@@ -47,6 +48,7 @@ function AppRoutes() {
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/settings" element={<PrivateRoute><Settings /></PrivateRoute>} />
+        <Route path="/settings/packages" element={<PrivateRoute><Packages /></PrivateRoute>} />
         {/* <Route path="/ecommerce-setup" element={<PrivateRoute><EcommerceSetup /></PrivateRoute>} /> */}
         {/* <Route path="/email-setup" element={<PrivateRoute><EmailSetup /></PrivateRoute>} /> */}
         {/* <Route path="/billing-usage" element={<PrivateRoute><BillingUsage /></PrivateRoute>} /> */}

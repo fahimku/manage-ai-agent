@@ -69,7 +69,8 @@ function Conversation() {
     call_summary_title: null,
     call_successful: '',
     convoId: null,
-    searchKeyword: ''
+    searchKeyword: '',
+    customerEmail: ''
   });
   
   // Load conversations on component mount - use useCallOnce to prevent double API calls
@@ -159,7 +160,8 @@ function Conversation() {
       call_summary_title: null,
       call_successful: '',
       convoId: null,
-      searchKeyword: ''
+      searchKeyword: '',
+      customerEmail: ''
     };
     setFilters(resetFilters);
     setPage(0);
@@ -395,6 +397,26 @@ function Conversation() {
             </Box>
           </Stack>
 
+          {/* Customer Email */}
+          <Box sx={{ mb: 1 }}>
+            <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>
+              Customer Email
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 500, color: '#374151' }}>
+              {conversation?.customerEmail || '-'}
+            </Typography>
+          </Box>
+
+          {/* Title */}
+          <Box sx={{ mb: 1 }}>
+            <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>
+              Title
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 500, color: '#374151' }}>
+              {conversation.call_summary_title || conversation?.analysis?.call_summary_title || '-'}
+            </Typography>
+          </Box>
+
           <Collapse in={isExpanded}>
             <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid #e5e7eb' }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, color: '#111827' }}>
@@ -501,6 +523,50 @@ function Conversation() {
               />
             </Grid>
 
+             {/* Conversation ID */}
+             <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+              <TextField
+                fullWidth
+                label="Conversation ID"
+                placeholder="Enter conversation ID"
+                value={filters.convoId || ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  // Only allow numbers
+                  if (value === '' || /^\d+$/.test(value)) {
+                    handleFilterChange('convoId', value || null);
+                  }
+                }}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
+                }}
+                inputProps={{
+                  inputMode: 'numeric',
+                  pattern: '[0-9]*'
+                }}
+              />
+            </Grid>
+
+             {/* Customer Email */}
+             <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+              <TextField
+                fullWidth
+                label="Customer Email"
+                placeholder="Enter email"
+                value={filters.customerEmail || ''}
+                onChange={(e) => handleFilterChange('customerEmail', e.target.value)}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
+                }}
+              />
+            </Grid>
+
             {/* Type Filter */}
             <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
               <FormControl fullWidth size="small">
@@ -558,35 +624,6 @@ function Conversation() {
                   '& .MuiOutlinedInput-root': {
                     fontSize: '0.875rem',
                   }
-                }}
-              />
-            </Grid>
-
-            
-
-            {/* Conversation ID */}
-            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
-              <TextField
-                fullWidth
-                label="Conversation ID"
-                placeholder="Enter conversation ID"
-                value={filters.convoId || ''}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  // Only allow numbers
-                  if (value === '' || /^\d+$/.test(value)) {
-                    handleFilterChange('convoId', value || null);
-                  }
-                }}
-                size="small"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    fontSize: '0.875rem',
-                  }
-                }}
-                inputProps={{
-                  inputMode: 'numeric',
-                  pattern: '[0-9]*'
                 }}
               />
             </Grid>
@@ -723,6 +760,7 @@ function Conversation() {
                 <TableHead>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Conv. ID</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Customer Email</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Date</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Duration</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Messages</TableCell>
@@ -762,6 +800,16 @@ function Conversation() {
                         <TableCell sx={{ py: 1 }}>
                           <Typography variant="body2" sx={{ color: '#374151', fontWeight: 500 }}>
                             {conversation?.convoId || "-"}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ maxWidth: 300, py: 1 }}>
+                          <Typography variant="body2" sx={{ 
+                            overflow: 'hidden', 
+                            textOverflow: 'ellipsis', 
+                            whiteSpace: 'nowrap',
+                            color: '#6b7280'
+                          }}>
+                            {conversation?.customerEmail || '-'}
                           </Typography>
                         </TableCell>
                         <TableCell sx={{ py: 1 }}>
