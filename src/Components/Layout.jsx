@@ -32,6 +32,7 @@ function Layout({ children }) {
       '/settings',
       '/billing-usage',
       '/basic-setup',
+      '/settings/packages',
     ].includes(location.pathname)) {
       setSettingsOpen(true);
     }

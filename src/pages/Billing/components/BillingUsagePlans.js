@@ -32,7 +32,7 @@ import useCallOnce from '../../../hooks/useCallOnce';
 
 function BillingUsagePlans() {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
+  const { user, userpackageinfos } = useSelector((state) => state.auth);
   const { webhookData, loading, error } = useSelector((state) => state.billing);
   
   // Fetch webhook data using useCallOnce - only once
@@ -42,9 +42,9 @@ function BillingUsagePlans() {
   
   // Calculate trial dates based on user creation date
   const getTrialDates = () => {
-    if (!user?.createdAt) return { startDate: 'N/A', endDate: 'N/A' };
+    if (!userpackageinfos?.createdAt) return { startDate: 'N/A', endDate: 'N/A' };
     
-    const startDate = new Date(user.createdAt);
+    const startDate = new Date(userpackageinfos.createdAt);
     const endDate = new Date(startDate.getTime() + (15 * 24 * 60 * 60 * 1000)); // 15 days
     
     const formatDate = (date) => {
@@ -144,7 +144,9 @@ function BillingUsagePlans() {
       {/* Usage & Plans Content */}
       <Box sx={{ width: '100%' }}>
         {/* Trial Information & Billing Frequency */}
-        <Paper sx={{ 
+        {
+          userpackageinfos && (
+            <Paper sx={{ 
           p: { xs: 2, sm: 3 }, 
           mb: 3,
           border: '1px solid #e5e7eb',
@@ -167,20 +169,21 @@ function BillingUsagePlans() {
               Your free trial started on <strong>{startDate}</strong> and will expire on <strong>{endDate}</strong>
             </Typography>
             
-            {/* <Box sx={{ 
+            <Box sx={{ 
               display: 'flex', 
               alignItems: 'center', 
               gap: 2,
               flexDirection: { xs: 'column', sm: 'row' }
             }}>
-              <Typography variant="body2" sx={{ 
+              {/* <Typography variant="body2" sx={{ 
                 color: '#6b7280',
                 fontSize: { xs: '13px', sm: '14px' }
               }}>
                 Billed monthly
-              </Typography>
+              </Typography> */}
               <Button
                 variant="outlined"
+                onClick={() => window.open('https://admin.shopify.com/store/dev-dl1961/apps/agentzena/app/pricing', '_blank', 'noopener')}
                 size="small"
                 sx={{
                   borderColor: '#111827',
@@ -201,9 +204,10 @@ function BillingUsagePlans() {
               >
                 Update
               </Button>
-            </Box> */}
+            </Box>
           </Box>
-        </Paper>
+            </Paper>
+        )}
 
         {/* Loading State */}
         {loading && (
