@@ -69,7 +69,8 @@ function Conversation() {
     call_summary_title: null,
     call_successful: '',
     convoId: null,
-    searchKeyword: ''
+    searchKeyword: '',
+    customerEmail: ''
   });
   
   // Load conversations on component mount - use useCallOnce to prevent double API calls
@@ -159,7 +160,8 @@ function Conversation() {
       call_summary_title: null,
       call_successful: '',
       convoId: null,
-      searchKeyword: ''
+      searchKeyword: '',
+      customerEmail: ''
     };
     setFilters(resetFilters);
     setPage(0);
@@ -608,6 +610,23 @@ function Conversation() {
               />
             </Grid>
 
+            {/* Customer Email */}
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+              <TextField
+                fullWidth
+                label="Customer Email"
+                placeholder="Enter email"
+                value={filters.customerEmail || ''}
+                onChange={(e) => handleFilterChange('customerEmail', e.target.value)}
+                size="small"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: '0.875rem',
+                  }
+                }}
+              />
+            </Grid>
+
             {/* Action Buttons */}
             <Grid size={{ xs: 12, sm: 12, md: 3, lg: 2.4 }}>
               <Box sx={{ 
@@ -734,6 +753,7 @@ function Conversation() {
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Type</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Status</TableCell>
                     <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Title</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: '#f8fafc', py: 1 }}>Customer Email</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -841,6 +861,16 @@ function Conversation() {
                             color: '#6b7280'
                           }}>
                             {conversation.call_summary_title || conversation?.analysis?.call_summary_title || '-'}
+                          </Typography>
+                        </TableCell>
+                        <TableCell sx={{ maxWidth: 300, py: 1 }}>
+                          <Typography variant="body2" sx={{ 
+                            overflow: 'hidden', 
+                            textOverflow: 'ellipsis', 
+                            whiteSpace: 'nowrap',
+                            color: '#6b7280'
+                          }}>
+                            {conversation?.customerEmail || '-'}
                           </Typography>
                         </TableCell>
                       </TableRow>
