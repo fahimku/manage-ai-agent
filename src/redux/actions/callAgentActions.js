@@ -7,11 +7,21 @@ export const CALL_AGENT_PURCHASE_REQUEST = 'CALL_AGENT_PURCHASE_REQUEST';
 export const CALL_AGENT_PURCHASE_SUCCESS = 'CALL_AGENT_PURCHASE_SUCCESS';
 export const CALL_AGENT_PURCHASE_FAILURE = 'CALL_AGENT_PURCHASE_FAILURE';
 
-export const fetchAvailablePhoneNumbers = (page = 1, limit = 25, append = false) => async (dispatch) => {
+export const fetchAvailablePhoneNumbers = (page = 1, limit = 25, append = false, filters = {}) => async (dispatch) => {
   dispatch({ type: CALL_AGENT_NUMBERS_REQUEST, append });
   try {
+    const params = { page, limit };
+    
+    // Add filters to params
+    if (filters.state) {
+      params.state = filters.state;
+    }
+    if (filters.contains) {
+      params.contains = filters.contains;
+    }
+    
     const response = await api.get(`voiceAgent/getAvailablePhoneNumbers`, {
-      params: { page, limit },
+      params,
     });
     const { data } = response;
     const items = data?.data || [];
