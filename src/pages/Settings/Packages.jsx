@@ -34,12 +34,16 @@ function Packages() {
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>${userpackageinfos.package?.price ?? '—'} / {userpackageinfos.package?.cycle || '—'}</Typography>
                     </Stack>
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
+                      <Typography variant="body2" color="text.secondary">Package Date</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{userpackageinfos?.createdAt ? new Date(userpackageinfos?.createdAt).toISOString().slice(0, 10) : '—'}</Typography>
+                    </Stack>
+                    <Stack direction="row" alignItems="center" justifyContent="space-between">
                       <Typography variant="body2" color="text.secondary">Calls Included</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{userpackageinfos.package?.calls_included ?? '—'}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{userpackageinfos?.package?.calls_included ?? '—'}</Typography>
                     </Stack>
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
                       <Typography variant="body2" color="text.secondary">Cost per call</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>${userpackageinfos.package?.cost_per_call ?? '—'}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>${userpackageinfos?.package?.cost_per_call ?? '—'}</Typography>
                     </Stack>
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                       <Button
