@@ -18,22 +18,20 @@ import {
   DialogActions,
   IconButton,
 } from '@mui/material';
-import { Phone as PhoneIcon, Close as CloseIcon } from '@mui/icons-material';
+import { Close as CloseIcon } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
-import useCallOnce from '../../../hooks/useCallOnce';
+// import useCallOnce from '../../../hooks/useCallOnce';
 import { fetchAvailablePhoneNumbers, purchasePhoneNumber } from '../../../redux/actions/callAgentActions';
 import { validateToken } from '../../../redux/actions/validateAction';
 import TableSkeleton from '../../../Components/reuse/TableSkeleton';
-import { showSuccess, showError } from '../../../Components/reuse/Toast';
+import { showError } from '../../../Components/reuse/Toast';
 
 
 function CallAgentPhoneNumber() {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { numbers, loading, error, page, limit } = useSelector((state) => state.callAgent);
-  const [localPage, setLocalPage] = React.useState(1);
   const [loadingNext, setLoadingNext] = React.useState(false);
-  const tableContainerRef = React.useRef(null);
   const [openDialog, setOpenDialog] = React.useState(false);
   const dialogTableRef = React.useRef(null);
   const [dialogPage, setDialogPage] = React.useState(1);
@@ -42,6 +40,46 @@ function CallAgentPhoneNumber() {
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [selectedNumber, setSelectedNumber] = React.useState(null);
   const [successMessage, setSuccessMessage] = React.useState('');
+
+  const handleGetNumberClick = async () => {
+    setOpenDialog(true);
+    setDialogPage(1);
+    setDialogLoading(true);
+    await dispatch(fetchAvailablePhoneNumbers(1, 25));
+    setDialogLoading(false);
+  };
+
+  const handleNextClick = async () => {
+    const nextPage = dialogPage + 1;
+    setDialogLoadingNext(true);
+    setLoadingNext(true);
+    const items = await dispatch(fetchAvailablePhoneNumbers(nextPage, 25, true));
+    setDialogLoadingNext(false);
+    setLoadingNext(false);
+    if (items && items.length > 0) {
+      setDialogPage(nextPage);
+      requestAnimationFrame(() => {
+        const el = dialogTableRef.current;
+        if (el) el.scrollTop = el.scrollHeight;
+      });
+    }
+  };
+
+  const handleConfirmClick = async () => {
+    if (!selectedNumber) return;
+    setDialogLoading(true);
+    const res = await dispatch(purchasePhoneNumber(selectedNumber));
+    setDialogLoading(false);
+    console.log(res);
+    if (res?.success) {
+      setConfirmOpen(false);
+      setOpenDialog(false);
+      setSuccessMessage(res?.message || 'Phone number purchased successfully.');
+      await dispatch(validateToken());
+    } else {
+      showError(res?.error || 'Failed to purchase phone number');
+    }
+  };
 
   // useCallOnce(
   //   'voiceAgent/getAvailablePhoneNumbers',
@@ -90,13 +128,7 @@ function CallAgentPhoneNumber() {
             <Typography variant="caption" sx={{ color: '#6b7280', display: 'block', mb: 1.5 }}>
               In order to make calls or send messages, you need to get a Twilio phone number.
             </Typography>
-            <Button variant="contained" color="error" size="small" onClick={async () => {
-              setOpenDialog(true);
-              setDialogPage(1);
-              setDialogLoading(true);
-              await dispatch(fetchAvailablePhoneNumbers(1, 25));
-              setDialogLoading(false);
-            }}>
+            <Button variant="contained" color="error" size="small" onClick={handleGetNumberClick}>
               Get a number
             </Button>
           </Box>
@@ -306,21 +338,7 @@ function CallAgentPhoneNumber() {
             variant="outlined"
             size="small"
             disabled={dialogLoadingNext}
-            onClick={async () => {
-              const nextPage = dialogPage + 1;
-              setDialogLoadingNext(true);
-              setLoadingNext(true);
-              const items = await dispatch(fetchAvailablePhoneNumbers(nextPage, 25, true));
-              setDialogLoadingNext(false);
-              setLoadingNext(false);
-              if (items && items.length > 0) {
-                setDialogPage(nextPage);
-                requestAnimationFrame(() => {
-                  const el = dialogTableRef.current;
-                  if (el) el.scrollTop = el.scrollHeight;
-                });
-              }
-            }}
+            onClick={handleNextClick}
           >
             {dialogLoadingNext ? <CircularProgress size={16} sx={{ mr: 1 }} /> : null}
             Next
@@ -357,21 +375,7 @@ function CallAgentPhoneNumber() {
           </Button>
           <Button
             variant="contained"
-            onClick={async () => {
-              if (!selectedNumber) return;
-              setDialogLoading(true);
-              const res = await dispatch(purchasePhoneNumber(selectedNumber));
-              setDialogLoading(false);
-              console.log(res);
-              if (res?.success) {
-                setConfirmOpen(false);
-                setOpenDialog(false);
-                setSuccessMessage(res?.message || 'Phone number purchased successfully.');
-                await dispatch(validateToken());
-              } else {
-                showError(res?.error || 'Failed to purchase phone number');
-              }
-            }}
+            onClick={handleConfirmClick}
             sx={{ bgcolor: '#111827', '&:hover': { bgcolor: '#000' } }}
           >
             {dialogLoading ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : 'Confirm'}
