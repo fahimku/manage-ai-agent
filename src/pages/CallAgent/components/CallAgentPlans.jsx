@@ -281,18 +281,18 @@ function CallAgentPlans() {
             </Box> */}
 
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography sx={{ color: '#6b7280' }}>Calls Included</Typography>
+              <Typography sx={{ color: '#6b7280' }}>Conversations</Typography>
               <Typography sx={{ fontWeight: 600, color: '#111827' }}>
                 {plan.maxConversations || '-'}
               </Typography>
             </Box>
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+            {/* <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography sx={{ color: '#6b7280' }}>Cost per call</Typography>
               <Typography sx={{ fontWeight: 600, color: '#111827' }}>
                 ${plan.maxConversations ? (plan.price / 100 / plan.maxConversations).toFixed(2) : '-'}
               </Typography>
-            </Box>
+            </Box> */}
 
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography sx={{ color: '#6b7280' }}>Current Period Start</Typography>
