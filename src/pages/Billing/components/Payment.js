@@ -333,13 +333,14 @@ import {
   Typography,
   Button,
   Paper,
-  Alert
+  Alert,
+  CircularProgress
 } from '@mui/material';
 import { 
   CreditCard as CreditCardIcon,
   Schedule as ScheduleIcon
 } from '@mui/icons-material';
-import { getPaymentMethods, getStripeConnect } from '../../../redux/actions/paymentActions';
+import { fetchPaymentMethods, getStripeConnect } from '../../../redux/actions/paymentActions';
 
 function Payment() {
   const dispatch = useDispatch();
@@ -353,6 +354,26 @@ function Payment() {
     stripeCheckoutUrl 
   } = useSelector((state) => state.payment);
 
+  // Use refs to track if API calls have been made
+  const hasFetchedPaymentMethods = useRef(false);
+  const hasFetchedStripeConnect = useRef(false);
+
+  // Fetch payment methods on component mount
+  useEffect(() => {
+    if (!hasFetchedPaymentMethods.current) {
+      hasFetchedPaymentMethods.current = true;
+      dispatch(fetchPaymentMethods());
+    }
+  }, [dispatch]);
+
+  // Show loading spinner while fetching payment methods
+  if (paymentMethodsLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ width: '100%', px: { xs: 0, sm: 0 } }}>
@@ -403,17 +424,18 @@ function Payment() {
                 color: '#6b7280',
                 fontSize: { xs: '13px', sm: '14px' }
               }}>
-                No payment method registered on your account
+                {paymentMethodsLoading ? 'Loading payment methods...' : 
+                 paymentMethods.length > 0 ? 
+                 `${paymentMethods.length} payment method(s) configured` :
+                 'No payment method registered on your account'}
               </Typography>
             </Box>
             
             <Button
               variant="outlined"
-              disabled={paymentMethodsLoading || stripeConnectLoading || !stripeCheckoutUrl}
+              disabled={paymentMethodsLoading || stripeConnectLoading}
               onClick={() => {
-                if (stripeCheckoutUrl) {
-                  window.location.href = stripeCheckoutUrl;
-                }
+                // Add payment method logic here
               }}
               sx={{
                 borderColor: '#111827',
@@ -437,13 +459,13 @@ function Payment() {
                 }
               }}
             >
-             Add Payment Method
+              {paymentMethodsLoading ? 'Loading...' : 'Add Payment Method'}
             </Button>
           </Box>
         </Paper>
 
         {/* Payment Method Details Section */}
-        {/* {isPaymentMethod && paymentMethods.length > 0 && (
+        {paymentMethods.length > 0 && (
           <Paper sx={{ 
             p: { xs: 2, sm: 3 }, 
             mb: 3,
@@ -514,7 +536,7 @@ function Payment() {
               </Box>
             ))}
           </Paper>
-        )} */}
+        )}
 
         {/* Billing Frequency Section */}
         {/* <Paper sx={{ 
