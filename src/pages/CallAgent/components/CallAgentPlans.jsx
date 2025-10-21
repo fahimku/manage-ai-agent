@@ -106,6 +106,7 @@ function CallAgentPlans() {
     if (name.toLowerCase().includes('professional')) return 'Professional';
     if (name.toLowerCase().includes('scale')) return 'Scale';
     if (name.toLowerCase().includes('enterprise')) return 'Enterprise';
+    if (name.toLowerCase().includes('pro')) return 'Pro';
     return name;
   };
 
