@@ -22,29 +22,36 @@ import api from '../../../api/axios';
 import { showError, showSuccess } from '../../../Components/reuse/Toast';
 import useCallOnce from '../../../hooks/useCallOnce';
 import { validateToken } from '../../../redux/actions/validateAction';
-import { cancelPlan } from '../../../redux/actions/callAgentActions';
+import { cancelPlan, fetchCurrentSubscription, fetchPlans } from '../../../redux/actions/callAgentActions';
 import CancelPlanConfirmationDialog from './CancelPlanConfirmationDialog';
 
 function CallAgentPlans() {
   const dispatch = useDispatch();
   const { token } = useSelector((state) => state.auth);
-  const { cancelingPlan } = useSelector((state) => state.callAgent);
-  const [plans, setPlans] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { cancelingPlan, currentSubscription, subscriptionLoading, plans, plansLoading } = useSelector((state) => state.callAgent);
   const [isYearly, setIsYearly] = useState(false);
   const [urlMessage, setUrlMessage] = useState(null);
-  const [currentPlanId, setCurrentPlanId] = useState(null);
-  const [subscriptionId, setSubscriptionId] = useState(null);
-  const [checkingSubscription, setCheckingSubscription] = useState(false);
   const [updatingPlanId, setUpdatingPlanId] = useState(null);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [planToCancel, setPlanToCancel] = useState(null);
   const [showUpgradeView, setShowUpgradeView] = useState(false);
-  const [currentSubscription, setCurrentSubscription] = useState(null);
 
-  useCallOnce('callagent/fetchPlans', () => { fetchPlans(); return undefined; }, []);
+  // Derive currentPlanId and subscriptionId from Redux state
+  // If subscription is canceled at period end, don't show it as current plan
+  const currentPlanId = (currentSubscription?.plan?._id && currentSubscription?.cancelAtPeriodEnd !== true) ? currentSubscription.plan._id : null;
+  const subscriptionId = currentSubscription?.stripeSubscriptionId || null;
+  const checkingSubscription = subscriptionLoading;
+  const loading = plansLoading;
+
+  useCallOnce('callagent/fetchPlans', () => { 
+    dispatch(fetchPlans()); 
+    return undefined; 
+  }, []);
   useCallOnce('callagent/handleUrl', () => { handleUrlParameters(); return undefined; }, []);
-  useCallOnce('callagent/fetchCurrentSubscription', () => { fetchCurrentSubscription(); return undefined; }, []);
+  useCallOnce('callagent/fetchCurrentSubscription', () => { 
+    dispatch(fetchCurrentSubscription()); 
+    return undefined; 
+  }, []);
   useCallOnce('callagent/checkSubscriptionAtRoot', () => {
     dispatch(validateToken());
   });
@@ -64,52 +71,6 @@ function CallAgentPlans() {
       showError('Payment was cancelled. You can try again anytime.');
       // Clean URL
       window.history.replaceState({}, document.title, window.location.pathname);
-    }
-  };
-
-  const fetchCurrentSubscription = async () => {
-    try {
-      setCheckingSubscription(true);
-      const response = await api.get('/subscriptions/current');
-      if (response?.data?.success && response?.data?.data?.subscription?.plan?._id) {
-        const subscription = response.data.data.subscription;
-        // Store the full subscription data
-        setCurrentSubscription(subscription);
-        // If subscription is canceled at period end, reset to no plan
-        if (subscription.cancelAtPeriodEnd === true) {
-          setCurrentPlanId(null);
-          setSubscriptionId(null);
-        } else {
-          setCurrentPlanId(subscription.plan._id);
-          setSubscriptionId(subscription.stripeSubscriptionId);
-        }
-      } else {
-        setCurrentPlanId(null);
-        setSubscriptionId(null);
-        setCurrentSubscription(null);
-      }
-    } catch (error) {
-      // No active subscription or API error; treat as no plan
-      setCurrentPlanId(null);
-      setSubscriptionId(null);
-      setCurrentSubscription(null);
-    } finally {
-      setCheckingSubscription(false);
-    }
-  };
-
-  const fetchPlans = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get('/subscriptions/plans');
-      if (response.data.success) {
-        setPlans(response.data.data);
-      }
-    } catch (error) {
-      console.error('Failed to fetch plans:', error);
-      showError('Failed to load subscription plans');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -190,7 +151,7 @@ function CallAgentPlans() {
         setPlanToCancel(null);
         
         // Refresh subscription data
-        await fetchCurrentSubscription();
+        dispatch(fetchCurrentSubscription());
         dispatch(validateToken());
       } else {
         showError(result.error || 'Failed to cancel plan');
