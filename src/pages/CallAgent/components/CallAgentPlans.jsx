@@ -67,8 +67,15 @@ function CallAgentPlans() {
       setCheckingSubscription(true);
       const response = await api.get('/subscriptions/current');
       if (response?.data?.success && response?.data?.data?.subscription?.plan?._id) {
-        setCurrentPlanId(response.data.data.subscription.plan._id);
-        setSubscriptionId(response.data.data.subscription.stripeSubscriptionId);
+        const subscription = response.data.data.subscription;
+        // If subscription is canceled at period end, reset to no plan
+        if (subscription.cancelAtPeriodEnd === true) {
+          setCurrentPlanId(null);
+          setSubscriptionId(null);
+        } else {
+          setCurrentPlanId(subscription.plan._id);
+          setSubscriptionId(subscription.stripeSubscriptionId);
+        }
       } else {
         setCurrentPlanId(null);
         setSubscriptionId(null);

@@ -49,7 +49,13 @@ function CallAgent() {
     const check = async () => {
       try {
         const res = await api.get('/subscriptions/current');
-        const ok = !!(res?.data?.success && res?.data?.data?.subscription?.plan?._id);
+        const subscription = res?.data?.data?.subscription;
+        // Check if subscription exists, has a plan, and is NOT canceled at period end
+        const ok = !!(
+          res?.data?.success && 
+          subscription?.plan?._id && 
+          subscription?.cancelAtPeriodEnd !== true
+        );
         if (isMounted) setHasActiveSubscription(ok);
       } catch (e) {
         if (isMounted) setHasActiveSubscription(false);
