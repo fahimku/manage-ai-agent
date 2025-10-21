@@ -65,23 +65,23 @@ function CallAgent() {
     <Layout>
       <Box sx={{  mt: 3, px: { xs: 0, sm: 2 } }}>
         {/* Header */}
-        {/* <Box sx={{ mb: 3, px: { xs: 2, sm: 0 } }}>
+        <Box sx={{ mb: 3, px: { xs: 2, sm: 0 } }}>
           <Typography variant="h5" sx={{ 
             fontWeight: 700, 
             mb: 1,
             fontSize: { xs: '1.5rem', sm: '2rem' },
             color: '#111827'
           }}>
-            Agent Management
+            Call Agent
           </Typography>
-          <Typography variant="body2" sx={{ 
+          {/* <Typography variant="body2" sx={{ 
             color: '#6b7280',
             fontSize: { xs: '14px', sm: '16px' },
             lineHeight: 1.5
           }}>
-            Manage your AI agent's knowledge base and MCP servers
-          </Typography>
-        </Box> */}
+            Manage your AI agent's call agent
+          </Typography> */}
+        </Box>
 
         {/* Tabs */}
         <Paper sx={{ width: '100%', mb: 2, mx: { xs: 0, sm: 0 } }}>
