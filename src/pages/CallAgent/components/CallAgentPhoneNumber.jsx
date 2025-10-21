@@ -249,7 +249,7 @@ function CallAgentPhoneNumber() {
         {user?.twilio?.phoneNumber && (
           <Box sx={{ mb: 2, p: 2.5, borderRadius: 2, border: '1px solid #e5e7eb', bgcolor: '#f9fafb' }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: '#111827' }}>
-              Your Number
+              Call Agent Details
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#ffffff', border: '1px solid #e5e7eb' }}>

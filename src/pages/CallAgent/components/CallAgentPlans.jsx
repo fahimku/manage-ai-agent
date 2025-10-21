@@ -12,8 +12,11 @@ import {
   CircularProgress,
   Grid,
   Divider,
-  Alert
+  Alert,
+  Paper,
+  IconButton
 } from '@mui/material';
+import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import api from '../../../api/axios';
 import { showError, showSuccess } from '../../../Components/reuse/Toast';
@@ -36,6 +39,8 @@ function CallAgentPlans() {
   const [updatingPlanId, setUpdatingPlanId] = useState(null);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [planToCancel, setPlanToCancel] = useState(null);
+  const [showUpgradeView, setShowUpgradeView] = useState(false);
+  const [currentSubscription, setCurrentSubscription] = useState(null);
 
   useCallOnce('callagent/fetchPlans', () => { fetchPlans(); return undefined; }, []);
   useCallOnce('callagent/handleUrl', () => { handleUrlParameters(); return undefined; }, []);
@@ -68,6 +73,8 @@ function CallAgentPlans() {
       const response = await api.get('/subscriptions/current');
       if (response?.data?.success && response?.data?.data?.subscription?.plan?._id) {
         const subscription = response.data.data.subscription;
+        // Store the full subscription data
+        setCurrentSubscription(subscription);
         // If subscription is canceled at period end, reset to no plan
         if (subscription.cancelAtPeriodEnd === true) {
           setCurrentPlanId(null);
@@ -79,11 +86,13 @@ function CallAgentPlans() {
       } else {
         setCurrentPlanId(null);
         setSubscriptionId(null);
+        setCurrentSubscription(null);
       }
     } catch (error) {
       // No active subscription or API error; treat as no plan
       setCurrentPlanId(null);
       setSubscriptionId(null);
+      setCurrentSubscription(null);
     } finally {
       setCheckingSubscription(false);
     }
@@ -197,10 +206,142 @@ function CallAgentPlans() {
     setPlanToCancel(null);
   };
 
+  const formatDate = (dateString) => {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  };
+
   const filteredPlans = getFilteredPlans();
   const popularPlan = getMostPopularPlan(filteredPlans);
 
-  if (loading) {
+  // Render package details view
+  const renderPackageDetails = () => {
+    if (!currentSubscription || !currentSubscription.plan) return null;
+
+    const plan = currentSubscription.plan;
+    const planName = getPlanTier(plan.name);
+
+    return (
+      <Box sx={{ mt: 3, px: 2, maxWidth: 600, }}>
+        {/* Back Button */}
+        {showUpgradeView && (
+          <Box sx={{ mb: 3 }}>
+            <IconButton 
+              onClick={() => setShowUpgradeView(false)}
+              sx={{ 
+                color: '#1f2937',
+                '&:hover': { bgcolor: '#f3f4f6' }
+              }}
+            >
+              <ArrowBackIcon />
+            </IconButton>
+          </Box>
+        )}
+
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 3, color: '#111827' }}>
+          Plan
+        </Typography>
+
+        <Paper sx={{ p: 3, border: '1px solid #e5e7eb', borderRadius: 2, boxShadow: 'none' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#6b7280' }}>
+              Current Plan
+            </Typography>
+            <Chip
+              label={currentSubscription.status}
+              size="small"
+              sx={{
+                backgroundColor: '#10b981',
+                color: '#ffffff',
+                fontWeight: 600,
+                textTransform: 'capitalize'
+              }}
+            />
+          </Box>
+
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography sx={{ color: '#6b7280' }}>Name</Typography>
+              <Typography sx={{ fontWeight: 600, color: '#111827' }}>{planName}</Typography>
+            </Box>
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography sx={{ color: '#6b7280' }}>Price</Typography>
+              <Typography sx={{ fontWeight: 600, color: '#111827' }}>
+                ${formatPrice(plan.price)} / {plan.interval}ly
+              </Typography>
+            </Box>
+
+            {/* <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography sx={{ color: '#6b7280' }}>Date</Typography>
+              <Typography sx={{ fontWeight: 600, color: '#111827' }}>
+                {formatDate(currentSubscription.createdAt)}
+              </Typography>
+            </Box> */}
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography sx={{ color: '#6b7280' }}>Calls Included</Typography>
+              <Typography sx={{ fontWeight: 600, color: '#111827' }}>
+                {plan.maxConversations || '-'}
+              </Typography>
+            </Box>
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography sx={{ color: '#6b7280' }}>Cost per call</Typography>
+              <Typography sx={{ fontWeight: 600, color: '#111827' }}>
+                ${plan.maxConversations ? (plan.price / 100 / plan.maxConversations).toFixed(2) : '-'}
+              </Typography>
+            </Box>
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography sx={{ color: '#6b7280' }}>Current Period Start</Typography>
+              <Typography sx={{ fontWeight: 600, color: '#111827' }}>
+                {formatDate(currentSubscription.currentPeriodStart)}
+              </Typography>
+            </Box>
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography sx={{ color: '#6b7280' }}>Current Period End</Typography>
+              <Typography sx={{ fontWeight: 600, color: '#111827' }}>
+                {formatDate(currentSubscription.currentPeriodEnd)}
+              </Typography>
+            </Box>
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography sx={{ color: '#6b7280' }}>Next Billing Date</Typography>
+              <Typography sx={{ fontWeight: 600, color: '#111827' }}>
+                {formatDate(currentSubscription.nextBillingDate)}
+              </Typography>
+            </Box>
+          </Box>
+
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={() => setShowUpgradeView(true)}
+            sx={{
+              mt: 3,
+              py: 1.5,
+              fontWeight: 600,
+              textTransform: 'none',
+              fontSize: '1rem',
+              borderRadius: 1,
+              bgcolor: '#1f2937',
+              color: 'white',
+              '&:hover': {
+                bgcolor: '#374151'
+              }
+            }}
+          >
+            Upgrade
+          </Button>
+        </Paper>
+      </Box>
+    );
+  };
+
+  if (loading || checkingSubscription) {
     return (
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
           <CircularProgress />
@@ -208,8 +349,28 @@ function CallAgentPlans() {
     );
   }
 
+  // Show package details if user has active subscription and not in upgrade view
+  if (currentPlanId && !showUpgradeView) {
+    return renderPackageDetails();
+  }
+
   return (
       <Box sx={{ mt: 3, px: 2, maxWidth: 1600, mx: 'auto' }}>
+        {/* Back Button for Upgrade View */}
+        {showUpgradeView && (
+          <Box sx={{ mb: 3 }}>
+            <IconButton 
+              onClick={() => setShowUpgradeView(false)}
+              sx={{ 
+                color: '#1f2937',
+                '&:hover': { bgcolor: '#f3f4f6' }
+              }}
+            >
+              <ArrowBackIcon />
+            </IconButton>
+          </Box>
+        )}
+        
         {/* Header */}
         <Box sx={{ textAlign: 'center', mb: 4 }}>
           <Typography variant="h4" sx={{ fontWeight: 700, mb: 2, color: '#1f2937' }}>
