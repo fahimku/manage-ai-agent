@@ -19,10 +19,13 @@ import api from '../../../api/axios';
 import { showError, showSuccess } from '../../../Components/reuse/Toast';
 import useCallOnce from '../../../hooks/useCallOnce';
 import { validateToken } from '../../../redux/actions/validateAction';
+import { cancelPlan } from '../../../redux/actions/callAgentActions';
+import CancelPlanConfirmationDialog from './CancelPlanConfirmationDialog';
 
 function CallAgentPlans() {
   const dispatch = useDispatch();
   const { token } = useSelector((state) => state.auth);
+  const { cancelingPlan } = useSelector((state) => state.callAgent);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isYearly, setIsYearly] = useState(false);
@@ -31,6 +34,8 @@ function CallAgentPlans() {
   const [subscriptionId, setSubscriptionId] = useState(null);
   const [checkingSubscription, setCheckingSubscription] = useState(false);
   const [updatingPlanId, setUpdatingPlanId] = useState(null);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [planToCancel, setPlanToCancel] = useState(null);
 
   useCallOnce('callagent/fetchPlans', () => { fetchPlans(); return undefined; }, []);
   useCallOnce('callagent/handleUrl', () => { handleUrlParameters(); return undefined; }, []);
@@ -149,6 +154,39 @@ function CallAgentPlans() {
       const message = error?.response?.data?.message || 'Failed to create checkout session';
       showError(message);
     }
+  };
+
+  const handleCancelPlan = (plan) => {
+    setPlanToCancel(plan);
+    setShowCancelDialog(true);
+  };
+
+  const handleConfirmCancelPlan = async () => {
+    if (!planToCancel) return;
+    
+    try {
+      const result = await dispatch(cancelPlan(planToCancel._id));
+      
+      if (result.success) {
+        showSuccess(result?.data?.message || 'Plan cancellation scheduled successfully');
+        setShowCancelDialog(false);
+        setPlanToCancel(null);
+        
+        // Refresh subscription data
+        await fetchCurrentSubscription();
+        dispatch(validateToken());
+      } else {
+        showError(result.error || 'Failed to cancel plan');
+      }
+    } catch (error) {
+      console.error('Cancel plan error:', error);
+      showError(error?.response?.data?.message || 'Failed to cancel plan');
+    }
+  };
+
+  const handleCloseCancelDialog = () => {
+    setShowCancelDialog(false);
+    setPlanToCancel(null);
   };
 
   const filteredPlans = getFilteredPlans();
@@ -379,21 +417,23 @@ function CallAgentPlans() {
                         <Button
                           variant="contained"
                           fullWidth
+                          disabled={cancelingPlan}
                           sx={{
                             py: 1,
                             fontWeight: 700,
                             textTransform: 'none',
                             fontSize: '0.95rem',
                             borderRadius: 1,
-                            bgcolor: '#dc2626',
+                            bgcolor: '#dc2626', borderColor: '#dc2626',
                             color: 'white',
                             '&:hover': { bgcolor: '#b91c1c' },
+                            '&:disabled': { bgcolor: '#9ca3af' },
                             whiteSpace: 'nowrap',
                             flex: 1
                           }}
-                          onClick={() => { /* cancel plan to be implemented */ }}
+                          onClick={() => handleCancelPlan(plan)}
                         >
-                          Cancel Plan
+                          {cancelingPlan ? 'Canceling...' : 'Cancel Plan'}
                         </Button>
                       </Box>
                     ) : (
@@ -427,6 +467,15 @@ function CallAgentPlans() {
             );
           })}
         </Grid>
+
+        {/* Cancel Plan Confirmation Dialog */}
+        <CancelPlanConfirmationDialog
+          open={showCancelDialog}
+          onClose={handleCloseCancelDialog}
+          planName={planToCancel ? getPlanTier(planToCancel.name) : ''}
+          isCanceling={cancelingPlan}
+          onConfirm={handleConfirmCancelPlan}
+        />
       </Box>
   );
 }

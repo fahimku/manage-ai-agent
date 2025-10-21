@@ -5,6 +5,9 @@ import {
   CALL_AGENT_PURCHASE_REQUEST,
   CALL_AGENT_PURCHASE_SUCCESS,
   CALL_AGENT_PURCHASE_FAILURE,
+  CALL_AGENT_CANCEL_PLAN_REQUEST,
+  CALL_AGENT_CANCEL_PLAN_SUCCESS,
+  CALL_AGENT_CANCEL_PLAN_FAILURE,
 } from '../actions/callAgentActions';
 
 const initialState = {
@@ -16,6 +19,8 @@ const initialState = {
   total: 0,
   purchasing: false,
   purchaseError: null,
+  cancelingPlan: false,
+  cancelPlanError: null,
 };
 
 export default function callAgent(state = initialState, action) {
@@ -39,6 +44,12 @@ export default function callAgent(state = initialState, action) {
       return { ...state, purchasing: false };
     case CALL_AGENT_PURCHASE_FAILURE:
       return { ...state, purchasing: false, purchaseError: action.error };
+    case CALL_AGENT_CANCEL_PLAN_REQUEST:
+      return { ...state, cancelingPlan: true, cancelPlanError: null };
+    case CALL_AGENT_CANCEL_PLAN_SUCCESS:
+      return { ...state, cancelingPlan: false };
+    case CALL_AGENT_CANCEL_PLAN_FAILURE:
+      return { ...state, cancelingPlan: false, cancelPlanError: action.error };
     default:
       return state;
   }

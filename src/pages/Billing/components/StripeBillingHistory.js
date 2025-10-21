@@ -1,32 +1,16 @@
 import React, { useState } from 'react';
 import { Box, Paper, Typography, CircularProgress, Alert, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip } from '@mui/material';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import api from '../../../api/axios';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchSubscriptionHistory } from '../../../redux/actions/billingActions';
 import useCallOnce from '../../../hooks/useCallOnce';
 
 function StripeBillingHistory() {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [rows, setRows] = useState([]);
+  const dispatch = useDispatch();
+  const { subscriptionHistory, historyLoading, historyError } = useSelector((state) => state.billing);
 
   const fetchHistory = () => {
-    (async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await api.get('/subscriptions/history');
-        if (res?.data?.success && Array.isArray(res?.data?.data)) {
-          setRows(res.data.data);
-        } else {
-          setRows([]);
-        }
-      } catch (e) {
-        setError(e?.response?.data?.message || 'Failed to fetch subscription history');
-      } finally {
-        setLoading(false);
-      }
-    })();
-    // Return undefined since this is not an async function that needs cleanup
+    dispatch(fetchSubscriptionHistory());
     return undefined;
   };
 
@@ -39,11 +23,6 @@ function StripeBillingHistory() {
     } catch (_) {
       return iso;
     }
-  };
-
-  const fmtMoney = (cents) => {
-    if (typeof cents !== 'number') return '-';
-    return `$${(cents / 100).toFixed(2)}`;
   };
 
   return (
@@ -67,17 +46,17 @@ function StripeBillingHistory() {
             </Typography>
           </Box>
 
-        {loading && (
+        {historyLoading && (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
             <CircularProgress size={40} sx={{ color: '#111827' }} />
           </Box>
         )}
 
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>
+        {historyError && (
+          <Alert severity="error" sx={{ mb: 2 }}>{historyError}</Alert>
         )}
 
-        {!loading && !error && (
+        {!historyLoading && !historyError && (
           <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, maxHeight: 48 * 10 + 56, overflowY: 'auto' }}>
             <Table size="small">
               <TableHead>
@@ -94,14 +73,14 @@ function StripeBillingHistory() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {rows.length === 0 && (
+                {subscriptionHistory.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={8} align="center" sx={{ color: '#6b7280' }}>
                       No history available
                     </TableCell>
                   </TableRow>
                 )}
-                {rows.map((item) => (
+                {subscriptionHistory.map((item) => (
                   <TableRow key={item._id}>
                     <TableCell>{fmtDateTime(item.created)}</TableCell>
                     
