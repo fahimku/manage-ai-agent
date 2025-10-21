@@ -40,7 +40,7 @@ function AppRoutes() {
     <Router>
       <Routes>
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-        <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+        {/* <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} /> */}
         <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
         <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
         <Route path="/token-login" element={<TokenLogin />} />
