@@ -386,10 +386,11 @@ function CallAgentPlans() {
                           textAlign: 'center'
                         }}
                       >
-                        {method.card?.brand?.toUpperCase() === 'VISA' ? 'AMEX' : method.card?.brand?.toUpperCase()}
+                        {/* {method.card?.brand?.toUpperCase() === 'VISA' ? 'AMEX' : method.card?.brand?.toUpperCase()} */}
+                        {method.card?.brand?.toUpperCase()}
                       </Box>
                       <Typography sx={{ fontWeight: 500, color: '#111827' }}>
-                        {method.card?.brand === 'visa' ? 'American Express' : method.card?.brand} ending in {method.card?.last4}
+                        {method.card?.brand?.toUpperCase()} ending in {method.card?.last4}
                       </Typography>
                     </Box>
                     
