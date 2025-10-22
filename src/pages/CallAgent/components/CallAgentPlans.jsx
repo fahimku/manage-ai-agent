@@ -26,6 +26,7 @@ import { cancelPlan, fetchCurrentSubscription, fetchPlans } from '../../../redux
 import { fetchPaymentMethods, createCheckoutSession } from '../../../redux/actions/paymentActions';
 import CancelPlanConfirmationDialog from './CancelPlanConfirmationDialog';
 import { CreditCard as CreditCardIcon } from '@mui/icons-material';
+import { MANAGE_URL } from '../../../Config';
 
 function CallAgentPlans() {
   const dispatch = useDispatch();
@@ -121,8 +122,8 @@ function CallAgentPlans() {
     //       showError(res?.data?.message || 'Failed to update plan');
     //     }
     //   } else {
-        const successUrl = `https://managedev.agentzena.ai/call-agent?success=true`;
-        const cancelUrl = `https://managedev.agentzena.ai/call-agent?cancel=true`;
+        const successUrl = `${MANAGE_URL}/call-agent?success=true`;
+        const cancelUrl = `${MANAGE_URL}/call-agent?cancel=true`;
         const response = await api.post('/subscriptions/create-checkout', {
           planId: plan._id,
           successUrl: successUrl,
@@ -185,8 +186,8 @@ function CallAgentPlans() {
 
   const handleCreateCheckoutSession = async () => {
     try {
-      const successUrl = `https://managedev.agentzena.ai/call-agent?success=true`;
-      const cancelUrl = `https://managedev.agentzena.ai/call-agent?cancel=true`;
+      const successUrl = `${MANAGE_URL}/call-agent?success=true`;
+      const cancelUrl = `${MANAGE_URL}/call-agent?cancel=true`;
       const requestBody = {
         setAsDefault: true,
         successUrl: successUrl,

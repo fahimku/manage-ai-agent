@@ -7,3 +7,7 @@ export const BASEURL = 'https://devbackend.agentzena.com/api/'; // development
 // Widget script base URL
 // export const WIDGET_URL = 'https://widget.agentzena.ai'; // production
 export const WIDGET_URL = 'https://widgetdev.agentzena.ai'; // development
+
+// Manage Url
+// export const MANAGE_URL = 'https://manage.agentzena.ai'; // production
+export const MANAGE_URL = 'https://managedev.agentzena.ai'; // development
