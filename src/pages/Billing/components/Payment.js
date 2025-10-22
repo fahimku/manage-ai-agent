@@ -382,7 +382,7 @@ function Payment() {
       {/* Payment Information Content */}
       <Box sx={{ width: '100%' }}>
         {/* Payment Method Section */}
-        <Paper sx={{ 
+        {/* <Paper sx={{ 
           p: { xs: 2, sm: 3 }, 
           mb: 3,
           border: '1px solid #e5e7eb',
@@ -462,10 +462,11 @@ function Payment() {
               {paymentMethodsLoading ? 'Loading...' : 'Add Payment Method'}
             </Button>
           </Box>
-        </Paper>
+        </Paper> */}
 
         {/* Payment Method Details Section */}
-        {paymentMethods.length > 0 && (
+        {paymentMethodsLoading ? 'Loading payment methods...' : 
+          paymentMethods.length > 0 ? 
           <Paper sx={{ 
             p: { xs: 2, sm: 3 }, 
             mb: 3,
@@ -536,7 +537,90 @@ function Payment() {
               </Box>
             ))}
           </Paper>
-        )}
+          :
+          <Paper sx={{ 
+            p: { xs: 2, sm: 3 }, 
+            mb: 3,
+            border: '1px solid #e5e7eb',
+            borderRadius: 2,
+            boxShadow: 'none',
+            backgroundColor: '#ffffff'
+          }}>
+            No payment method registered on your account
+          </Paper>
+        }
+        {/* {paymentMethods.length > 0 && (
+          <Paper sx={{ 
+            p: { xs: 2, sm: 3 }, 
+            mb: 3,
+            border: '1px solid #e5e7eb',
+            borderRadius: 2,
+            boxShadow: 'none',
+            backgroundColor: '#ffffff'
+          }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+              <CreditCardIcon sx={{ 
+                fontSize: { xs: 20, sm: 24 }, 
+                color: '#6b7280', 
+                mr: 1.5 
+              }} />
+              <Typography variant="h6" sx={{ 
+                fontWeight: 600,
+                color: '#111827',
+                fontSize: { xs: '1.1rem', sm: '1.25rem' }
+              }}>
+                Payment Method Details
+              </Typography>
+            </Box>
+            
+            {paymentMethods.map((method, index) => (
+              <Box key={method.id || index} sx={{ 
+                p: 2,
+                backgroundColor: '#f9fafb',
+                borderRadius: 1,
+                border: '1px solid #e5e7eb',
+                mb: index < paymentMethods.length - 1 ? 2 : 0
+              }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Box>
+                    <Typography variant="body2" sx={{ 
+                      fontWeight: 600,
+                      color: '#111827',
+                      fontSize: { xs: '13px', sm: '14px' }
+                    }}>
+                      {method.card?.brand?.toUpperCase()} •••• {method.card?.last4}
+                    </Typography>
+                    <Typography variant="body2" sx={{ 
+                      color: '#6b7280',
+                      fontSize: { xs: '12px', sm: '13px' }
+                    }}>
+                      Expires {method.card?.exp_month}/{method.card?.exp_year}
+                    </Typography>
+                    {method.billing_details?.name && (
+                      <Typography variant="body2" sx={{ 
+                        color: '#6b7280',
+                        fontSize: { xs: '12px', sm: '13px' }
+                      }}>
+                        {method.billing_details.name}
+                      </Typography>
+                    )}
+                  </Box>
+                  <Box sx={{ 
+                    px: 2,
+                    py: 1,
+                    backgroundColor: '#10b981',
+                    borderRadius: 1,
+                    color: '#ffffff',
+                    fontSize: { xs: '11px', sm: '12px' },
+                    fontWeight: 600
+                  }}>
+                    ACTIVE
+                  </Box>
+                </Box>
+              </Box>
+            ))}
+          </Paper>
+        )} */}
 
         {/* Billing Frequency Section */}
         {/* <Paper sx={{ 
