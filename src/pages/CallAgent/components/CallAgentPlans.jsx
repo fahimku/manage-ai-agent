@@ -322,7 +322,7 @@ function CallAgentPlans() {
                 {/* Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                   <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#111827' }}>
-                    Credit card
+                  Payment Method
                   </Typography>
                   <Chip
                     label="Active"
@@ -339,7 +339,8 @@ function CallAgentPlans() {
 
                 {/* Description */}
                 <Typography sx={{ fontSize: '0.875rem', color: '#6b7280', mb: 3, lineHeight: 1.6 }}>
-                  You can use Visa, Mastercard, or Amex as your preferred payment method to cover costs related to your Partner account, such as paying to register or run ads.
+                You’re using this card to cover your AgentZena Call Agent subscription.
+                Charges include your selected plan as part of your billing cycle.
                 </Typography>
 
                 {/* Card Details */}
