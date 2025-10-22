@@ -7,7 +7,10 @@ import {
   GET_STRIPE_CONNECT_FAILURE,
   FETCH_PAYMENT_METHODS_REQUEST,
   FETCH_PAYMENT_METHODS_SUCCESS,
-  FETCH_PAYMENT_METHODS_FAILURE
+  FETCH_PAYMENT_METHODS_FAILURE,
+  CREATE_CHECKOUT_SESSION_REQUEST,
+  CREATE_CHECKOUT_SESSION_SUCCESS,
+  CREATE_CHECKOUT_SESSION_FAILURE
 } from '../actions/paymentActions';
 
 const initialState = {
@@ -19,7 +22,10 @@ const initialState = {
   stripeConnectLoading: false,
   isPaymentMethod: false,
   stripeCheckoutUrl: null,
-  customerId: null
+  customerId: null,
+  checkoutSessionLoading: false,
+  checkoutSessionError: null,
+  checkoutSession: null
 };
 
 export default function paymentReducer(state = initialState, action) {
@@ -95,6 +101,29 @@ export default function paymentReducer(state = initialState, action) {
         error: action.error,
         paymentMethods: [],
         customerId: null
+      };
+
+    case CREATE_CHECKOUT_SESSION_REQUEST:
+      return { 
+        ...state, 
+        checkoutSessionLoading: true, 
+        checkoutSessionError: null 
+      };
+    
+    case CREATE_CHECKOUT_SESSION_SUCCESS:
+      return { 
+        ...state, 
+        checkoutSessionLoading: false, 
+        checkoutSession: action.payload,
+        checkoutSessionError: null 
+      };
+    
+    case CREATE_CHECKOUT_SESSION_FAILURE:
+      return { 
+        ...state, 
+        checkoutSessionLoading: false, 
+        checkoutSessionError: action.error,
+        checkoutSession: null
       };
 
     default:

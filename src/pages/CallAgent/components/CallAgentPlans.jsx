@@ -23,7 +23,7 @@ import { showError, showSuccess } from '../../../Components/reuse/Toast';
 import useCallOnce from '../../../hooks/useCallOnce';
 import { validateToken } from '../../../redux/actions/validateAction';
 import { cancelPlan, fetchCurrentSubscription, fetchPlans } from '../../../redux/actions/callAgentActions';
-import { fetchPaymentMethods } from '../../../redux/actions/paymentActions';
+import { fetchPaymentMethods, createCheckoutSession } from '../../../redux/actions/paymentActions';
 import CancelPlanConfirmationDialog from './CancelPlanConfirmationDialog';
 import { CreditCard as CreditCardIcon } from '@mui/icons-material';
 
@@ -31,7 +31,7 @@ function CallAgentPlans() {
   const dispatch = useDispatch();
   const { token } = useSelector((state) => state.auth);
   const { cancelingPlan, currentSubscription, subscriptionLoading, plans, plansLoading } = useSelector((state) => state.callAgent);
-  const { paymentMethods, paymentMethodsLoading } = useSelector((state) => state.payment);
+  const { paymentMethods, paymentMethodsLoading, checkoutSessionLoading } = useSelector((state) => state.payment);
   const [isYearly, setIsYearly] = useState(false);
   const [urlMessage, setUrlMessage] = useState(null);
   const [updatingPlanId, setUpdatingPlanId] = useState(null);
@@ -182,6 +182,31 @@ function CallAgentPlans() {
 
   const filteredPlans = getFilteredPlans();
   const popularPlan = getMostPopularPlan(filteredPlans);
+
+  const handleCreateCheckoutSession = async () => {
+    try {
+      const successUrl = `https://managedev.agentzena.ai/call-agent?success=true`;
+      const cancelUrl = `https://managedev.agentzena.ai/call-agent?cancel=true`;
+      const requestBody = {
+        setAsDefault: true,
+        successUrl: successUrl,
+        cancelUrl: cancelUrl
+      };
+      
+      const result = await dispatch(createCheckoutSession(requestBody));
+      
+      // If the response contains a checkout URL, redirect to it
+      if (result?.success && result?.data?.url) {
+        window.location.href = result.data.url;
+      } else if (!result?.success) {
+        showError(result?.error || 'Failed to create checkout session');
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      const message = error?.response?.data?.message || 'Failed to create checkout session';
+      showError(message);
+    }
+  };
 
   // Render package details view
   const renderPackageDetails = () => {
@@ -373,7 +398,9 @@ function CallAgentPlans() {
 
                     <Button
                       variant="text"
-                      // onClick={() => alert('Replace credit card functionality will be implemented')}
+                      // onClick={() => dispatch(createCheckoutSession())}
+                      onClick={() => handleCreateCheckoutSession()}
+                      disabled={checkoutSessionLoading}
                       // sx={{
                       //   color: '#2563eb',
                       //   textTransform: 'none',
@@ -384,10 +411,13 @@ function CallAgentPlans() {
                       //   '&:hover': {
                       //     bgcolor: 'transparent',
                       //     textDecoration: 'underline'
+                      //   },
+                      //   '&:disabled': {
+                      //     color: '#9ca3af'
                       //   }
                       // }}
                     >
-                      Replace credit card
+                      {checkoutSessionLoading ? 'Loading...' : 'Replace credit card'}
                     </Button>
                   </Box>
                 ))}
