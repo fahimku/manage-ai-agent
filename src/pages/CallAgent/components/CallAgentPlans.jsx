@@ -23,12 +23,15 @@ import { showError, showSuccess } from '../../../Components/reuse/Toast';
 import useCallOnce from '../../../hooks/useCallOnce';
 import { validateToken } from '../../../redux/actions/validateAction';
 import { cancelPlan, fetchCurrentSubscription, fetchPlans } from '../../../redux/actions/callAgentActions';
+import { fetchPaymentMethods } from '../../../redux/actions/paymentActions';
 import CancelPlanConfirmationDialog from './CancelPlanConfirmationDialog';
+import { CreditCard as CreditCardIcon } from '@mui/icons-material';
 
 function CallAgentPlans() {
   const dispatch = useDispatch();
   const { token } = useSelector((state) => state.auth);
   const { cancelingPlan, currentSubscription, subscriptionLoading, plans, plansLoading } = useSelector((state) => state.callAgent);
+  const { paymentMethods, paymentMethodsLoading } = useSelector((state) => state.payment);
   const [isYearly, setIsYearly] = useState(false);
   const [urlMessage, setUrlMessage] = useState(null);
   const [updatingPlanId, setUpdatingPlanId] = useState(null);
@@ -55,6 +58,10 @@ function CallAgentPlans() {
   useCallOnce('callagent/checkSubscriptionAtRoot', () => {
     dispatch(validateToken());
   });
+  useCallOnce('callagent/fetchPaymentMethods', () => { 
+    dispatch(fetchPaymentMethods()); 
+    return undefined; 
+  }, []);
 
   const handleUrlParameters = () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -298,6 +305,113 @@ function CallAgentPlans() {
             Upgrade
           </Button>
         </Paper>
+
+        {/* Payment Method Details */}
+        <Box sx={{ mt: 3 }}>
+          {/* <Typography variant="h5" sx={{ fontWeight: 700, mb: 3, color: '#111827' }}>
+            Payment method
+          </Typography> */}
+
+          <Paper sx={{ p: 3, border: '1px solid #e5e7eb', borderRadius: 2, boxShadow: 'none', bgcolor: '#f9fafb' }}>
+            {paymentMethodsLoading ? (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
+                <CircularProgress size={30} />
+              </Box>
+            ) : paymentMethods && paymentMethods.length > 0 ? (
+              <>
+                {/* Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#111827' }}>
+                    Credit card
+                  </Typography>
+                  <Chip
+                    label="Active"
+                    size="small"
+                    sx={{
+                      backgroundColor: '#dbeafe',
+                      color: '#1e40af',
+                      fontWeight: 500,
+                      fontSize: '0.75rem',
+                      height: '24px'
+                    }}
+                  />
+                </Box>
+
+                {/* Description */}
+                <Typography sx={{ fontSize: '0.875rem', color: '#6b7280', mb: 3, lineHeight: 1.6 }}>
+                  You can use Visa, Mastercard, or Amex as your preferred payment method to cover costs related to your Partner account, such as paying to register or run ads.
+                </Typography>
+
+                {/* Card Details */}
+                {paymentMethods.slice(0, 1).map((method) => (
+                  <Box key={method.id}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+                      <Box
+                        sx={{
+                          bgcolor: '#0072ce',
+                          color: 'white',
+                          px: 1,
+                          py: 0.5,
+                          borderRadius: 0.5,
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          minWidth: '40px',
+                          textAlign: 'center'
+                        }}
+                      >
+                        {method.card?.brand?.toUpperCase() === 'VISA' ? 'AMEX' : method.card?.brand?.toUpperCase()}
+                      </Box>
+                      <Typography sx={{ fontWeight: 500, color: '#111827' }}>
+                        {method.card?.brand === 'visa' ? 'American Express' : method.card?.brand} ending in {method.card?.last4}
+                      </Typography>
+                    </Box>
+                    
+                    <Typography sx={{ fontSize: '0.875rem', color: '#6b7280', mb: 2, ml: 7.5 }}>
+                      Expires {method.card?.exp_month}/{method.card?.exp_year}
+                    </Typography>
+
+                    <Button
+                      variant="text"
+                      // onClick={() => alert('Replace credit card functionality will be implemented')}
+                      // sx={{
+                      //   color: '#2563eb',
+                      //   textTransform: 'none',
+                      //   fontWeight: 500,
+                      //   fontSize: '0.875rem',
+                      //   p: 0,
+                      //   minWidth: 'auto',
+                      //   '&:hover': {
+                      //     bgcolor: 'transparent',
+                      //     textDecoration: 'underline'
+                      //   }
+                      // }}
+                    >
+                      Replace credit card
+                    </Button>
+                  </Box>
+                ))}
+              </>
+            ) : (
+              <>
+                {/* Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#111827' }}>
+                    Credit card
+                  </Typography>
+                </Box>
+
+                {/* Description */}
+                <Typography sx={{ fontSize: '0.875rem', color: '#6b7280', mb: 3, lineHeight: 1.6 }}>
+                  You can use Visa, Mastercard, or Amex as your preferred payment method to cover costs related to your Partner account, such as paying to register or run ads.
+                </Typography>
+
+                <Typography sx={{ color: '#6b7280', fontStyle: 'italic' }}>
+                  No payment methods available
+                </Typography>
+              </>
+            )}
+          </Paper>
+        </Box>
       </Box>
     );
   };
