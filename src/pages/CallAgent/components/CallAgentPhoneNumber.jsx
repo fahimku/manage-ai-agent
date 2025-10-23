@@ -236,10 +236,10 @@ function CallAgentPhoneNumber() {
         {!user?.twilio?.phoneNumber && (
           <Box sx={{ mb: 2, p: 2, borderRadius: 2, border: '1px solid #fca5a5', bgcolor: '#fff1f2' }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, color: '#111827' }}>
-              First let's get a  phone number
+              Set up your AgentZena phone number
             </Typography>
             <Typography variant="caption" sx={{ color: '#6b7280', display: 'block', mb: 1.5 }}>
-              In order to make calls or send messages, you need to get a phone number.
+              Get a dedicated number so customers can call AgentZena directly for instant support.
             </Typography>
             <Button variant="contained" color="error" size="small" onClick={handleGetNumberClick}>
               Get a number
@@ -281,7 +281,7 @@ function CallAgentPhoneNumber() {
         disableEscapeKeyDown
       >
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography variant="h6">Buy A Number - Search Results</Typography>
+          <Typography variant="h6">Choose</Typography>
           <IconButton aria-label="close" onClick={() => setOpenDialog(false)} size="small">
             <CloseIcon />
           </IconButton>
