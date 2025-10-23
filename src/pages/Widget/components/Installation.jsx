@@ -7,6 +7,7 @@ import { getWidgetColor } from '../../../redux/actions/widgetActions';
 import { WIDGET_URL } from '../../../Config';
 import useCallOnce from '../../../hooks/useCallOnce';
 import { checkShopifyConnection } from '../../../redux/actions/shopifyActions';
+import { validateToken } from '../../../redux/actions/validateAction';
 
 const token = localStorage.getItem('token');
 
@@ -14,6 +15,7 @@ export default function Installation() {
   const dispatch = useDispatch();
   const { isConnected, stores, raw, loading } = useSelector((s) => s.shopify);
   const { widgetColor: reduxWidgetColor } = useSelector((s) => s.widget);
+  const { userpackageinfos } = useSelector((state) => state.auth);
   const widgetColor = reduxWidgetColor || '#000000';
 
   const [copied, setCopied] = useState(false);
@@ -21,6 +23,7 @@ export default function Installation() {
   useCallOnce('widget/install/bootstrap', () => {
     dispatch(getWidgetColor());
     dispatch(checkShopifyConnection());
+    dispatch(validateToken());
   });
 
   const agentId = raw?.data?.user?.agentId || '';
@@ -86,8 +89,30 @@ export default function Installation() {
                       </Typography>
                     </Box>
                   </Box>
-                  <Button variant="outlined" size="small" onClick={handleInstallClick} disabled={!domain}
-                    sx={{ background: copied ? '#333333' : '#000000', color: '#ffffff', border: copied ? 'none' : '1px solid #000000', borderRadius: 2, textTransform: 'none', fontWeight: 500, minWidth: '100px', px: 2, py: 1 }}>
+                  <Button 
+                  variant="outlined" 
+                  size="small" 
+                  onClick={handleInstallClick} 
+                  // disabled={!domain}
+                  disabled={!userpackageinfos ? true : false}
+                    sx={{ 
+                      background: copied ? '#333333' : '#000000',
+                       color: '#ffffff',
+                        border: copied ? 'none' : '1px solid #000000', 
+                        borderRadius: 2,
+                         textTransform: 'none', 
+                        fontWeight: 500, 
+                        minWidth: '100px', 
+                        px: 2, 
+                        py: 1,
+                        '&:disabled': {
+                          background: '#333333',
+                          border: 'none',
+                          color: '#ffffff',
+                          border: '1px solid #000000',
+                          cursor: 'not-allowed'
+                        }
+                        }}>
                     {raw?.data?.shopifyStores?.[0]?.is_connected_to_brand ? 'Uninstall' : 'Install'}
                   </Button>
                 </Box>

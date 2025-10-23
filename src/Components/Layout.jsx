@@ -278,7 +278,7 @@ function Layout({ children }) {
                 to="/settings/packages"
                 onClick={() => isMobile && setMobileOpen(false)}
               >
-                <ListItemText primary="Package" primaryTypographyProps={{ fontSize: 14, fontWeight: 500, fontFamily: FONT_FAMILY }} />
+                <ListItemText primary="Payment Setup" primaryTypographyProps={{ fontSize: 14, fontWeight: 500, fontFamily: FONT_FAMILY }} />
               </ListItemButton>
             </ListItem>
             <ListItem disablePadding>

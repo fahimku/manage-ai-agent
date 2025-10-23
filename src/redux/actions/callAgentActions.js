@@ -9,6 +9,12 @@ export const CALL_AGENT_PURCHASE_FAILURE = 'CALL_AGENT_PURCHASE_FAILURE';
 export const CALL_AGENT_CANCEL_PLAN_REQUEST = 'CALL_AGENT_CANCEL_PLAN_REQUEST';
 export const CALL_AGENT_CANCEL_PLAN_SUCCESS = 'CALL_AGENT_CANCEL_PLAN_SUCCESS';
 export const CALL_AGENT_CANCEL_PLAN_FAILURE = 'CALL_AGENT_CANCEL_PLAN_FAILURE';
+export const FETCH_CURRENT_SUBSCRIPTION_REQUEST = 'FETCH_CURRENT_SUBSCRIPTION_REQUEST';
+export const FETCH_CURRENT_SUBSCRIPTION_SUCCESS = 'FETCH_CURRENT_SUBSCRIPTION_SUCCESS';
+export const FETCH_CURRENT_SUBSCRIPTION_FAILURE = 'FETCH_CURRENT_SUBSCRIPTION_FAILURE';
+export const FETCH_PLANS_REQUEST = 'FETCH_PLANS_REQUEST';
+export const FETCH_PLANS_SUCCESS = 'FETCH_PLANS_SUCCESS';
+export const FETCH_PLANS_FAILURE = 'FETCH_PLANS_FAILURE';
 
 export const fetchAvailablePhoneNumbers = (page = 1, limit = 25, append = false, filters = {}) => async (dispatch) => {
   dispatch({ type: CALL_AGENT_NUMBERS_REQUEST, append });
@@ -77,6 +83,60 @@ export const cancelPlan = (planId) => async (dispatch) => {
     const message = error?.response?.data?.message || error?.message || 'Failed to cancel plan';
     dispatch({ type: CALL_AGENT_CANCEL_PLAN_FAILURE, error: message });
     return { success: false, error: message };
+  }
+};
+
+export const fetchCurrentSubscription = () => async (dispatch) => {
+  dispatch({ type: FETCH_CURRENT_SUBSCRIPTION_REQUEST });
+  try {
+    const response = await api.get('/subscriptions/current');
+    
+    if (response?.data?.success) {
+      const subscription = response.data.data.subscription;
+      dispatch({
+        type: FETCH_CURRENT_SUBSCRIPTION_SUCCESS,
+        payload: subscription
+      });
+      return { success: true, data: subscription };
+    } else {
+      // No subscription found
+      dispatch({
+        type: FETCH_CURRENT_SUBSCRIPTION_SUCCESS,
+        payload: null
+      });
+      return { success: true, data: null };
+    }
+  } catch (error) {
+    // Treat error as no subscription
+    dispatch({
+      type: FETCH_CURRENT_SUBSCRIPTION_FAILURE,
+      error: error?.response?.data?.message || error?.message || 'Failed to fetch subscription'
+    });
+    return { success: false, error: error?.response?.data?.message || 'Failed to fetch subscription' };
+  }
+};
+
+export const fetchPlans = () => async (dispatch) => {
+  dispatch({ type: FETCH_PLANS_REQUEST });
+  try {
+    const response = await api.get('/subscriptions/plans');
+    
+    if (response?.data?.success) {
+      dispatch({
+        type: FETCH_PLANS_SUCCESS,
+        payload: response.data.data || []
+      });
+      return { success: true, data: response.data.data };
+    } else {
+      throw new Error(response?.data?.message || 'Failed to fetch plans');
+    }
+  } catch (error) {
+    const errorMessage = error?.response?.data?.message || error?.message || 'Failed to load subscription plans';
+    dispatch({
+      type: FETCH_PLANS_FAILURE,
+      error: errorMessage
+    });
+    return { success: false, error: errorMessage };
   }
 };
 

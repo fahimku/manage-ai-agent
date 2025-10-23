@@ -13,8 +13,9 @@ import {
 } from '@mui/icons-material';
 import CallAgentPlans from './components/CallAgentPlans.jsx';
 import CallAgentPhoneNumber from './components/CallAgentPhoneNumber.jsx';
-import api from '../../api/axios';
 import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchCurrentSubscription } from '../../redux/actions/callAgentActions';
 
 // Tab Panel component
 function TabPanel({ children, value, index, ...other }) {
@@ -36,30 +37,23 @@ function TabPanel({ children, value, index, ...other }) {
 }
 
 function CallAgent() {
+  const dispatch = useDispatch();
+  const { currentSubscription, subscriptionLoading } = useSelector((state) => state.callAgent);
   const [tabValue, setTabValue] = useState(0);
-  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
-  const [checkingSubscription, setCheckingSubscription] = useState(true);
 
   const handleTabChange = (event, newValue) => {
     setTabValue(newValue);
   };
 
-  useEffect(() => {
-    let isMounted = true;
-    const check = async () => {
-      try {
-        const res = await api.get('/subscriptions/current');
-        const ok = !!(res?.data?.success && res?.data?.data?.subscription?.plan?._id);
-        if (isMounted) setHasActiveSubscription(ok);
-      } catch (e) {
-        if (isMounted) setHasActiveSubscription(false);
-      } finally {
-        if (isMounted) setCheckingSubscription(false);
-      }
-    };
-    check();
-    return () => { isMounted = false; };
-  }, []);
+  // Check if subscription exists, has a plan, and is NOT canceled at period end
+  const hasActiveSubscription = !!(
+    currentSubscription?.plan?._id && 
+    currentSubscription?.cancelAtPeriodEnd !== true
+  );
+
+  // useEffect(() => {
+  //   dispatch(fetchCurrentSubscription());
+  // }, [dispatch]);
 
   return (
     <Layout>
@@ -118,7 +112,7 @@ function CallAgent() {
                 icon={<PhoneIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
                 label="Phone Number" 
                 iconPosition="start"
-                disabled={checkingSubscription ? true : !hasActiveSubscription}
+                disabled={subscriptionLoading ? true : !hasActiveSubscription}
               />
             </Tabs>
           </Box>

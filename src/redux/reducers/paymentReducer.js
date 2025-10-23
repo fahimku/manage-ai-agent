@@ -4,7 +4,13 @@ import {
   GET_PAYMENT_METHODS_FAILURE,
   GET_STRIPE_CONNECT_REQUEST,
   GET_STRIPE_CONNECT_SUCCESS,
-  GET_STRIPE_CONNECT_FAILURE
+  GET_STRIPE_CONNECT_FAILURE,
+  FETCH_PAYMENT_METHODS_REQUEST,
+  FETCH_PAYMENT_METHODS_SUCCESS,
+  FETCH_PAYMENT_METHODS_FAILURE,
+  CREATE_CHECKOUT_SESSION_REQUEST,
+  CREATE_CHECKOUT_SESSION_SUCCESS,
+  CREATE_CHECKOUT_SESSION_FAILURE
 } from '../actions/paymentActions';
 
 const initialState = {
@@ -15,7 +21,11 @@ const initialState = {
   paymentMethodsLoading: false,
   stripeConnectLoading: false,
   isPaymentMethod: false,
-  stripeCheckoutUrl: null
+  stripeCheckoutUrl: null,
+  customerId: null,
+  checkoutSessionLoading: false,
+  checkoutSessionError: null,
+  checkoutSession: null
 };
 
 export default function paymentReducer(state = initialState, action) {
@@ -66,6 +76,54 @@ export default function paymentReducer(state = initialState, action) {
         stripeConnectLoading: false, 
         error: action.error,
         stripeConnect: null
+      };
+
+    case FETCH_PAYMENT_METHODS_REQUEST:
+      return { 
+        ...state, 
+        paymentMethodsLoading: true, 
+        error: null 
+      };
+    
+    case FETCH_PAYMENT_METHODS_SUCCESS:
+      return { 
+        ...state, 
+        paymentMethodsLoading: false, 
+        paymentMethods: action.payload.paymentMethods || [],
+        customerId: action.payload.customerId || null,
+        error: null 
+      };
+    
+    case FETCH_PAYMENT_METHODS_FAILURE:
+      return { 
+        ...state, 
+        paymentMethodsLoading: false, 
+        error: action.error,
+        paymentMethods: [],
+        customerId: null
+      };
+
+    case CREATE_CHECKOUT_SESSION_REQUEST:
+      return { 
+        ...state, 
+        checkoutSessionLoading: true, 
+        checkoutSessionError: null 
+      };
+    
+    case CREATE_CHECKOUT_SESSION_SUCCESS:
+      return { 
+        ...state, 
+        checkoutSessionLoading: false, 
+        checkoutSession: action.payload,
+        checkoutSessionError: null 
+      };
+    
+    case CREATE_CHECKOUT_SESSION_FAILURE:
+      return { 
+        ...state, 
+        checkoutSessionLoading: false, 
+        checkoutSessionError: action.error,
+        checkoutSession: null
       };
 
     default:

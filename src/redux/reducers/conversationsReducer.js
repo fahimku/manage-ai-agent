@@ -45,7 +45,8 @@ const conversationsReducer = (state = initialState, action) => {
       const append = action.meta?.append;
       return {
         ...state,
-        loading: append ? state.loading : true,
+        // loading: append ? state.loading : true,
+        loading: true,
         loadingMore: append ? true : false,
         error: null,
       };

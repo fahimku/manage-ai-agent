@@ -19,7 +19,7 @@ import IntegrationIcon from '@mui/icons-material/Extension';
 const menuItems = [
   { text: 'Dashboard', icon: <HomeIcon fontSize="small" />, path: '/dashboard' },
   { text: 'Agent', icon: <PsychologyIcon fontSize="small" />, path: '/agent' },
-  // { text: 'Call Agent', icon: <PhoneIcon fontSize="small" />, path: '/call-agent' },
+  { text: 'Call Agent', icon: <PhoneIcon fontSize="small" />, path: '/call-agent' },
   { text: 'Widget', icon: <WidgetsIcon fontSize="small" />, path: '/widget' },
   { text: 'Conversations', icon: <ForumIcon fontSize="small" />, path: '/conversations' },
   { text: 'Voices', icon: <VoiceChatIcon fontSize="small" />, path: '/voices' },

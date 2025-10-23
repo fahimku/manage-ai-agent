@@ -8,6 +8,12 @@ import {
   CALL_AGENT_CANCEL_PLAN_REQUEST,
   CALL_AGENT_CANCEL_PLAN_SUCCESS,
   CALL_AGENT_CANCEL_PLAN_FAILURE,
+  FETCH_CURRENT_SUBSCRIPTION_REQUEST,
+  FETCH_CURRENT_SUBSCRIPTION_SUCCESS,
+  FETCH_CURRENT_SUBSCRIPTION_FAILURE,
+  FETCH_PLANS_REQUEST,
+  FETCH_PLANS_SUCCESS,
+  FETCH_PLANS_FAILURE,
 } from '../actions/callAgentActions';
 
 const initialState = {
@@ -21,6 +27,12 @@ const initialState = {
   purchaseError: null,
   cancelingPlan: false,
   cancelPlanError: null,
+  currentSubscription: null,
+  subscriptionLoading: false,
+  subscriptionError: null,
+  plans: [],
+  plansLoading: false,
+  plansError: null,
 };
 
 export default function callAgent(state = initialState, action) {
@@ -50,6 +62,37 @@ export default function callAgent(state = initialState, action) {
       return { ...state, cancelingPlan: false };
     case CALL_AGENT_CANCEL_PLAN_FAILURE:
       return { ...state, cancelingPlan: false, cancelPlanError: action.error };
+    case FETCH_CURRENT_SUBSCRIPTION_REQUEST:
+      return { ...state, subscriptionLoading: true, subscriptionError: null };
+    case FETCH_CURRENT_SUBSCRIPTION_SUCCESS:
+      return {
+        ...state,
+        subscriptionLoading: false,
+        currentSubscription: action.payload,
+        subscriptionError: null
+      };
+    case FETCH_CURRENT_SUBSCRIPTION_FAILURE:
+      return {
+        ...state,
+        subscriptionLoading: false,
+        currentSubscription: null,
+        subscriptionError: action.error
+      };
+    case FETCH_PLANS_REQUEST:
+      return { ...state, plansLoading: true, plansError: null };
+    case FETCH_PLANS_SUCCESS:
+      return {
+        ...state,
+        plansLoading: false,
+        plans: action.payload,
+        plansError: null
+      };
+    case FETCH_PLANS_FAILURE:
+      return {
+        ...state,
+        plansLoading: false,
+        plansError: action.error
+      };
     default:
       return state;
   }

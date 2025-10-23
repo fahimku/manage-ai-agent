@@ -333,13 +333,14 @@ import {
   Typography,
   Button,
   Paper,
-  Alert
+  Alert,
+  CircularProgress
 } from '@mui/material';
 import { 
   CreditCard as CreditCardIcon,
   Schedule as ScheduleIcon
 } from '@mui/icons-material';
-import { getPaymentMethods, getStripeConnect } from '../../../redux/actions/paymentActions';
+import { fetchPaymentMethods, getStripeConnect } from '../../../redux/actions/paymentActions';
 
 function Payment() {
   const dispatch = useDispatch();
@@ -353,6 +354,26 @@ function Payment() {
     stripeCheckoutUrl 
   } = useSelector((state) => state.payment);
 
+  // Use refs to track if API calls have been made
+  const hasFetchedPaymentMethods = useRef(false);
+  const hasFetchedStripeConnect = useRef(false);
+
+  // Fetch payment methods on component mount
+  useEffect(() => {
+    if (!hasFetchedPaymentMethods.current) {
+      hasFetchedPaymentMethods.current = true;
+      dispatch(fetchPaymentMethods());
+    }
+  }, [dispatch]);
+
+  // Show loading spinner while fetching payment methods
+  if (paymentMethodsLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ width: '100%', px: { xs: 0, sm: 0 } }}>
@@ -361,7 +382,7 @@ function Payment() {
       {/* Payment Information Content */}
       <Box sx={{ width: '100%' }}>
         {/* Payment Method Section */}
-        <Paper sx={{ 
+        {/* <Paper sx={{ 
           p: { xs: 2, sm: 3 }, 
           mb: 3,
           border: '1px solid #e5e7eb',
@@ -403,17 +424,18 @@ function Payment() {
                 color: '#6b7280',
                 fontSize: { xs: '13px', sm: '14px' }
               }}>
-                No payment method registered on your account
+                {paymentMethodsLoading ? 'Loading payment methods...' : 
+                 paymentMethods.length > 0 ? 
+                 `${paymentMethods.length} payment method(s) configured` :
+                 'No payment method registered on your account'}
               </Typography>
             </Box>
             
             <Button
               variant="outlined"
-              disabled={paymentMethodsLoading || stripeConnectLoading || !stripeCheckoutUrl}
+              disabled={paymentMethodsLoading || stripeConnectLoading}
               onClick={() => {
-                if (stripeCheckoutUrl) {
-                  window.location.href = stripeCheckoutUrl;
-                }
+                // Add payment method logic here
               }}
               sx={{
                 borderColor: '#111827',
@@ -437,13 +459,97 @@ function Payment() {
                 }
               }}
             >
-             Add Payment Method
+              {paymentMethodsLoading ? 'Loading...' : 'Add Payment Method'}
             </Button>
           </Box>
-        </Paper>
+        </Paper> */}
 
         {/* Payment Method Details Section */}
-        {/* {isPaymentMethod && paymentMethods.length > 0 && (
+        {paymentMethodsLoading ? 'Loading payment methods...' : 
+          paymentMethods.length > 0 ? 
+          <Paper sx={{ 
+            p: { xs: 2, sm: 3 }, 
+            mb: 3,
+            border: '1px solid #e5e7eb',
+            borderRadius: 2,
+            boxShadow: 'none',
+            backgroundColor: '#ffffff'
+          }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+              <CreditCardIcon sx={{ 
+                fontSize: { xs: 20, sm: 24 }, 
+                color: '#6b7280', 
+                mr: 1.5 
+              }} />
+              <Typography variant="h6" sx={{ 
+                fontWeight: 600,
+                color: '#111827',
+                fontSize: { xs: '1.1rem', sm: '1.25rem' }
+              }}>
+                Payment Method Details
+              </Typography>
+            </Box>
+            
+            {paymentMethods.map((method, index) => (
+              <Box key={method.id || index} sx={{ 
+                p: 2,
+                backgroundColor: '#f9fafb',
+                borderRadius: 1,
+                border: '1px solid #e5e7eb',
+                mb: index < paymentMethods.length - 1 ? 2 : 0
+              }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Box>
+                    <Typography variant="body2" sx={{ 
+                      fontWeight: 600,
+                      color: '#111827',
+                      fontSize: { xs: '13px', sm: '14px' }
+                    }}>
+                      {method.card?.brand?.toUpperCase()} •••• {method.card?.last4}
+                    </Typography>
+                    <Typography variant="body2" sx={{ 
+                      color: '#6b7280',
+                      fontSize: { xs: '12px', sm: '13px' }
+                    }}>
+                      Expires {method.card?.exp_month}/{method.card?.exp_year}
+                    </Typography>
+                    {method.billing_details?.name && (
+                      <Typography variant="body2" sx={{ 
+                        color: '#6b7280',
+                        fontSize: { xs: '12px', sm: '13px' }
+                      }}>
+                        {method.billing_details.name}
+                      </Typography>
+                    )}
+                  </Box>
+                  <Box sx={{ 
+                    px: 2,
+                    py: 1,
+                    backgroundColor: '#10b981',
+                    borderRadius: 1,
+                    color: '#ffffff',
+                    fontSize: { xs: '11px', sm: '12px' },
+                    fontWeight: 600
+                  }}>
+                    ACTIVE
+                  </Box>
+                </Box>
+              </Box>
+            ))}
+          </Paper>
+          :
+          <Paper sx={{ 
+            p: { xs: 2, sm: 3 }, 
+            mb: 3,
+            border: '1px solid #e5e7eb',
+            borderRadius: 2,
+            boxShadow: 'none',
+            backgroundColor: '#ffffff'
+          }}>
+            No payment method registered on your account
+          </Paper>
+        }
+        {/* {paymentMethods.length > 0 && (
           <Paper sx={{ 
             p: { xs: 2, sm: 3 }, 
             mb: 3,
