@@ -125,7 +125,7 @@ function Billing() {
               />
               <Tab 
                 icon={<AccountBalanceIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />} 
-                label="Stripe Billing History" 
+                label="Billing History" 
                 iconPosition="start"
               />
             </Tabs>

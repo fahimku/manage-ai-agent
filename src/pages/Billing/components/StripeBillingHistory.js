@@ -29,7 +29,7 @@ function StripeBillingHistory() {
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ p: { xs: 2, sm: 3 }, border: '1px solid #e5e7eb', borderRadius: 2, boxShadow: 'none', backgroundColor: '#ffffff' }}>
         {/* <Typography variant="h6" sx={{ fontWeight: 700, color: '#111827', mb: 2 }}>
-          Stripe Billing History
+           Billing History
         </Typography> */}
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
             <AccountBalanceIcon sx={{ 
@@ -42,7 +42,7 @@ function StripeBillingHistory() {
               color: '#111827',
               fontSize: { xs: '1.1rem', sm: '1.25rem' }
             }}>
-              Stripe Billing History
+              Billing History
             </Typography>
           </Box>
 
