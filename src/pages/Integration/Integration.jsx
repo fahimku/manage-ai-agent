@@ -7,6 +7,7 @@ import UPSIntegration from './components/UPSIntegration';
 import ShopifyIntegration from './components/ShopifyIntegration';
 import OutlookIntegration from './components/OutlookIntegration';
 import GmailIntegration from './components/GmailIntegration';
+import KlaviyoIntegration from './components/KlaviyoIntegration';
 
 function Integration() {
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -36,6 +37,7 @@ function Integration() {
     { component: RedoIntegration, name: 'Redo', category: 'Return and Exchanges' },
     { component: UPSIntegration, name: 'UPS', category: 'Shipping and Fulfillment' },
     { component: OutlookIntegration, name: 'Outlook', category: 'Email Management' },
+    { component: KlaviyoIntegration, name: 'Klaviyo', category: 'Email Management' },
     // { component: GmailIntegration, name: 'Gmail', category: 'Email Management' },
   ];
 
