@@ -60,6 +60,7 @@ function Conversation() {
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedCards, setExpandedCards] = useState({});
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   
   // Filter state
   const [filters, setFilters] = useState({
@@ -75,14 +76,13 @@ function Conversation() {
   
   // Load conversations on component mount - use useCallOnce to prevent double API calls
   useCallOnce('conversations-initial-load', () => {
-    if (!loading) {
-      const apiFilters = {
-        ...filters,
-        type: mapTypeForAPI(filters.type)
-      };
-      dispatch(getConversationList(rowsPerPage, 1, apiFilters));
-    }
-  }, [dispatch, rowsPerPage, loading]);
+    const apiFilters = {
+      ...filters,
+      type: mapTypeForAPI(filters.type)
+    };
+    dispatch(getConversationList(rowsPerPage, 1, apiFilters));
+    setIsInitialLoad(false);
+  });
 
   useCallOnce('billing/getWebhookData', () => {
     dispatch(getWebhookData());
@@ -105,22 +105,26 @@ function Conversation() {
     const newRowsPerPage = parseInt(event.target.value, 10);
     setRowsPerPage(newRowsPerPage);
     setPage(0);
+    setIsInitialLoad(true);
     const apiFilters = {
       ...filters,
       type: mapTypeForAPI(filters.type)
     };
     dispatch(getConversationList(newRowsPerPage, 1, apiFilters));
+    setIsInitialLoad(false);
   };
 
   // Handle refresh button click - reset mode
   const handleRefresh = () => {
     setPage(0);
+    setIsInitialLoad(true);
     dispatch(getWebhookData());
     const apiFilters = {
       ...filters,
       type: mapTypeForAPI(filters.type)
     };
     dispatch(getConversationList(rowsPerPage, 1, apiFilters));
+    setIsInitialLoad(false);
   };
 
   // Handle filter change
@@ -143,12 +147,14 @@ function Conversation() {
   // Handle filter search
   const handleFilterSearch = () => {
     setPage(0);
+    setIsInitialLoad(true);
     dispatch(getWebhookData());
     const apiFilters = {
       ...filters,
       type: mapTypeForAPI(filters.type)
     };
     dispatch(getConversationList(rowsPerPage, 1, apiFilters));
+    setIsInitialLoad(false);
   };
 
   // Handle filter reset
@@ -165,12 +171,14 @@ function Conversation() {
     };
     setFilters(resetFilters);
     setPage(0);
+    setIsInitialLoad(true);
     dispatch(getWebhookData());
     const apiFilters = {
       ...resetFilters,
       type: mapTypeForAPI(resetFilters.type)
     };
     dispatch(getConversationList(rowsPerPage, 1, apiFilters));
+    setIsInitialLoad(false);
   };
 
   // Handle row click to open sidebar
@@ -694,7 +702,7 @@ function Conversation() {
         {isMobile ? (
           // Mobile Card Layout
           <Box>
-            {loading ? (
+            {loading && isInitialLoad ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8 }}>
                 <CircularProgress size={40} sx={{ mb: 2 }} />
                 <Typography variant="body1" sx={{ color: '#6b7280' }}>
@@ -775,7 +783,7 @@ function Conversation() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {loading ? (
+                  {loading && isInitialLoad ? (
                     <TableRow>
                       <TableCell colSpan={11} sx={{ textAlign: 'center', py: 8, height: 400 }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center'}}>

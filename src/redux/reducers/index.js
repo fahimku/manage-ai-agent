@@ -13,6 +13,7 @@ import redo from './redoReducer';
 import ups from './upsReducer';
 import ui from './uiReducer';
 import callAgent from './callAgentReducer';
+import klaviyo from './klaviyoReducer';
 
 const appReducer = combineReducers({
   auth,
@@ -29,6 +30,7 @@ const appReducer = combineReducers({
   ups,
   ui,
   callAgent,
+  klaviyo,
 });
 
 // Reset the whole store on AUTH_LOGOUT to clear stale data and headers
