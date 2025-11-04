@@ -58,7 +58,7 @@ function AppRoutes() {
         <Route path="/basic-setup" element={<PrivateRoute><BasicSetup /></PrivateRoute>} />
         {/* <Route path="/knowledge-base" element={<PrivateRoute><Agent /></PrivateRoute>} /> */}
         <Route path="/agent" element={<PrivateRoute><Agent /></PrivateRoute>} />
-        <Route path="/call-agent" element={<PrivateRoute><CallAgent /></PrivateRoute>} />
+        {/* <Route path="/call-agent" element={<PrivateRoute><CallAgent /></PrivateRoute>} /> */}
         <Route path="/widget" element={<PrivateRoute><Widget /></PrivateRoute>} />
         <Route path="/conversations" element={<PrivateRoute><Conversation /></PrivateRoute>} />
         <Route path="/voices" element={<PrivateRoute><Voices /></PrivateRoute>} />
